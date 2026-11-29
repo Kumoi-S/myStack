@@ -1,6 +1,7 @@
 ---
 name: orchestrate-stages
 description: Run a staged workflow with fresh subagents while the main agent verifies results and coordinates handoffs.
+disable-model-invocation: true
 ---
 
 # Orchestrate stages
