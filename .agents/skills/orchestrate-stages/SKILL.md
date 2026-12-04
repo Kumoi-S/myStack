@@ -8,19 +8,16 @@ disable-model-invocation: true
 
 ```text
 FOR stage IN requested stages, in workflow order
-    IF stage/orchestration.md exists
-        READ stage/orchestration.md
-        FOLLOW that file
-    ELSE IF stage/requirements.md exists
-        DISPATCH one fresh worker for the whole stage using stage/requirements.md
-    ELSE
-        REPORT "stage <strage> missing both orchestration.md and requirements.md"
-        STOP the workflow
+    IF stage/requirements.md is missing
+        Report the missing path and STOP the workflow
+    READ stage/requirements.md and follow its assignments and handoffs
+    If it gives no delegation instructions, dispatch one fresh worker for the whole stage
     AFTER the stage is accepted, report its output and continue
 
 ON "DISPATCH"
     Start the fresh subagent without forking the conversation
-    Give it the only requirements.md as input, if user have special instructions, append them in input
+    Give the worker its assignment, the inputs specified by the stage, and applicable user instructions
+    For a whole-stage assignment, give it stage/requirements.md
 
 ON worker completion OR a worker pause for human edits or review
     Inspect the actual output against every requirement and user instruction due before handoff
