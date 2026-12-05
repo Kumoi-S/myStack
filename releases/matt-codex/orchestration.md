@@ -5,8 +5,8 @@
 ## 来源和步骤
 
 - 来源：[`sources/mattpocock-skills`](../../sources/mattpocock-skills/) 在当前仓库提交固定的检出。
-- [提取](../../matt/stages/extract/requirements.md)：按上游清单和明确的额外选择提取技能目录。
-- [路径约定](../../matt/stages/agent-conventions/requirements.md)：以上一步的输出为输入，统一工作路径。若实际检查未通过或没有合格输出，就在此停止。
+- [提取](../../stages/matt/extract/requirements.md)：按上游清单和明确的额外选择提取技能目录。
+- [路径约定](../../stages/matt/agent-conventions/requirements.md)：以上一步的输出为输入，统一工作路径。若实际检查未通过或没有合格输出，就在此停止。
 
 ## 已知缺口
 
