@@ -1,35 +1,26 @@
 ---
 name: orchestrate-stages
-description: Run a staged workflow with fresh subagents while the main agent verifies results and coordinates handoffs.
+description: Run release stages with fresh subagents while the main agent verifies results and coordinates handoffs.
 disable-model-invocation: true
 ---
 
 # Orchestrate stages
 
+Read the selected release's `orchestration.md`. Resolve the explicit source, stage and input/output references. A directory name or position in the tree never implies ordering. If a shared prerequisite is referenced, read it directly; do not infer a release from shared.
+
 ```text
-FOR stage IN requested stages, in workflow order
-    IF stage/requirements.md is missing
-        Report the missing path and STOP the workflow
-    READ stage/requirements.md and follow its assignments and handoffs
-    If it gives no delegation instructions, dispatch one fresh worker for the whole stage
-    AFTER the stage is accepted, report its output and continue
+FOR each runnable stage in the requested release order
+    IF stage requirements or a hard input is missing: report it and STOP
+    READ the stage requirements; follow its assignments and checks
+    If no delegation is specified, dispatch one fresh worker for the stage
+    VERIFY actual output against the stage requirements and applicable user instructions
+    IF corrections are needed, hold downstream work and use the stage's correction rules
+    IF still unmet, unverified, or awaiting human action: hand back the artifact and STOP
 
-ON "DISPATCH"
-    Start the fresh subagent without forking the conversation
-    Give the worker its assignment, the inputs specified by the stage, and applicable user instructions
-    For a whole-stage assignment, give it stage/requirements.md
-
-ON worker completion OR a worker pause for human edits or review
-    Inspect the actual output against every requirement and user instruction due before handoff
-    WHILE a correction is needed and the worker can make it
-        Hold downstream work and follow the stage's correction instructions
-        If none are given, send the evidence to the responsible worker
-        Check the revised output against the same requirements and user instructions
-    IF any requirement due before handoff is unmet or unverified, or work is blocked
-        Report the current artifact, the outstanding issue, and what is needed to proceed
-        STOP the workflow
-    IF human edits or review are due
-        Hand the verified artifact to the user, state the requested action, and STOP the workflow
+IF the requested scope reaches the final check
+    REVIEW the release goals, declared gaps, actual deliverables and acceptance evidence
+    IF anything is missing, incomplete or unverified: report each item and STOP delivery
+    ELSE report the accepted artifact; publication and installation are separate actions
 ```
 
-The requirements define the work. Change them only at the user's request.
+Start each new stage worker without forking. Give it the explicit inputs, applicable user instructions and the stage requirements. For a same-stage correction, use the stage's explicit rule, otherwise send it back to the responsible worker and recheck. Do not turn planned gaps into runnable stages, overwrite approved artifacts, or let a final check mutate anything or approve on a human's behalf. Inspecting a release is not authority to execute its stages.
