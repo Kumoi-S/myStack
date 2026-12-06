@@ -13,8 +13,8 @@ def extract_directories(output: Path, sources: Iterable[Path]) -> None:
     root = Path(__file__).resolve().parents[1]
     if output.is_relative_to(root):
         parts = output.relative_to(root).parts
-        if len(parts) < 4 or parts[0] != "releases" or parts[2] != "work":
-            raise ValueError(f"Repository output must be inside releases/<name>/work/: {output}")
+        if len(parts) < 4 or parts[0] != "releases" or parts[2] != "processing":
+            raise ValueError(f"Repository output must be inside releases/<name>/processing/: {output}")
     sources = tuple(sources)
     for source in sources:
         resolved = source.resolve()

@@ -4,17 +4,17 @@
 
 ## 来源和步骤
 
-下列 `work/` 和 `output/` 路径以本 release 目录为基准。验收记录写到 `work/verification/<阶段>/`，不混入中间产物树。
+下列 `processing/` 和 `output/` 路径以本 release 目录为基准。验收记录写到 `processing/verification/<阶段>/`，不混入中间产物树。
 
 - 来源：[`sources/cursor-plugins`](../../sources/cursor-plugins/) 在当前仓库提交固定的检出。
-- [提取](../../stages/pstack/extract/requirements.md)：读取上述上游，产出原始 agent/skill 树到 [`work/extract/`](work/extract/)。
-- [路径约定](../../stages/pstack/agent-conventions/requirements.md)：读取 `work/extract/`，写统一工作路径的树到 [`work/agent-conventions/`](work/agent-conventions/)。
-- [本地 PR 回退](../../stages/pstack/local-pr-fallback/requirements.md)：读取 `work/agent-conventions/`，写含独立 PR 技能及本地回退的树到 [`work/local-pr-fallback/`](work/local-pr-fallback/)。
-- [Codex 触发元数据](../../stages/pstack/codex-skill-invocation/requirements.md)：读取 `work/local-pr-fallback/`，写带 Codex 显式触发元数据的树到 [`work/codex-skill-invocation/`](work/codex-skill-invocation/)。它不是 release 产物。
+- [提取](../../stages/pstack/extract/requirements.md)：读取上述上游，产出原始 agent/skill 树到 [`processing/extract/`](processing/extract/)。
+- [路径约定](../../stages/pstack/agent-conventions/requirements.md)：读取 `processing/extract/`，写统一工作路径的树到 [`processing/agent-conventions/`](processing/agent-conventions/)。
+- [本地 PR 回退](../../stages/pstack/local-pr-fallback/requirements.md)：读取 `processing/agent-conventions/`，写含独立 PR 技能及本地回退的树到 [`processing/local-pr-fallback/`](processing/local-pr-fallback/)。
+- [Codex 触发元数据](../../stages/pstack/codex-skill-invocation/requirements.md)：读取 `processing/local-pr-fallback/`，写带 Codex 显式触发元数据的树到 [`processing/codex-skill-invocation/`](processing/codex-skill-invocation/)。它不是 release 产物。
 
 ## 已知缺口（不作为可执行步骤派发）
 
-- [Codex 命名映射](../../stages/pstack/codex-naming-map/requirements.md)：尚未完成，不在本次编排执行。启用后，映射稿和审查记录放 `work/codex-naming-map/`，批准后物化的树写到其中单独的 `tree/`。
+- [Codex 命名映射](../../stages/pstack/codex-naming-map/requirements.md)：尚未完成，不在本次编排执行。启用后，映射稿和审查记录放 `processing/codex-naming-map/`，批准后物化的树写到其中单独的 `tree/`。
 - 云端 worker 的调用点尚未适配为本地执行；需要保留工作隔离与独立验收。不开通云端 Agent 本身不算此 release 的缺口。
 - 定时任务、事件唤醒：两项各自尚无可执行、已验证的阶段。
 

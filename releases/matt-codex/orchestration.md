@@ -4,11 +4,11 @@
 
 ## 来源和步骤
 
-下列 `work/` 和 `output/` 路径以本 release 目录为基准。验收记录写到 `work/verification/<阶段>/`，不混入中间产物树。
+下列 `processing/` 和 `output/` 路径以本 release 目录为基准。验收记录写到 `processing/verification/<阶段>/`，不混入中间产物树。
 
 - 来源：[`sources/mattpocock-skills`](../../sources/mattpocock-skills/) 在当前仓库提交固定的检出。
-- [提取](../../stages/matt/extract/requirements.md)：按上游清单和明确的额外选择提取技能目录到 [`work/extract/`](work/extract/)。
-- [路径约定](../../stages/matt/agent-conventions/requirements.md)：读取 `work/extract/`，写统一工作路径的树到 `work/agent-conventions/`。若实际检查未通过或没有合格输出，就在此停止。
+- [提取](../../stages/matt/extract/requirements.md)：按上游清单和明确的额外选择提取技能目录到 [`processing/extract/`](processing/extract/)。
+- [路径约定](../../stages/matt/agent-conventions/requirements.md)：读取 `processing/extract/`，写统一工作路径的树到 `processing/agent-conventions/`。若实际检查未通过或没有合格输出，就在此停止。
 
 ## 已知缺口
 
