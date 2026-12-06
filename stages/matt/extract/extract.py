@@ -2,6 +2,7 @@
 
 import json
 import sys
+from argparse import ArgumentParser
 from pathlib import Path
 
 STAGE = Path(__file__).resolve().parent
@@ -13,6 +14,9 @@ WRITING_SKILLS = ("writing-beats", "writing-fragments", "writing-shape")
 
 
 def main() -> None:
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, required=True, help="Destination tree to replace.")
+    output = parser.parse_args().output
     upstream = ROOT / "sources" / "mattpocock-skills"
     skills = upstream / "skills"
     manifest = json.loads((upstream / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))
@@ -28,8 +32,8 @@ def main() -> None:
             raise ValueError(f"Invalid skill directory: {path}")
     if len({path.name.casefold() for path in selected}) != len(selected):
         raise ValueError("Selected skills have conflicting directory names")
-    extract_directories(STAGE, selected)
-    print(f"Extracted {len(selected)} skills to {STAGE / 'output'}")
+    extract_directories(output, selected)
+    print(f"Extracted {len(selected)} skills to {output.resolve()}")
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-"""Replace a stage's generated output with the selected directories."""
+"""Replace an explicitly selected output directory with the selected directories."""
 
 from collections.abc import Iterable
 from pathlib import Path
@@ -6,14 +6,22 @@ from shutil import copytree, rmtree
 from tempfile import mkdtemp
 
 
-def extract_directories(stage: Path, sources: Iterable[Path]) -> None:
-    stage = stage.resolve(strict=True)
-    output = stage / "output"
-    if output.resolve() != output:
-        raise ValueError(f"Expected a local output directory: {output}")
-    staging = Path(mkdtemp(prefix=".extract-", dir=stage)).resolve(strict=True)
-    if staging.parent != stage:
-        raise ValueError(f"Unexpected staging directory: {staging}")
+def extract_directories(output: Path, sources: Iterable[Path]) -> None:
+    if output.is_symlink() or (output.exists() and not output.is_dir()):
+        raise ValueError(f"Expected a directory, not a symlink or file: {output}")
+    output = output.resolve()
+    root = Path(__file__).resolve().parents[1]
+    if output.is_relative_to(root):
+        parts = output.relative_to(root).parts
+        if len(parts) < 4 or parts[0] != "releases" or parts[2] != "work":
+            raise ValueError(f"Repository output must be inside releases/<name>/work/: {output}")
+    sources = tuple(sources)
+    for source in sources:
+        resolved = source.resolve()
+        if resolved.is_relative_to(output) or output.is_relative_to(resolved):
+            raise ValueError(f"Output overlaps an input: {output}")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    staging = Path(mkdtemp(prefix=".extract-", dir=output.parent))
     candidate = staging / "new"
     previous = staging / "previous"
     try:
