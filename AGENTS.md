@@ -1,10 +1,8 @@
-本项目用于维护个人 `~/.agents` 套件
-- `sources/` 存放上游仓库和原始素材。检出仓库后，在根目录运行 `git submodule update --init --recursive` 初始化上游子模块
-- `working/` 按来源和阶段存放适配过程的产物
-- `prompting-guides/` 存放提示词参考资料
-- 从仓库根目录运行 `uv sync --locked`，按 `uv.lock` 创建本机的 `.venv`。Python 版本由 `.python-version` 指定
-- `releases/<版本>/` 存放独立的运行快照
+本项目用于维护个人 `~/.agents` 套件。
 
-## 约定
-- 总是使用python脚本，通过`uv run`运行
-- `working/*/<stage>/requirements.md` 是该stage的唯一事实，其余文档、工具都对该 requirements 负责，在任何时刻除非用户要求，否则 `requirements.md` 不得被修改
+- `sources/` 放上游仓库和原始素材；直接维护的个人技能在 `sources/mine/`，不经过 stage。检出后运行 `git submodule update --init --recursive`。
+- `stages/<套件>/<职责>/requirements.md` 是该阶段的唯一执行依据。`stages/` 只放可复用的方法（执行与验收文档、参考标准、脚本），不放运行配置、稿件、产物或验收记录。阶段按职责命名，不用目录名表示先后；写清输入、输出和执行步骤。旁边的 `verification.md` 是阶段验收依据，写清检查点、通过条件和证据，由独立 verifier 执行。除非用户要求，不改阶段要求。
+- `releases/<名称>/orchestration.md` 是 release 的唯一入口。由它明确引用所用的 sources、各套件的阶段要求、输入传递、顺序和交付产物。release 名称不限制来源。需要留档的中间产物、稿件和验收记录放在该 release 的 `processing/`，最终交付目录为该 release 的 `output/`；未通过最终 check 的中间树不得标为交付产物。
+- 共用前置步骤可由 release 直接引用 `releases/shared/` 下的一层说明；shared 不单独发布，不嵌套。
+- 运行阶段缺硬依赖、阶段验收未通过或需要人审时，在该阶段停止。已知未实现且不影响前序运行的必需能力列在 release 的已知缺口中。最终 check 只读核对目标、产物和验收证据，有缺口就报告并停止交付；不代做、不代签。
+- 工具在 `tools/`。从根目录运行 `uv sync --locked` 创建 `.venv`；Python 脚本通过 `uv run` 执行。`prompting-guides/` 是参考资料。
