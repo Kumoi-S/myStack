@@ -20,7 +20,3 @@ Read the extraction output specified by the release and write `./output/`. The l
 | [Decision log](../extract/output/skills/show-me-your-work/SKILL.md) | Keep it at `decisions.tsv` in the work dir, or `.audit/<task-slug>.tsv` when several efforts run at once, and leave it out of git. | Keep it at `.agent/decisions.tsv`, or `.agent/audit/<task-slug>.tsv` when several efforts run at once, and leave it out of git. |
 | [Pause and resume](../extract/output/skills/poteto-mode/playbooks/pause-safely.md) | For the compaction trigger write it to a file like `/tmp/<slug>-resume.md`. | For the compaction trigger write it to a file like `<os.tmpdir>/<slug>-resume.md`. |
 | [Prototype](../extract/output/skills/poteto-mode/playbooks/prototype.md) | Build throwaway in an isolated scratch dir, separate from production source. | Build a standalone prototype in an isolated directory under `.agent/prototype/`. Use a separate Git worktree when the prototype needs the project's source layout, build, or runtime. |
-
-## Check
-
-Verify each changed reader, writer and pointer together against the release input. Keep unrelated content unchanged. Stop if a declared path is inconsistent or unverified.

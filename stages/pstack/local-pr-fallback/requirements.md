@@ -10,7 +10,3 @@ Use the convention-adjusted agent and skill tree specified by the release as inp
 Append the following fallback to the skill.
 
 > If the repository has no configured Git remote, merge the work branch into the intended local base branch with `git merge` and report the result.
-
-## Check
-
-核对旧调用位点都改到独立技能、远端与本地分支语义仍按本阶段要求、不留旧引用；未核实就停。

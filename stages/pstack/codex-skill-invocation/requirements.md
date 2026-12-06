@@ -6,7 +6,3 @@
 policy:
   allow_implicit_invocation: false
 ```
-
-## Check
-
-核对符合条件的 SKILL.md 都有对应元数据，并确认已有 YAML 及无关文件未改变；任何例外先报告、不要静默跳过。

@@ -23,7 +23,3 @@ Read the extraction output specified by the release and write `./output/`. The l
 | [Local Markdown tracker](../extract/output/setup-matt-pocock-skills/issue-tracker-local.md) | One feature per directory: `.scratch/<feature-slug>/` | Use one directory per feature at `.agent/scratch/<feature-slug>/`. |
 | [Glossary](../extract/output/domain-modeling/GLOSSARY-FORMAT.md) | One `GLOSSARY.md` at the repo root. | One glossary at `.agent/GLOSSARY.md`. |
 | [Prototype](../extract/output/prototype/SKILL.md) | Locate the prototype code close to where it will actually be used (next to the module or page it's prototyping for) so context is obvious, but name it so a casual reader can see it's a prototype, not production. | Put standalone prototype code in `.agent/prototype/` and give it a name that identifies it as a prototype. Use a separate Git worktree when the prototype needs the project's source layout, build, or runtime. |
-
-## Check
-
-Verify changed readers, writers and pointers against the actual input and keep unrelated files unchanged. If an output is missing or a changed reference cannot be verified, stop.
