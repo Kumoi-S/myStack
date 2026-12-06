@@ -12,7 +12,7 @@
 
 ## 已知缺口（不作为可执行步骤派发）
 
-- [Codex 命名映射](../../stages/pstack/codex-naming-map/requirements.md)：已迁移起稿、写法审查、完备性审查和人工门要求；尚无这个范围的已审定映射及物化产物。旧的[全量适配稿](reference/cursor-codex.md)仅供取证，不按它执行。
+- [Codex 命名映射](../../stages/pstack/codex-naming-map/requirements.md)：尚未完成，不在本次编排执行。
 - 云端 worker 的调用点尚未适配为本地执行；需要保留工作隔离与独立验收。不开通云端 Agent 本身不算此 release 的缺口。
 - 定时任务、事件唤醒：两项各自尚无可执行、已验证的阶段。
 
