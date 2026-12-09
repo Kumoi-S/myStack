@@ -23,6 +23,8 @@ Use this repository to maintain personal `~/.agents` collections.
 - Find tools in `tools/`. Run `uv sync --locked` from the repository root to create `.venv`. Use `uv run` to run Python scripts.
 - Use `prompting-guides/` for reference.
 
+- 根目录只允许 `.agents/`、`.github/`、`.githooks/`、`docs/`、`prompting-guides/`、`releases/`、`sources/`、`stages/`、`tools/`；目录已有其他受 Git 跟踪的内容时，不保留 `.gitkeep`
+
 ## Commit & PR
 
 - Create a work branch from `main`. Merge through a PR. Do not commit directly to `main`.
