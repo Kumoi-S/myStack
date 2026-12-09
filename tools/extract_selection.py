@@ -6,7 +6,12 @@ from shutil import copytree, rmtree
 from tempfile import mkdtemp
 
 
-def extract_directories(output: Path, sources: Iterable[Path]) -> None:
+def extract_directories(
+    output: Path,
+    sources: Iterable[Path],
+    *,
+    nested: Iterable[tuple[Path, Path]] = (),
+) -> None:
     if output.is_symlink() or (output.exists() and not output.is_dir()):
         raise ValueError(f"Expected a directory, not a symlink or file: {output}")
     output = output.resolve()
@@ -15,8 +20,11 @@ def extract_directories(output: Path, sources: Iterable[Path]) -> None:
         parts = output.relative_to(root).parts
         if len(parts) < 4 or parts[0] != "releases" or parts[2] != "processing":
             raise ValueError(f"Repository output must be inside releases/<name>/processing/: {output}")
-    sources = tuple(sources)
-    for source in sources:
+    entries = [(source, Path(source.name)) for source in sources]
+    entries.extend(nested)
+    for source, destination in entries:
+        if destination.is_absolute() or not destination.parts or ".." in destination.parts:
+            raise ValueError(f"Expected a relative destination inside the output: {destination}")
         resolved = source.resolve()
         if resolved.is_relative_to(output) or output.is_relative_to(resolved):
             raise ValueError(f"Output overlaps an input: {output}")
@@ -26,8 +34,11 @@ def extract_directories(output: Path, sources: Iterable[Path]) -> None:
     previous = staging / "previous"
     try:
         candidate.mkdir()
-        for source in sources:
-            copytree(source, candidate / source.name, symlinks=True)
+        for source, destination in entries:
+            parents = (candidate / parent for parent in destination.parents)
+            if any(parent.is_symlink() for parent in parents):
+                raise ValueError(f"Destination goes through a symlink: {destination}")
+            copytree(source, candidate / destination, symlinks=True)
         if output.exists():
             output.rename(previous)
         try:
