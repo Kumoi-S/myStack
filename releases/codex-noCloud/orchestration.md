@@ -10,7 +10,7 @@
 - [提取](../../stages/pstack/extract/requirements.md)：读取上述上游，产出原始 agent/skill 树到 [`processing/extract/`](processing/extract/)。
 - [路径约定](../../stages/pstack/agent-conventions/requirements.md)：读取 `processing/extract/`，写统一工作路径的树到 [`processing/agent-conventions/`](processing/agent-conventions/)。
 - [本地 PR 回退](../../stages/pstack/local-pr-fallback/requirements.md)：读取 `processing/agent-conventions/`，写含独立 PR 技能及本地回退的树到 [`processing/local-pr-fallback/`](processing/local-pr-fallback/)。
-- [Codex 触发元数据](../../stages/pstack/codex-skill-invocation/requirements.md)：读取 `processing/local-pr-fallback/`，写带 Codex 显式触发元数据的树到 [`processing/codex-skill-invocation/`](processing/codex-skill-invocation/)。它不是 release 产物。
+- [Codex Skill 显式调用](../../stages/pstack/codex-skill-invocation/requirements.md)：读取 `processing/local-pr-fallback/`，写入 `processing/codex-skill-invocation/`。已有中间树按旧规则生成，须重跑并重新验收后才能作为后续阶段的输入
 
 ## 已知缺口（不作为可执行步骤派发）
 

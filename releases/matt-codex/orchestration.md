@@ -9,6 +9,7 @@
 - 来源：[`sources/mattpocock-skills`](../../sources/mattpocock-skills/) 在当前仓库提交固定的检出。
 - [提取](../../stages/matt/extract/requirements.md)：按上游清单和明确的额外选择提取技能目录到 [`processing/extract/`](processing/extract/)。
 - [路径约定](../../stages/matt/agent-conventions/requirements.md)：读取 `processing/extract/`，写统一工作路径的树到 `processing/agent-conventions/`。若实际检查未通过或没有合格输出，就在此停止。
+- [Codex Skill 显式调用](../../stages/matt/codex-skill-invocation/requirements.md)：读取验收通过的 `processing/agent-conventions/`，写入 `processing/codex-skill-invocation/`。没有合格的输入就不执行
 
 ## 已知缺口
 
