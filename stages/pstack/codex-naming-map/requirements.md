@@ -2,6 +2,8 @@
 
 本阶段只负责命名和直接调用差异。输入由 release 指定：上游调用资料和待处理的 agent/skill 树。映射稿、裁定与返修记录保存在 release 指定的工作目录；批准后将输入树物化到 release 指定的中间产物目录，不是最终交付。
 
+如输入已提取 Cursor Team Kit 的四个 Skill，`deslop`、`control-ui`、`control-cli` 的现有调用保留原 Skill，用同名 `$deslop`、`$control-ui`、`$control-cli` 引用，不再要求安装 Cursor 插件。至少核对 `poteto-mode`、`open-a-pr`、`autopilot-full`、`shipping` 和 `poteto-help`。保留原调用时机；`verify-this` 可选，不新增调用点。不为这四个 Skill 另设替换阶段
+
 ## 编写或接手
 
 首次编写或用户明确要求在本阶段范围重跑时，派新的编写者执行[编写要求](编写与返修.md)，传入上游调用资料、输入树和映射稿路径，由编写者按编写要求中的两份标准起稿。接手已有稿时按 frontmatter 继续。读到 `wait-for-check` 就送检；本阶段稿件为 `Unqualified` 且无可恢复的裁定记录时，保留当前稿，重新送检。
