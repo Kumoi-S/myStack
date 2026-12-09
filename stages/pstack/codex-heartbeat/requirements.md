@@ -1,16 +1,16 @@
-# Codex heartbeat
+# Codex `heartbeat`
 
-将跨回合的定时复查改为绑定当前聊天的 Codex heartbeat。原流程的开始和停止条件不变。回合内的等待不改，不适配事件唤醒
+A Codex desktop [`heartbeat`](https://github.com/openai/codex/issues/22551) starts a new turn in the same thread on a schedule. Use it to replace scheduled Cursor `/loop` runs. Keep waits within a turn. Do not replace event watches with another event trigger.
 
-| 文件 | 原调用 | 替换为 |
+| File | Cursor | Codex |
 | --- | --- | --- |
-| `poteto-mode/playbooks/autopilot-full.md` | `/loop 1h` | 每小时 heartbeat |
-| `poteto-mode/playbooks/autopilot-stack.md` | 每次 loop 调用都引用 Stack playbook | 每次 heartbeat 都引用 Stack playbook |
-| `poteto-mode/playbooks/shipping.md` | 用 `/loop` 反复跑 `watch-pr --queued-stack`，等 `COMPLETE` | 每次 heartbeat 对原 PR 清单各查一次 `gh pr view --json state,baseRefName`。只有全部已合入 trunk 才停止；未合并关闭或查询失败不算完成 |
-| `poteto-mode/playbooks/autonomous-run.md` | 事件 watcher；`/loop` 定时复查 | 只保留定时 heartbeat；满足本次任务的结束条件就停 |
-| `poteto-mode/playbooks/hillclimb.md` | 无人值守时沿用 Autonomous run 的唤醒方式 | 无人值守时沿用其 heartbeat，不沿用其结束条件 |
-| `poteto-mode/playbooks/bug-fix.md` | 用 `/loop` 跟进长时间的诊断 | 跨回合复查用 heartbeat |
-| `poteto-mode/playbooks/visual-parity.md` | 每个组件用 `/loop` 跑到差异为零 | 跨回合复查用 heartbeat |
-| `poteto-help/SKILL.md` | `/loop` 的说明和隔夜运行建议 | 说明如何在当前聊天设 heartbeat 和停止条件 |
-| `poteto-help/references/prompting.md`、`poteto-help/references/recipes.md` | `/loop` 和 `/loop until done` 示例 | 用自然语言要求定时复查，并写明完成条件 |
-| `make-bot-ui/`、`poteto-help/SKILL.md` | webhook 唤醒 Skill 和帮助入口 | 删除 |
+| `poteto-mode/playbooks/autopilot-full.md` | `/loop 1h` | `heartbeat` every hour |
+| `poteto-mode/playbooks/autopilot-stack.md` | Name this playbook in each `/loop` prompt | Name this playbook in the `heartbeat` prompt |
+| `poteto-mode/playbooks/shipping.md` | Run `watch-pr --queued-stack` under `/loop` until `COMPLETE` | On each `heartbeat`, check the same PRs once with `gh pr view --json state,baseRefName`. Stop when all have merged into trunk |
+| `poteto-mode/playbooks/autonomous-run.md` | Use an event watcher with a timer as backup, or use a timer alone | Use a scheduled `heartbeat` for both cases. Check the original done condition on each run. An event does not start a turn |
+| `poteto-mode/playbooks/hillclimb.md` | Use the Autonomous run wake rule, not its stop rule | Use the Autonomous run `heartbeat`. Keep the Hillclimb stop rule |
+| `poteto-mode/playbooks/bug-fix.md` | Use `/loop` to continue a long diagnosis | Use `heartbeat` to continue the same diagnosis in a later turn. Stop when runtime evidence confirms the cause |
+| `poteto-mode/playbooks/visual-parity.md` | Run `/loop` for each component until the pixel diff is zero | Use `heartbeat` to continue work on the same component. Compare it with the same baseline on the same surface. Stop the component's `heartbeat` when the pixel diff is zero |
+| `poteto-help/SKILL.md` | `/loop` help and overnight advice | Explain how to schedule a `heartbeat` in the current thread and when to stop it |
+| `poteto-help/references/prompting.md`, `poteto-help/references/recipes.md` | `/loop` and `/loop until done` examples | Ask Codex for a `heartbeat`. Include the interval and the done condition |
+| `make-bot-ui/`, `poteto-help/SKILL.md` | The webhook Skill and its help entry | Remove both |
