@@ -2,8 +2,6 @@
 
 本阶段只负责命名和直接调用差异。输入由 release 指定：上游调用资料和待处理的 agent/skill 树。映射稿、裁定与返修记录保存在 release 指定的工作目录；批准后将输入树物化到 release 指定的中间产物目录，不是最终交付。
 
-将 `deslop`、`control-ui`、`control-cli` 的 Cursor 调用分别改为 `$deslop`、`$control-ui`、`$control-cli`，保留原调用时机
-
 ## 编写或接手
 
 首次编写或用户明确要求在本阶段范围重跑时，派新的编写者执行[编写要求](编写与返修.md)，传入上游调用资料、输入树和映射稿路径，由编写者按编写要求中的两份标准起稿。接手已有稿时按 frontmatter 继续。读到 `wait-for-check` 就送检；本阶段稿件为 `Unqualified` 且无可恢复的裁定记录时，保留当前稿，重新送检。
