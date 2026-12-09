@@ -7,8 +7,6 @@
 - 运行阶段缺硬依赖、阶段验收未通过或需要人审时，在该阶段停止。已知未实现且不影响前序运行的必需能力列在 release 的已知缺口中。最终 check 只读核对目标、产物和验收证据，有缺口就报告并停止交付；不代做、不代签
 - 工具在 `tools/`。从根目录运行 `uv sync --locked` 创建 `.venv`；Python 脚本通过 `uv run` 执行。`prompting-guides/` 是参考资料
 
-- 根目录只允许 `.agents/`、`.github/`、`.githooks/`、`docs/`、`prompting-guides/`、`releases/`、`sources/`、`stages/`、`tools/`；目录已有其他受 Git 跟踪的内容时，不保留 `.gitkeep`
-
 ## Commit & PR
 
 - 从 `main` 创建工作分支，通过 PR 合入 `main`，不直接向 `main` 提交
