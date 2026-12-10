@@ -10,14 +10,14 @@ Make the replacements below. Leave the rest of each file unchanged. Do not port 
 | `poteto-mode/playbooks/bug-fix.md` | with Cursor's `/loop` command | with a `heartbeat` |
 | `poteto-mode/playbooks/visual-parity.md` | `/loop` per component until the diff is zero. | Schedule a `heartbeat` per component until the diff is zero. |
 | `poteto-help/SKILL.md` | Custom Modes and `/loop` are Cursor features | Custom Modes are a Cursor feature |
-| `poteto-help/SKILL.md` | `/loop` and `/create-skill` are Cursor built-ins. | `/create-skill` is a Cursor built-in. Codex desktop uses a [`heartbeat`](https://github.com/openai/codex/issues/22551) to start a new turn in the same thread on a schedule. |
-| `poteto-help/SKILL.md` | `/loop` needs a check that can pass or fail, not a duration. | A `heartbeat` needs a check that can pass or fail, not a duration. |
-| `poteto-help/references/prompting.md` | give `/loop` that predicate | give the `heartbeat` that predicate |
+| `poteto-help/SKILL.md` | `/loop` and `/create-skill` are Cursor built-ins. | Delete this list item |
+| `poteto-help/SKILL.md` | `/loop` needs a check that can pass or fail, not a duration. See [guide page 7](../../docs/guide/07-overnight.md). | Give the [`heartbeat`](https://github.com/openai/codex/issues/22551) prompt a condition that can pass or fail. A duration does not define success. |
+| `poteto-help/references/prompting.md` | give `/loop` that predicate | give the `heartbeat` prompt that predicate |
 | `poteto-help/references/recipes.md` | /loop until done. | schedule a heartbeat until done. |
 
 In `poteto-mode/playbooks/autonomous-run.md`, replace step 2 with:
 
-> Use a fixed-interval `heartbeat` sized to when the result is worth re-checking. If there is an event to watch, use only the long time-based fallback. Pick each subagent's reasoning level for the job, per the Subagents section.
+> If there is an event to watch, keep only the long fallback timer and use a `heartbeat` for it. Otherwise, use a fixed-interval `heartbeat` sized to when the result is worth re-checking. Pick each subagent's reasoning level for the job, per the Subagents section.
 
 Leave `poteto-mode/playbooks/hillclimb.md` unchanged. It already refers to the Autonomous run wake mechanism.
 
