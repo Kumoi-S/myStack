@@ -4,7 +4,7 @@ The skill-specific branch of [`writing-for-agents`](SKILL.md): what changes when
 
 ## Invocation
 
-In this Codex bundle, call skills explicitly by name, such as `$writing-for-agents`. The choices below describe systems that use `disable-model-invocation`.
+In this Codex bundle, call skills explicitly by name, such as `$writing-for-agents`. The choices below describe other systems that use `disable-model-invocation`.
 
 Two choices, trading the two loads:
 

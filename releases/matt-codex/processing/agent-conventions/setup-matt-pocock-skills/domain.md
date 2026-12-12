@@ -9,7 +9,7 @@ Resolve `.agent/` from the target checkout root. Read existing project docs as r
 - Read `.agent/GLOSSARY.md` for a single context. If `.agent/GLOSSARY-MAP.md` exists, follow it to each relevant `.agent/contexts/<context>/GLOSSARY.md`.
 - Read relevant ADRs in `.agent/adr/` and, for each affected context, `.agent/contexts/<context>/adr/`.
 
-If any of these files don't exist, **proceed silently**. Don't flag their absence; don't suggest creating them upfront. The `/domain-modeling` skill (reached via `/grill-with-docs` and `/improve-codebase-architecture`) creates them lazily when terms or decisions actually get resolved.
+If any of these files don't exist, **proceed silently**. Don't flag their absence; don't suggest creating them upfront. Call `$domain-modeling` to create them as you settle terms or decisions. Both `$grill-with-docs` and `$improve-codebase-architecture` explicitly call `$domain-modeling`.
 
 ## File structure
 
@@ -42,7 +42,7 @@ For multiple contexts, follow `.agent/GLOSSARY-MAP.md` to each relevant glossary
 
 When your output names a domain concept (in an issue title, a refactor proposal, a hypothesis, a test name), use the term as defined in `GLOSSARY.md`. Don't drift to synonyms the glossary explicitly avoids.
 
-If the concept you need isn't in the glossary yet, that's a signal: either you're inventing language the project doesn't use (reconsider) or there's a real gap (note it for `/domain-modeling`).
+If the concept you need isn't in the glossary yet, that's a signal: either you're inventing language the project doesn't use (reconsider) or there's a real gap (note it for `$domain-modeling`).
 
 ## Flag ADR conflicts
 

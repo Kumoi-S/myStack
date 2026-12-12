@@ -16,11 +16,13 @@ Save the verdict in `processing/verification/<stage>/result.md`. Record the sour
 
 ## Assemble
 
-From the repository root, copy the accepted `agent-conventions/` Git tree into an empty destination. Use the tree ID from its verdict.
+Copy the accepted `agent-conventions/` tree to `output/`. Use the tree ID from its verdict. For an empty destination, run this command from the repository root.
 
 ```sh
 git read-tree --prefix=releases/matt-codex/output/ -u <accepted-tree>
 ```
+
+For a rebuild, replace the previous output only if it still matches its recorded tree. The new copy must match the accepted tree, including paths and modes.
 
 ## Final check
 

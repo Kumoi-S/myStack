@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 Write a handoff document summarising the current conversation so a fresh agent can continue the work. Save it in the OS temporary directory (`<os.tmpdir>/`) unless the user specifies a destination.
 
-Include a "suggested skills" section in the document, naming which skills the next agent should call the Skill tool for.
+In a "suggested skills" section, list the skills the next agent should call. Write each call as `$skill-name` using `name` from the target `SKILL.md` frontmatter.
 
 Do not duplicate content already captured in other artifacts (specs, plans, ADRs, issues, commits, diffs). Reference them by path or URL instead.
 

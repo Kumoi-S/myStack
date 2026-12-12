@@ -36,7 +36,7 @@ Lead each section with the recommended answer so the user can accept it in a wor
 
 **Section A: Issue tracker.**
 
-> Explainer: The "issue tracker" is where issues live for this repo. Skills like `to-tickets`, `triage`, and `to-spec` read from and write to it. They need to know whether to call `gh issue create`, write a Markdown file in the configured local tracker, or follow some other workflow you describe. Pick the place you actually track work for this repo.
+> Explainer: The "issue tracker" is where issues live for this repo. When you call `$to-tickets`, `$triage`, or `$to-spec`, the skill uses this setting to decide whether to run `gh issue create`, write a Markdown file in the configured local tracker, or follow a workflow you describe. Pick the place you actually track work for this repo.
 
 Keep the configured tracker and its path unless the user wants a change. For new setups, propose GitHub if a `git remote` points there. If a `git remote` points at GitLab (`gitlab.com` or a self-hosted host), propose GitLab. Otherwise (or if the user prefers), offer:
 
@@ -55,7 +55,7 @@ If it is installed, ask exactly one question:
 
 > Do you want to keep the default triage labels? (recommended: **yes**)
 
-The defaults are the five canonical roles, each label string equal to its name: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. On **yes**, write them as-is. Only if the user says no, usually because their tracker already uses other names (e.g. `bug:triage` for `needs-triage`), collect the overrides so `triage` applies existing labels instead of creating duplicates.
+The defaults are the five canonical roles, each label string equal to its name: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. On **yes**, write them as-is. Only if the user says no, usually because their tracker already uses other names (e.g. `bug:triage` for `needs-triage`), collect the overrides so `$triage` applies existing labels instead of creating duplicates.
 
 **Section C: Domain docs.** Default to **single-context** with `.agent/GLOSSARY.md` and `.agent/adr/`. Use this layout without asking for most repos.
 
@@ -116,4 +116,4 @@ For "other" issue trackers, write `.agent/issue-tracker.md` from scratch using t
 
 ### 5. Done
 
-Tell the user the setup is complete and which engineering skills will now read from these files. Point to the setup files they can edit directly in `.agent/` or their chosen destination. They only need to rerun this skill to switch trackers or start over.
+Tell the user setup is complete. List the engineering skills that read these files when called. Use `$skill-name` for each, with `name` from its `SKILL.md` frontmatter. Point to the setup files they can edit directly in `.agent/` or their chosen destination. They only need to rerun this skill to switch trackers or start over.

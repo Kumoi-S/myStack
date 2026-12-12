@@ -2,7 +2,7 @@
 
 Independent check passed on 2026-12-12.
 
-- Input `25bd3fe37997ccbc092e22e7a3a00dda023e82ea`
-- Result `38e7c482f8b73dd0b56ae03e859c369c4ba32d69`
+- Input `8b3ed2119d260cce45412724b09427a957f301da`
+- Result `daa8e5cfdcc83a3345894dfce7bffd5233fb8954`
 
-The 27 changed files cover the 11 path rules. All 28 relative references and three glossary map links resolve. The prototype switcher stays with the standalone prototype unless the project requires a worktree. The remaining 58 files and all Git modes match the input.
+The 27 changed files cover all 11 path rules. The other 58 files and all 85 Git modes match the input. All 134 named Markdown references resolve. `grill-me` still calls `$grilling`. Both `implement-spec` descriptions and all 30 pairs of invocation settings survived the path changes.
