@@ -20,13 +20,16 @@ Save the verdict in `processing/verification/<stage>/result.md`. Record the sour
 | [Require explicit calls](../../stages/pstack/codex-skill-invocation/requirements.md) | `codex-skill-tools/` | `codex-skill-invocation/` |
 | [Run workers locally](../../stages/pstack/local-worker-fallback/requirements.md) | `codex-skill-invocation/` | `local-worker-fallback/` |
 | [Require a model choice for each role](../../stages/pstack/role-models/requirements.md) | `local-worker-fallback/` | `role-models/` |
-| [Map the remaining Codex calls](../../stages/pstack/codex-naming-map/requirements.md) | `role-models/` and [upstream call definitions](../../sources/cursor-plugins/pstack/docs/harness/claude-code.md) | `codex-naming-map/tree/` after approval |
+| [Check worktree activity before cleanup](../../stages/pstack/worktree-audit/requirements.md) | `role-models/` | `worktree-audit/` |
+| [Map the remaining Codex calls](../../stages/pstack/codex-naming-map/requirements.md) | `worktree-audit/` and [upstream call definitions](../../sources/cursor-plugins/pstack/docs/harness/claude-code.md) | `codex-naming-map/tree/` after approval |
 
 Keep the editable [mapping](processing/codex-naming-map/cursor-codex.md) and review rounds in `processing/codex-naming-map/`. At `ready-for-human`, stop. A human must mark this revision `done` and authorize execution before a worker can apply it.
 
-## Known gap
+<a id="known-gap"></a>
 
-The worktree audit reads Cursor transcripts from disk. Only the Desktop agent can read Codex thread history. [Finding C-07](processing/codex-naming-map/review_comments_20261212_191910/01-完备性.md) identified a missing handoff to `worktree-audit.sh`. The script needs the latest activity time and the coverage status for each worktree. Until that handoff is verified, an incomplete history cannot support a `safe` verdict.
+## Worktree activity
+
+The [cleanup playbook](processing/worktree-audit/skills/poteto-mode/playbooks/worktree-cleanup.md) supplies Codex activity to `worktree-audit.sh` through standard input. The audit needs Bash and `jq`. If the agent cannot check all relevant threads, the script must withhold `safe` for the affected worktrees. See [C-07](processing/codex-naming-map/review_comments_20261212_191910/01-完备性.md) for the original gap.
 
 ## Assemble
 
