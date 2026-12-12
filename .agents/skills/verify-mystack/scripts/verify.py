@@ -146,6 +146,13 @@ def build_rows(commit, suite):
     return rows
 
 
+def record(work, stage):
+    try:
+        return read(f"{work}/verification/{stage}/result.md")
+    except subprocess.CalledProcessError as exc:
+        raise Blocked(f"Cannot read the {stage} verdict at this revision") from exc
+
+
 def verdict(stage, report, **expected):
     for key, value in expected.items():
         fields = re.findall(rf"^- {key} `([^`\n]+)`$", report, re.M)
@@ -181,7 +188,7 @@ def release(commit, suite):
     previous = None
     explicit = False
     for stage, dest in build_rows(commit, suite):
-        report = read(f"{work}/verification/{stage}/result.md")
+        report = record(work, stage)
         if stage == "codex-naming-map":
             reviewed_map(work, report, previous)
             result = oid(f"{commit}:{root}/{dest}")
@@ -213,7 +220,7 @@ def release(commit, suite):
     actual = oid(f"{commit}:{root}/output")
     require(actual == previous, f"Output {actual} differs from last result {previous}")
     if suite == "pstack":
-        final = read(f"{work}/verification/check/result.md")
+        final = record(work, "check")
         verdict("check", final, Result=actual, Evidence=oid(f"{work}/verification/codex-naming-map/result.md"))
         print("The final check covers this output and naming verdict.")
     print(f"Exact output tree {actual}")
