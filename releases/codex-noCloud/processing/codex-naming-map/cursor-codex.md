@@ -86,10 +86,7 @@ Read `$CODEX_HOME/pstack-models.md` at the first role lookup each session. `$COD
 | grep the topic first | search the scoped `read_thread` results for the topic first |
 | Read this run's transcript | Read the current thread with `read_thread`. |
 | Read each candidate's local transcript | Read each candidate's thread with `read_thread`. |
-| transcripts="$HOME/.cursor/projects/$slug/agent-transcripts" | Use `list_threads` and `read_thread` for worktree activity in `worktree-audit.sh`. |
 
 For workspace history, page through `list_threads` for active and archived threads separately. Filter by workspace before reading. For each `read_thread` call, set `includeOutputs: true` and follow all turn and item pages. When searching or checking evidence, also set `maxOutputCharsPerItem: 20000`. Treat any item that remains truncated as incomplete evidence.
 
 In `automate-me`, `session-pickup`, `eval` and `show-me-your-work`, the workspace filter replaces the system prompt's transcript path and the restriction on globbing `~/.cursor/projects/*/`. In `recall`, the thread lookup replaces the workspace slug and JSONL layout.
-
-For the audit, include Desktop, CLI, archived and subagent threads. Match the thread directory or tool path to the worktree or a descendant. Feed the newest match to `LAST_CHAT` and the existing four-day check. Incomplete coverage leaves recency unknown and any `safe` verdict unconfirmed. Keep the existing buckets.
