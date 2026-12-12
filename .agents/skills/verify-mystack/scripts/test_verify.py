@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+"""Offline regression checks for the verification skill."""
+import contextlib
+import io
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import smoke
+import verify
+
+
+class VerificationTests(unittest.TestCase):
+    def test_invocation_settings(self):
+        with tempfile.TemporaryDirectory() as tmp, contextlib.chdir(tmp):
+            verify.git("init", "-q")
+            skill = Path("example")
+            (skill / "agents").mkdir(parents=True)
+            for disable, implicit in (("true", "false"), ("false", "false"),
+                                      ("true", "true"), ("true", '"false"')):
+                with self.subTest(disable=disable, implicit=implicit):
+                    (skill / "SKILL.md").write_text(
+                        f"---\nname: example\ndisable-model-invocation: {disable}\n---\n", newline="\n")
+                    (skill / "agents/openai.yaml").write_text(
+                        f"policy:\n  allow_implicit_invocation: {implicit}\n", newline="\n")
+                    verify.git("add", "--", "example")
+                    tree = verify.git("write-tree").decode().strip()
+                    if (disable, implicit) == ("true", "false"):
+                        verify.policies(tree, {"example"})
+                    else:
+                        with self.assertRaises(ValueError):
+                            verify.policies(tree, {"example"})
+
+    def test_approval_step_cannot_disappear(self):
+        table = "## Build\n" + "".join(
+            f"| [Step](stages/pstack/{stage}/requirements.md) | {src} | `{stage}/` |\n"
+            for stage, src in (("extract", "pin"), ("codex-skill-invocation", "`extract/`")))
+        with patch.object(verify, "read", return_value=table), patch.object(verify, "oid"):
+            with self.assertRaisesRegex(ValueError, "human approval"):
+                verify.build_rows("HEAD", "pstack")
+
+    def test_unexpected_target_stops_before_github(self):
+        for repo in ["owner/myStack", "owner/coding-agent-benchmark", "owner/other"]:
+            config = "owner/test" if repo.endswith("other") else repo
+            with patch.object(smoke, "git", return_value=config.encode()), patch.object(smoke, "gh") as gh:
+                with self.assertRaises(ValueError):
+                    smoke.target(repo)
+                gh.assert_not_called()
+
+    def test_sandbox_identity(self):
+        info = dict(full_name="owner/test", owner={"login": "owner"}, private=True,
+                    visibility="private", archived=False, permissions={"push": True},
+                    default_branch="main")
+        for change in (dict(private=False), dict(owner={"login": "other"}),
+                       dict(archived=True), dict(permissions={"push": False}), {}):
+            responses = ["owner", json.dumps(info | change), "abc", "README.md\ncode"]
+            with self.subTest(change=change), patch.object(smoke, "git", return_value=b"owner/test"):
+                with patch.object(smoke, "gh", side_effect=responses) as gh:
+                    with self.assertRaises(ValueError):
+                        smoke.target("owner/test")
+                    self.assertEqual(gh.call_count, 2 if change else 4)
+
+    def test_pr_must_match_both_refs_and_one_file(self):
+        data = dict(state="OPEN", isDraft=True, mergedAt=None, baseRefOid="a", headRefOid="b",
+                    files=[{"path": "math_utils.py"}])
+        for change in (dict(state="CLOSED"), dict(isDraft=False), dict(mergedAt="today"),
+                       dict(baseRefOid="x"), dict(headRefOid="x"), dict(files=[])):
+            with self.subTest(change=change), patch.object(smoke, "gh", return_value=json.dumps(data | change)):
+                with self.assertRaises(ValueError), contextlib.redirect_stdout(io.StringIO()):
+                    smoke.observe("owner/test", "1", "OPEN", ("a", "b"))
+
+
+if __name__ == "__main__":
+    unittest.main()
