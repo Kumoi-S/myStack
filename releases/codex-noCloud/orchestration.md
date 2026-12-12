@@ -23,6 +23,10 @@ Save the verdict in `processing/verification/<stage>/result.md`. Record the sour
 
 Keep the editable [mapping](processing/codex-naming-map/cursor-codex.md) and review rounds in `processing/codex-naming-map/`. At `ready-for-human`, stop. A human must mark this revision `done` and authorize execution before a worker can apply it.
 
+## Known gap
+
+The worktree audit reads Cursor transcripts from disk. Only the Desktop agent can read Codex thread history. [Finding C-07](processing/codex-naming-map/review_comments_20261212_191910/01-完备性.md) identified a missing handoff to `worktree-audit.sh`. The script needs the latest activity time and the coverage status for each worktree. Until that handoff is verified, an incomplete history cannot support a `safe` verdict.
+
 ## Assemble
 
 From the repository root, copy the verified `codex-naming-map/tree/` Git tree into an empty destination. Use the tree ID from its verdict.
