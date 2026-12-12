@@ -1,50 +1,69 @@
-# Seven coding tasks and a private draft PR
+# Verify seven coding tasks through GitHub
 
-An end-to-end run starts with seven independent solutions and ends with the same solutions tested on the two commits read back from GitHub. The [task list](../../../../sources/SOURCES_CODING_AGENT_BENCHMARK.md) defines the required work and test counts. Keep the [launch variables](../SKILL.md#launch) for the entire run.
+One run uses one new private repository and one fresh Codex app-server thread per [task](../../../../sources/SOURCES_CODING_AGENT_BENCHMARK.md#必测任务). Only the coordinator uses GitHub. Keep the repository name, thread IDs and logs local. Use the [launch variables](../SKILL.md#launch) throughout. Stop on any nonzero exit and follow [recovery](#recover-an-interrupted-run).
 
-## Prepare
+## Check access before creating anything
 
-Use Node.js, pnpm, GCC and Make on PATH. Install Jest once per run outside the worker copies. Use the same Python interpreter for the verifier and pytest. The commands below use PowerShell from the myStack root. Stop on a nonzero exit code.
+Use an account authorized to create and delete a disposable private repository and open and close a draft PR there. Check the active login on github.com. This helper requires visible `repo` and `delete_repo` scopes. If it cannot verify both, it stops. Never substitute an existing repository.
 
 ```powershell
+gh --version
+gh auth status --active --hostname github.com
+gh api user --jq .login
+```
+
+Use Codex CLI, Node.js, pnpm, GCC and Make on PATH. Choose the model ID and reasoning effort explicitly. For pstack, use the confirmed `swarm workers` Run pair from `$setup-pstack`. Check both values in `codex debug models`. The doctor also checks the app-server catalog.
+
+```powershell
+$model = Read-Host 'Confirmed model ID'
+$effort = Read-Host 'Confirmed reasoning effort'
 $runner = New-Item -ItemType Directory -Path "$proof/runner" -Force
 pnpm --dir $runner.FullName --ignore-scripts add jest@29.7.0
 $jest = Join-Path $runner.FullName 'node_modules/jest/bin/jest.js'
-uv run --locked --with pytest==9.2.0 python "$v/suite.py" doctor --ref $rev --jest $jest
-uv run --locked --with pytest==9.2.0 python "$v/suite.py" prepare --run $id --ref $rev
+$pair = @('--model', $model, '--effort', $effort)
+uv run --locked --with pytest==9.2.0 python "$v/suite.py" doctor --ref $rev --jest $jest @pair
 ```
 
-The verifier reads the pinned Git objects. Give each fresh worker access only to its own `$proof/candidates/<task>/prompt.md` and `repo/`. Keep the original checkout, other solutions, tests and verdicts out of its brief. The verifier runs the tests, including `make test` for task 09. Keep the original filenames. Record which worker produced each solution in local notes.
-
-Review each diff before running code or sending it to the private repository. Use trusted candidates only. Temporary directories separate files but do not sandbox code. Keep credentials and private data out of the solutions.
-
-## Run all seven locally
+## Start the conversations
 
 ```powershell
-uv run --locked --with pytest==9.2.0 python "$v/suite.py" suite --run $id --ref $rev --jest $jest
-Get-Content "$proof/suite.txt" | Select-String '^(RESULT|Candidate SHA256|PASS|FAIL|BLOCKED)'
+uv run --locked --with pytest==9.2.0 python "$v/suite.py" threads --run $id --ref $rev --jest $jest @pair
+Get-Content "$proof/threads.json"
 ```
 
-Read the parent and head results for each test group. The original must fail as expected. Task 07 lacks `CsvReader` during collection. Task 09 must compile and fail at runtime. The other six groups must complete with failing assertions. Require all 65 candidate tests, no skipped groups, a candidate digest and `PASS suite`. A missing compiler or a failed test runner cannot establish a baseline.
+The helper repeats the access checks and creates a private repository with `gh api user/repos`. It pushes only the pinned starter files to `main`. Each sparse checkout fetches that commit, exposes one task in the working directory and drops its remote. The verifier keeps the tests outside these checkouts.
 
-The optional `smoke.py local` command substitutes a fixed addition fix. It checks the test environment only.
+One stdio app-server session calls `thread/start` and `turn/start` once per task. Each thread starts with an empty history, its own working directory and its own prompt. The helper disables delegation. A fork, resumed conversation, subagent result or completion for another turn cannot fill a slot. The threads are ephemeral. Check seven distinct thread IDs, seven distinct turn IDs and seven completed turns in the receipt.
 
-## Verify the private PR
+## Review and test
 
-Run this step only with authorization to open and close a real draft. Confirm that the configured target is the intended private test repository and that its default branch contains only `README.md`. Keep its name, links, logs and source files local to the trial.
+Read the files under `$proof/candidates/<task>/repo/` against the pinned originals. Check all eight edited source files. Run only trusted code. The test directories provide no system-level isolation. If a solution needs edits, stop this run and use a fresh ID. Keep a local note of your review.
 
 ```powershell
-$repo = git config --local --get mystack.prTestRepo
-if (!$repo) { throw 'No private sandbox configured' }
-uv run --locked --with pytest==9.2.0 python "$v/suite.py" doctor --ref $rev --jest $jest --repo $repo
-if ($LASTEXITCODE -ne 0) { throw 'Check the private sandbox' }
-uv run --locked --with pytest==9.2.0 python "$v/suite.py" pr --run $id --ref $rev --jest $jest --repo $repo
+$digest = (Get-Content "$proof/threads.json" -Raw | ConvertFrom-Json).digest
+uv run --locked --with pytest==9.2.0 python "$v/suite.py" suite --run $id --ref $rev --jest $jest --reviewed $digest
+Select-String -Path "$proof/suite.txt" -Pattern '^(RESULT|Candidate SHA256|PASS|FAIL|BLOCKED)'
 ```
 
-The live drive checks the local pass and candidate digest. It pushes only the task source trees to two temporary branches. It checks the open draft, both commit IDs and the eight changed paths, fetches both commits, compares their bytes and reruns all test groups with the original tests kept locally.
+Require all 65 candidate tests and eight failing controls. The original task 07 lacks `CsvReader` during collection. Task 09 must compile and fail at runtime. The other six groups must complete with failing assertions. Check both the Python API and the JavaScript service for task 10. The service uses a mock API.
 
-Check `$proof/pr.txt` for the same digest, the closed and unmerged draft, removal of both branches, the unchanged default branch and `PASS pr`. A closed PR remains in GitHub history. This trial does not test production CI, merging or a browser UI.
+## Verify the PR and cleanup
 
-## Cleanup after interruption
+```powershell
+uv run --locked --with pytest==9.2.0 python "$v/suite.py" pr --run $id --ref $rev --jest $jest
+Select-String -Path "$proof/pr.txt" -Pattern '^(RESULT|Observed|Temporary repository|Candidate SHA256|PASS|FAIL|BLOCKED)'
+```
 
-Use the branch names and commit IDs recorded in the local log. Inspect the draft with `gh pr view` and the branches with `git ls-remote` against the configured repository. Close only this run's unmerged draft. Remove only its two temporary branches if they still point to the recorded commits, using an explicit lease for each. Stop and report any unexpected change. Preserve the evidence and use a fresh ID on retry.
+The helper matches the revision, pin, repository ID, start commit, completed threads, local test results and candidate digest. It pushes the reviewed solutions to `codex/solutions` and opens one draft against `main`. It checks the eight changed paths and both commit IDs, fetches the base and PR head into a new checkout, compares their bytes and repeats the tests locally.
+
+Require the same digest and 65 passes on readback. Check the draft closed without merging, the repository disappeared and the log ends in `PASS pr`. This does not exercise GitHub Actions, merging, a browser or real HTTP integration.
+
+## Recover an interrupted run
+
+If you stop after creating the repository, inspect `$proof/repo.json` and the last action log. The helper attempts cleanup on a failed dispatch and after a PR trial. If deletion was confirmed, keep the evidence and stop. Otherwise check the repository ID, owner, private visibility, marker, refs and draft. Close only the unmerged draft from this run if it is still open.
+
+```powershell
+uv run --locked python "$v/suite.py" cleanup --run $id --ref $rev
+```
+
+If the manifest is missing or any identity or remote work differs, leave the repository intact and report the blocker. Never delete by a name prefix alone. Keep the evidence after cleanup. Retry with a new ID.

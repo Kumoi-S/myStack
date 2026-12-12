@@ -1,6 +1,6 @@
 ---
 name: verify-mystack
-description: Use $verify-mystack to check myStack release trees, Codex skill settings, worktree reports and seven coding tasks through a private draft PR. Collect evidence for the independent verifier.
+description: Use $verify-mystack to check myStack release trees, Codex skill settings, worktree reports and seven independent Codex threads through a temporary private GitHub repository. Collect evidence for the independent verifier.
 disable-model-invocation: true
 ---
 
@@ -17,7 +17,7 @@ git submodule update --init --recursive
 uv sync --locked
 ```
 
-Keep one run ID and one trusted commit for the run. The release drives inspect committed objects. The benchmark reads the pinned inputs and the run's local candidate files. An uncommitted release change is outside that snapshot. For another local revision, set `$rev` to its full commit ID.
+Keep one run ID and one trusted commit for the run. The release drives inspect committed objects. The benchmark starts from the pinned inputs. Use the checked-out verifier at that commit. An uncommitted release change is outside that snapshot. For another local revision, set `$rev` to its full commit ID.
 
 ```powershell
 $v = '.agents/skills/verify-mystack/scripts'
@@ -46,9 +46,13 @@ uv run --locked python "$v/verify.py" audit --ref $rev --run $id
 
 ## End-to-end verification
 
-Follow the [seven-task procedure](features/pr.md). Prepare a fresh workspace for each task. Give each worker only its prompt and starting files. Review the solutions before running them. Require all seven tasks and all eight test groups, including both sides of task 10. A standalone smoke check cannot pass this gate.
+Use the [seven-task procedure](features/pr.md) for exact commands and recovery. Start with `suite.py doctor`. Verify the active GitHub account and its permissions before creating anything. Use the confirmed model and effort for verification workers.
 
-For a local result, require `PASS suite`. For a GitHub end-to-end result, also require `PASS pr` for the same revision and candidates. Run the live step only in the authorized private sandbox. If it is unavailable or unauthorized, report the local result and mark GitHub verification untested.
+1. Run `suite.py threads`. It creates a private repository with GitHub CLI, pushes the pinned starting files and fetches one checkout per task. The helper in `scripts/app_threads.py` starts one new top-level Codex thread per checkout. Keep the seven thread and turn IDs in the local run directory.
+2. Review the source changes. Run `suite.py suite --reviewed <digest>` on the trusted files. Check all eight test groups, including both parts of task 10.
+3. Run `suite.py pr`. It checks the thread receipts and local results, opens a draft, fetches both commits, repeats the tests and removes the temporary repository.
+
+Require `PASS threads`, `PASS suite` and `PASS pr` for this run. A single smoke test, a local pass or a worker's report cannot establish end-to-end coverage.
 
 ## Evidence
 
@@ -60,6 +64,6 @@ To check the helpers themselves, run `uv run --locked python "$v/test_verify.py"
 
 ## Cleanup
 
-The helpers release their temporary directories on exit. The PR helper closes the draft and removes its two branches only at their expected commits. Check [PR cleanup](features/pr.md) after a failure or interruption. Remove only resources created by this run. Confirm `Get-ChildItem $proof` still lists the evidence. Leave release files, approvals, installations and unrelated sessions alone.
+The PR drive closes the unmerged draft and checks the repository identity before deletion. If a run stops early, follow [recovery](features/pr.md#recover-an-interrupted-run) to remove only this run's temporary repository. Confirm `Get-ChildItem $proof` still lists the evidence. Leave release files, approvals, installations and unrelated sessions alone.
 
 When a user path changes, update its recipe with `$maintain-verification-skill`.

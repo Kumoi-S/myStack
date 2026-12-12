@@ -2,7 +2,7 @@
 
 在仓库根目录运行 `git submodule update --init --recursive -- sources/coding-agent-benchmark`，检出 [Coding Agent Benchmark 的固定版本](https://github.com/usamadar/coding-agent-benchmark/tree/6f46d7c3712164276caef3102ddc07a1310e6276/tasks)
 
-调用 [`$verify-mystack`](../.agents/skills/verify-mystack/SKILL.md)，按[验收步骤](../.agents/skills/verify-mystack/features/pr.md)准备工作目录、运行本地测试，再从私有 Draft PR 回读两个提交复测。单跑 00 只能检查冒烟用例
+调用 [`$verify-mystack`](../.agents/skills/verify-mystack/SKILL.md)，按[验收步骤](../.agents/skills/verify-mystack/features/pr.md)检查 GitHub CLI 权限、创建临时私有仓库并为每题启动独立的 Codex 线程。单跑 00 只能检查冒烟用例
 
 ## 必测任务
 
@@ -20,8 +20,6 @@
 
 ## 通过条件
 
-每题由独立执行者读取题面并修改起始代码副本。验收者保管上游测试，分别检查原版和候选版。七题共八组测试，原版每组都要复现已知问题，候选版必须通过全部 65 个测试。记录本次使用的是新解答还是已有解答的复测
-
-GitHub 验证只使用账号下获准操作的私有测试仓库。在本地 Git 配置中用 `git config --local mystack.prTestRepo OWNER/REPO` 指定仓库，默认分支只能包含 `README.md`。本地通过后才能创建测试草稿，回读并复测两个提交，再关闭草稿、删除临时分支并确认默认分支未变
+每题都要有新线程的完成记录。验收者保管上游测试，审阅解答后，分别检查原版和候选版。本地通过后，验收者从临时 Draft PR 回读两个提交复测。两轮都要在原版的八组测试中复现已知问题，候选版必须通过全部 65 个测试。最后关闭草稿，核对身份后删除本轮创建的仓库
 
 只有本地和远端回读结果都通过，才报告端到端通过。若只完成本地测试，单独报告本地结果和未验证项。私有仓库地址与原始记录保存在本地
