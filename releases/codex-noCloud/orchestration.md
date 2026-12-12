@@ -7,7 +7,7 @@
 下列 `processing/` 和 `output/` 路径以本 release 目录为基准。验收记录写到 `processing/verification/<阶段>/`，不混入中间产物树。
 
 - 来源：[`sources/cursor-plugins`](../../sources/cursor-plugins/) 在当前仓库提交固定的检出。
-- [提取](../../stages/pstack/extract/requirements.md)：读取上述上游，产出原始 agent/skill 树到 [`processing/extract/`](processing/extract/)。
+- [提取](../../stages/pstack/extract/requirements.md)：读取上述上游，提取 pstack agent/skill 和四个选定的 Cursor Team Kit Skill，写到 [`processing/extract/`](processing/extract/)。
 - [路径约定](../../stages/pstack/agent-conventions/requirements.md)：读取 `processing/extract/`，写统一工作路径的树到 [`processing/agent-conventions/`](processing/agent-conventions/)。
 - [本地 PR 回退](../../stages/pstack/local-pr-fallback/requirements.md)：读取 `processing/agent-conventions/`，写含独立 PR 技能及本地回退的树到 [`processing/local-pr-fallback/`](processing/local-pr-fallback/)。
 - [Codex 触发元数据](../../stages/pstack/codex-skill-invocation/requirements.md)：读取 `processing/local-pr-fallback/`，写带 Codex 显式触发元数据的树到 [`processing/codex-skill-invocation/`](processing/codex-skill-invocation/)。它不是 release 产物。
