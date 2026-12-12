@@ -34,7 +34,7 @@ Pick whichever shape best fits the question being asked, *not* whichever is easi
 
 ### 3. Build the shareable HTML file
 
-Save the standalone demo under `.agent/prototype/` at the target checkout root unless the user specifies a destination. Follow the [worktree rule](SKILL.md) if the demo needs the project's source layout, build, or runtime.
+Save the standalone demo under `.agents/prototype/` at the target checkout root unless the user specifies a destination. Follow the [worktree rule](SKILL.md) if the demo needs the project's source layout, build, or runtime.
 
 One file, plain HTML/CSS/JS: no framework, no bundler, no server, everything inline so it opens by double-click and survives being emailed around. Anyone should be able to run it by opening it.
 

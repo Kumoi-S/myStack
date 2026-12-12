@@ -4,29 +4,29 @@ How the engineering skills should consume this repo's domain documentation when 
 
 ## Before exploring, read these
 
-Resolve `.agent/` from the target checkout root. Read existing project docs as references and honor explicit output destinations.
+Resolve `.agents/` from the target checkout root. Read existing project docs as references and honor explicit output destinations.
 
-- Read `.agent/GLOSSARY.md` for a single context. If `.agent/GLOSSARY-MAP.md` exists, follow it to each relevant `.agent/contexts/<context>/GLOSSARY.md`.
-- Read relevant ADRs in `.agent/adr/` and, for each affected context, `.agent/contexts/<context>/adr/`.
+- Read `.agents/GLOSSARY.md` for a single context. If `.agents/GLOSSARY-MAP.md` exists, follow it to each relevant `.agents/contexts/<context>/GLOSSARY.md`.
+- Read relevant ADRs in `.agents/adr/` and, for each affected context, `.agents/contexts/<context>/adr/`.
 
 If any of these files don't exist, **proceed silently**. Don't flag their absence; don't suggest creating them upfront. Call `$domain-modeling` to create them as you settle terms or decisions. Both `$grill-with-docs` and `$improve-codebase-architecture` explicitly call `$domain-modeling`.
 
 ## File structure
 
-Most repos use a single glossary at `.agent/GLOSSARY.md`.
+Most repos use a single glossary at `.agents/GLOSSARY.md`.
 
 ```
-.agent/
+.agents/
 ├── GLOSSARY.md
 └── adr/
     ├── 0001-event-sourced-orders.md
     └── 0002-postgres-for-write-model.md
 ```
 
-For multiple contexts, follow `.agent/GLOSSARY-MAP.md` to each relevant glossary.
+For multiple contexts, follow `.agents/GLOSSARY-MAP.md` to each relevant glossary.
 
 ```
-.agent/
+.agents/
 ├── GLOSSARY-MAP.md
 ├── adr/                          ← system-wide decisions
 └── contexts/

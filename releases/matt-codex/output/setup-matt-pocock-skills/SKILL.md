@@ -18,13 +18,13 @@ This is a prompt-driven skill, not a deterministic script. Explore, present what
 
 ### 1. Explore
 
-Resolve `.agent/` from the target checkout root. Read existing project docs as references. If the user specifies a destination, use it in the files and all pointers to them. Check the following items.
+Resolve `.agents/` from the target checkout root. Read existing project docs as references. If the user specifies a destination, use it in the files and all pointers to them. Check the following items.
 
 - `git remote -v` and `.git/config`: is this a GitHub repo? Which one?
 - `AGENTS.md` and `CLAUDE.md` at the repo root: does either exist? Is there already an `## Agent skills` section in either?
-- Read `.agent/issue-tracker.md`, `.agent/domain.md`, and `.agent/triage-labels.md` if present. Follow existing project pointers, including those to `docs/agents/`.
-- Check `.agent/GLOSSARY.md`, `.agent/GLOSSARY-MAP.md`, `.agent/adr/`, and `.agent/contexts/`. Use existing root files (`GLOSSARY.md`, `GLOSSARY-MAP.md`, `CONTEXT.md`, `CONTEXT-MAP.md`), `src/*/GLOSSARY.md`, `docs/adr/`, and `src/*/docs/adr/` as references. Leave them in place unless the user requests a move.
-- Find the configured local tracker path. Check `.agent/scratch/` and any existing `.scratch/` for local issues and specs.
+- Read `.agents/issue-tracker.md`, `.agents/domain.md`, and `.agents/triage-labels.md` if present. Follow existing project pointers, including those to `docs/agents/`.
+- Check `.agents/GLOSSARY.md`, `.agents/GLOSSARY-MAP.md`, `.agents/adr/`, and `.agents/contexts/`. Use existing root files (`GLOSSARY.md`, `GLOSSARY-MAP.md`, `CONTEXT.md`, `CONTEXT-MAP.md`), `src/*/GLOSSARY.md`, `docs/adr/`, and `src/*/docs/adr/` as references. Leave them in place unless the user requests a move.
+- Find the configured local tracker path. Check `.agents/scratch/` and any existing `.scratch/` for local issues and specs.
 - Is the `triage` skill installed? (a `triage` skill folder alongside this one, or `triage` in your available skills.) This decides whether Section B runs at all.
 - Monorepo signals: a `pnpm-workspace.yaml`, a `workspaces` field in `package.json`, or a populated `packages/*` with its own `src/`. These are present only in a genuinely large multi-package repo; their absence means single-context, which is almost every repo.
 
@@ -42,10 +42,10 @@ Keep the configured tracker and its path unless the user wants a change. For new
 
 - **GitHub**: issues live in the repo's GitHub Issues (uses the `gh` CLI)
 - **GitLab**: issues live in the repo's GitLab Issues (uses the [`glab`](https://gitlab.com/gitlab-org/cli) CLI)
-- **Local Markdown** — Keep the project's configured tracker path. For a new setup, use one directory per feature at `.agent/scratch/<feature>/`.
+- **Local Markdown** — Keep the project's configured tracker path. For a new setup, use one directory per feature at `.agents/scratch/<feature>/`.
 - **Other** (Jira, Linear, etc.): ask the user to describe the workflow in one paragraph; the skill will record it as freeform prose
 
-Record the choice in `.agent/issue-tracker.md`. The GitHub and GitLab templates carry a "PRs as a request surface" flag, defaulted **off**. Leave it off and don't raise it: a user who wants external PRs in the triage queue can flip the flag in the file later.
+Record the choice in `.agents/issue-tracker.md`. The GitHub and GitLab templates carry a "PRs as a request surface" flag, defaulted **off**. Leave it off and don't raise it: a user who wants external PRs in the triage queue can flip the flag in the file later.
 
 A GitHub or GitLab tracker needs a reachable repo. When the user picks one and no `git remote` points at that host, get the repo URL from them and wire it up (`git init` if needed, `git remote add origin <url>`) before going further. Done when `gh repo view` / `glab repo view` prints the project from inside this directory; if it can't, stop and tell the user what's missing.
 
@@ -57,16 +57,16 @@ If it is installed, ask exactly one question:
 
 The defaults are the five canonical roles, each label string equal to its name: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. On **yes**, write them as-is. Only if the user says no, usually because their tracker already uses other names (e.g. `bug:triage` for `needs-triage`), collect the overrides so `$triage` applies existing labels instead of creating duplicates.
 
-**Section C: Domain docs.** Default to **single-context** with `.agent/GLOSSARY.md` and `.agent/adr/`. Use this layout without asking for most repos.
+**Section C: Domain docs.** Default to **single-context** with `.agents/GLOSSARY.md` and `.agents/adr/`. Use this layout without asking for most repos.
 
-Offer **multi-context** only when exploration found monorepo signals. Then confirm the layout. The map at `.agent/GLOSSARY-MAP.md` links to each `.agent/contexts/<context>/GLOSSARY.md` using `./contexts/<context>/GLOSSARY.md`. Use `.agent/contexts/<context>/adr/` for context decisions and `.agent/adr/` for system-wide decisions.
+Offer **multi-context** only when exploration found monorepo signals. Then confirm the layout. The map at `.agents/GLOSSARY-MAP.md` links to each `.agents/contexts/<context>/GLOSSARY.md` using `./contexts/<context>/GLOSSARY.md`. Use `.agents/contexts/<context>/adr/` for context decisions and `.agents/adr/` for system-wide decisions.
 
 ### 3. Confirm and edit
 
 Show the user a draft of:
 
 - The `## Agent skills` block to add to whichever of `CLAUDE.md` / `AGENTS.md` is being edited (see step 4 for selection rules)
-- The contents of `.agent/issue-tracker.md`, `.agent/domain.md`, and `.agent/triage-labels.md` (the last only when `triage` is installed)
+- The contents of `.agents/issue-tracker.md`, `.agents/domain.md`, and `.agents/triage-labels.md` (the last only when `triage` is installed)
 
 Let them edit before writing.
 
@@ -89,22 +89,22 @@ The block:
 
 ### Issue tracker
 
-[one-line summary of where issues are tracked]. See `.agent/issue-tracker.md`.
+[one-line summary of where issues are tracked]. See `.agents/issue-tracker.md`.
 
 ### Triage labels
 
-[one-line summary of the label vocabulary]. See `.agent/triage-labels.md`.
+[one-line summary of the label vocabulary]. See `.agents/triage-labels.md`.
 
 ### Domain docs
 
-[one-line summary of layout: "single-context" or "multi-context"]. See `.agent/domain.md`.
+[one-line summary of layout: "single-context" or "multi-context"]. See `.agents/domain.md`.
 ```
 
-Include the `### Triage labels` sub-block, and write `.agent/triage-labels.md`, only when `triage` is installed and Section B ran. When it isn't, both are omitted.
+Include the `### Triage labels` sub-block, and write `.agents/triage-labels.md`, only when `triage` is installed and Section B ran. When it isn't, both are omitted.
 
 When Section B ran on GitHub or GitLab, create each configured label the tracker lacks (`gh label create` / `glab label create`).
 
-Write the setup docs from the templates below, which are relative to this skill folder. For an existing local tracker, replace `.agent/scratch/` throughout the template with the configured path. Keep the existing tracker files in place. Update the examples and the `## Agent skills` block to match the actual paths.
+Write the setup docs from the templates below, which are relative to this skill folder. For an existing local tracker, replace `.agents/scratch/` throughout the template with the configured path. Keep the existing tracker files in place. Update the examples and the `## Agent skills` block to match the actual paths.
 
 - [issue-tracker-github.md](./issue-tracker-github.md): GitHub issue tracker
 - [issue-tracker-gitlab.md](./issue-tracker-gitlab.md): GitLab issue tracker
@@ -112,8 +112,8 @@ Write the setup docs from the templates below, which are relative to this skill 
 - [triage-labels.md](./triage-labels.md): label mapping (only if `triage` is installed)
 - [domain.md](./domain.md): domain doc consumer rules + layout
 
-For "other" issue trackers, write `.agent/issue-tracker.md` from scratch using the user's description.
+For "other" issue trackers, write `.agents/issue-tracker.md` from scratch using the user's description.
 
 ### 5. Done
 
-Tell the user setup is complete. List the engineering skills that read these files when called. Use `$skill-name` for each, with `name` from its `SKILL.md` frontmatter. Point to the setup files they can edit directly in `.agent/` or their chosen destination. They only need to rerun this skill to switch trackers or start over.
+Tell the user setup is complete. List the engineering skills that read these files when called. Use `$skill-name` for each, with `name` from its `SKILL.md` frontmatter. Point to the setup files they can edit directly in `.agents/` or their chosen destination. They only need to rerun this skill to switch trackers or start over.

@@ -11,7 +11,7 @@ If the question is about logic/state rather than what something looks like, this
 - "Try a different layout for the settings screen."
 - Any time the user would otherwise spend a day picking between three vague mockups in their head.
 
-Use a separate Git worktree on the prototype branch for either route below. For standalone UI prototypes that need no project source layout, build, or runtime, use `.agent/prototype/` at the target checkout root unless the user specifies a destination.
+Use a separate Git worktree on the prototype branch for either route below. For standalone UI prototypes that need no project source layout, build, or runtime, use `.agents/prototype/` at the target checkout root unless the user specifies a destination.
 
 ## Two sub-shapes: strongly prefer sub-shape A
 

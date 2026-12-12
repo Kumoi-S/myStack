@@ -27,7 +27,7 @@ Prompt each sub-agent with a separate technical brief (file paths, coupling deta
 - Agent 3: "Optimise for the most common caller: make the default case trivial."
 - Agent 4 (if applicable): "Design around ports & adapters for cross-seam dependencies."
 
-From the target checkout root, read `.agent/GLOSSARY.md` or follow `.agent/GLOSSARY-MAP.md` to the relevant glossary. Consult existing project docs for terminology. Include the project's terms and the architecture vocabulary from [SKILL.md](SKILL.md) in each brief so sub-agents use consistent names.
+From the target checkout root, read `.agents/GLOSSARY.md` or follow `.agents/GLOSSARY-MAP.md` to the relevant glossary. Consult existing project docs for terminology. Include the project's terms and the architecture vocabulary from [SKILL.md](SKILL.md) in each brief so sub-agents use consistent names.
 
 Each sub-agent outputs:
 

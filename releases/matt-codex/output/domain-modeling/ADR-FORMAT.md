@@ -1,6 +1,6 @@
 # ADR Format
 
-Resolve `.agent/` from the target checkout root. Read existing ADRs as references and honor explicit output destinations. By default, use `.agent/adr/` for system-wide decisions and `.agent/contexts/<context>/adr/` for decisions within one context.
+Resolve `.agents/` from the target checkout root. Read existing ADRs as references and honor explicit output destinations. By default, use `.agents/adr/` for system-wide decisions and `.agents/contexts/<context>/adr/` for decisions within one context.
 
 Create the target directory only when the first ADR is needed. Number files in sequence (`0001-slug.md`, `0002-slug.md`, etc.).
 

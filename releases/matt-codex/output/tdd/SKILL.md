@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 TDD is the red → green loop. This skill is the reference that makes that loop produce tests worth keeping: what a good test is, where tests go, the anti-patterns, and the rules of the loop. Every section applies on every cycle: consult them before and during the loop, not after.
 
-Resolve `.agent/` from the target checkout root. Consult existing project docs, including `.agent/domain.md` if present. Follow `.agent/GLOSSARY-MAP.md` to the relevant glossaries or use `.agent/GLOSSARY.md` for a single context. Respect relevant ADRs in `.agent/adr/` and `.agent/contexts/<context>/adr/`. Match test names and interface vocabulary to the project's domain language.
+Resolve `.agents/` from the target checkout root. Consult existing project docs, including `.agents/domain.md` if present. Follow `.agents/GLOSSARY-MAP.md` to the relevant glossaries or use `.agents/GLOSSARY.md` for a single context. Respect relevant ADRs in `.agents/adr/` and `.agents/contexts/<context>/adr/`. Match test names and interface vocabulary to the project's domain language.
 
 ## What a good test is
 

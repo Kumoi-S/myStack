@@ -12,20 +12,20 @@ Before stating what a skill does or recommending a step be skipped, read that sk
 
 A **flow** is a path through the skills. Most paths run along one **main flow**, and two **on-ramps** merge onto it. The other skills work on their own or supply shared vocabulary. Recommend skills by their explicit Codex calls, such as `$grill-me`.
 
-Resolve `.agent/` from the target checkout root. Read existing project docs as references and honor explicit destinations. For domain terms, read `.agent/GLOSSARY.md` or follow `.agent/GLOSSARY-MAP.md` to the relevant glossary.
+Resolve `.agents/` from the target checkout root. Read existing project docs as references and honor explicit destinations. For domain terms, read `.agents/GLOSSARY.md` or follow `.agents/GLOSSARY-MAP.md` to the relevant glossary.
 
 ## The main flow: idea → ship
 
 The route most work travels. You have an idea and want it built.
 
-1. **`$grill-with-docs`** sharpens the idea by interview. Start here whenever you are **working in a working directory**: it records terms in the relevant glossary and decisions in `.agent/adr/` or `.agent/contexts/<context>/adr/`. (No working directory? Use `$grill-me` instead, covered under Standalone. Both call `$grilling`. Use `$grill-with-docs` in a repo to keep a record.)
+1. **`$grill-with-docs`** sharpens the idea by interview. Start here whenever you are **working in a working directory**: it records terms in the relevant glossary and decisions in `.agents/adr/` or `.agents/contexts/<context>/adr/`. (No working directory? Use `$grill-me` instead, covered under Standalone. Both call `$grilling`. Use `$grill-with-docs` in a repo to keep a record.)
 2. **Branch: can you settle every question in conversation?** If a question needs a runnable answer (state, business logic, a UI you have to see), detour through a prototype. Use **`$handoff`** to take the question into the prototype directory or worktree and `$handoff` to bring the answer back (see Phase boundaries).
    - **`$handoff`** out, then open a fresh session against that file,
-   - **`$prototype`** in `.agent/prototype/` for standalone code, or in a separate Git worktree if it needs the project's source layout, build, or runtime,
+   - **`$prototype`** in `.agents/prototype/` for standalone code, or in a separate Git worktree if it needs the project's source layout, build, or runtime,
    - **`$handoff`** back what you learned, and reference it from the original idea thread.
 3. **Branch: is this a multi-session build?**
    - **Yes** → **`$to-spec`** (turn the thread into a spec), then **`$to-tickets`** to split it into tracer-bullet tickets, each declaring its **blocking edges**. Then work the tickets one of two ways:
-     - **`$implement`** per ticket, **`/clear`ing context between each one**. For a local tracker, work through one file per ticket at the configured path, blockers first. New setups use `.agent/scratch/<feature>/issues/`. On a hosted tracker the edges become native blocking links, so any ticket whose blockers are done can be grabbed. Each ticket is self-contained, so the last one's context is disposable.
+     - **`$implement`** per ticket, **`/clear`ing context between each one**. For a local tracker, work through one file per ticket at the configured path, blockers first. New setups use `.agents/scratch/<feature>/issues/`. On a hosted tracker the edges become native blocking links, so any ticket whose blockers are done can be grabbed. Each ticket is self-contained, so the last one's context is disposable.
      - **`$implement-spec`** for the whole spec in one run. It reads the tickets as a **task graph**, runs implementer subagents across the ready **frontier** in parallel, and lands everything on one **integration branch**. Reach for it when you'd rather orchestrate the build than drive each ticket yourself.
    - **No** → **`$implement`** right here, in the same context window.
 
@@ -87,7 +87,7 @@ Off the main flow entirely.
 - **`$grill-me`**: the same relentless interview as `$grill-with-docs`, but **stateless**: it saves nothing locally and builds no `GLOSSARY.md`. Reach for it when you are **not working in a working directory** (sharpening a plan, a design, a piece of writing, anything with no repo under it). If you are in a working directory, use `$grill-with-docs` instead: it runs the same interview and leaves a paper trail, so it is strictly the better one.
 - **`$grilling`** is the interview primitive itself: rounds, the frontier, facts are the agent's job and decisions are yours. `$grill-me` and `$grill-with-docs` are the two named ways in, and `$triage`, `$wayfinder` and `$improve-codebase-architecture` all run it internally. Reach for it directly only when you want the interview with no wrapper around it.
 - **`$prototype`** is a small, throwaway program that answers one design question: does this state model feel right, or what should this UI look like. Throwaway is a constraint on how the code is written, not a promise to destroy it: the answer folds into the real code, and the prototype itself is kept as a **primary source** on a `prototype/<name>` branch out of main, pointed at from the implementation issue. It's the detour in step 2 of the main flow, but reach for it any time a design question is hard to settle on paper.
-- **`$research`**: delegate reading legwork to a **background agent**: it investigates a question against **primary sources**, then saves a cited Markdown file in `.agent/research/` by default. Keep working while it reads. The file it produces is something to take *into* the main flow at `$grill-with-docs`, since research feeds the thinking rather than replacing it.
+- **`$research`**: delegate reading legwork to a **background agent**: it investigates a question against **primary sources**, then saves a cited Markdown file in `.agents/research/` by default. Keep working while it reads. The file it produces is something to take *into* the main flow at `$grill-with-docs`, since research feeds the thinking rather than replacing it.
 - **`$to-questionnaire`** comes in when the thing blocking you isn't in your head or the codebase but in **someone else's**, and it writes them a questionnaire to fill in. It's the inverse of `$grill-me`: instead of interviewing you about the subject, it interviews you about the **send** (who it's going to, what you need back) and aims the questions at the gap. What comes back is material for `$grill-with-docs` or `$to-spec`.
 - Call **`$wizard`** only for steps that need a **human**. Examples include provisioning infrastructure, setting up credentials or CI secrets, navigating a third-party dashboard, and running a one-off migration or cutover. It generates an interactive Bash script that opens each URL, collects values, and writes them to `.env` and GitHub secrets.
 - **`$wait-what`** is the corrective for a message that didn't land. Use it mid-conversation, inside any other skill, and the agent re-pitches what it just said with the context you were missing, in plain English, using terms from the relevant project glossary. It works after the fact; `$grill-with-docs` is the upfront cure, because a shared language agreed early is what stops the jargon arriving at all.
@@ -96,4 +96,4 @@ Off the main flow entirely.
 
 ## Precondition
 
-**`$setup-matt-pocock-skills`**: run before your first engineering flow to configure the issue tracker, triage labels, and doc layout the other skills assume. See `.agent/issue-tracker.md`, `.agent/domain.md`, and, when `triage` is installed, `.agent/triage-labels.md`. Custom issue trackers also work.
+**`$setup-matt-pocock-skills`**: run before your first engineering flow to configure the issue tracker, triage labels, and doc layout the other skills assume. See `.agents/issue-tracker.md`, `.agents/domain.md`, and, when `triage` is installed, `.agents/triage-labels.md`. Custom issue trackers also work.
