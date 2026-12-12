@@ -34,5 +34,6 @@ build/
 # Logs
 *.log
 
-# Local verification evidence can include private PR URLs.
-/.agent/verify-mystack/
+# Local evidence and worker records can include private PR URLs.
+/.agents/verify-*/
+/.agents/workers/

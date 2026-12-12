@@ -22,7 +22,7 @@ Keep one run ID and one trusted commit for the run. The scripts inspect committe
 ```powershell
 $v = '.agents/skills/verify-mystack/scripts'
 $id = [guid]::NewGuid().ToString('N')
-$proof = ".agent/verify-mystack/$id"
+$proof = ".agents/verify-mystack/$id"
 $rev = git rev-parse HEAD
 ```
 
