@@ -19,7 +19,7 @@ Resolve `.agent/` from the target checkout root. Read existing project docs as r
 The route most work travels. You have an idea and want it built.
 
 1. **`$grill-with-docs`** sharpens the idea by interview. Start here whenever you are **working in a working directory**: it records terms in the relevant glossary and decisions in `.agent/adr/` or `.agent/contexts/<context>/adr/`. (No working directory? Use `$grill-me` instead, covered under Standalone. Both call `$grilling`. Use `$grill-with-docs` in a repo to keep a record.)
-2. **Branch: can you settle every question in conversation?** If a question needs a runnable answer (state, business logic, a UI you have to see), detour through a prototype, bridged by **`$handoff`** in both directions (see Phase boundaries):
+2. **Branch: can you settle every question in conversation?** If a question needs a runnable answer (state, business logic, a UI you have to see), detour through a prototype. Use **`$handoff`** to take the question into the prototype directory or worktree and `$handoff` to bring the answer back (see Phase boundaries).
    - **`$handoff`** out, then open a fresh session against that file,
    - **`$prototype`** in `.agent/prototype/` for standalone code, or in a separate Git worktree if it needs the project's source layout, build, or runtime,
    - **`$handoff`** back what you learned, and reference it from the original idea thread.

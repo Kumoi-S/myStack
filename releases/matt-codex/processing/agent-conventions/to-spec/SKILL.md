@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 This skill takes the current conversation context and codebase understanding and produces a spec. Do NOT interview the user; just synthesize what you already know.
 
-Read the project's tracker and label settings at the target checkout root. The defaults are `.agent/issue-tracker.md` and, when `triage` is installed, `.agent/triage-labels.md`. Use the configured tracker path. If required settings are missing, tell the user to run `/setup-matt-pocock-skills`.
+Read the project's tracker and label settings at the target checkout root. The defaults are `.agent/issue-tracker.md` and, when `triage` is installed, `.agent/triage-labels.md`. Use the configured tracker path. If required settings are missing, tell the user to run `$setup-matt-pocock-skills`.
 
 ## Process
 
