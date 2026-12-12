@@ -11,11 +11,11 @@
 - [路径约定](../../stages/pstack/agent-conventions/requirements.md)：读取 `processing/extract/`，写统一工作路径的树到 [`processing/agent-conventions/`](processing/agent-conventions/)。
 - [本地 PR 回退](../../stages/pstack/local-pr-fallback/requirements.md)：读取 `processing/agent-conventions/`，写含独立 PR 技能及本地回退的树到 [`processing/local-pr-fallback/`](processing/local-pr-fallback/)。
 - [Codex 触发元数据](../../stages/pstack/codex-skill-invocation/requirements.md)：读取 `processing/local-pr-fallback/`，写带 Codex 显式触发元数据的树到 [`processing/codex-skill-invocation/`](processing/codex-skill-invocation/)。它不是 release 产物。
-- [云端 worker 改本地](../../stages/pstack/local-worker-fallback/requirements.md)：读取 `processing/codex-skill-invocation/`，将候选树写到 `processing/local-worker-fallback/`，验收证据写到 `processing/verification/local-worker-fallback/`。本阶段尚未运行，不能将输入树或候选树当成交付物
 
 ## 已知缺口（不作为可执行步骤派发）
 
 - [Codex 命名映射](../../stages/pstack/codex-naming-map/requirements.md)：尚未完成，不在本次编排执行。启用后，映射稿和审查记录放 `processing/codex-naming-map/`，批准后物化的树写到其中单独的 `tree/`。
+- 云端 worker 的调用点尚未适配为本地执行；需要保留工作隔离与独立验收。不开通云端 Agent 本身不算此 release 的缺口。
 - 定时任务、事件唤醒：两项各自尚无可执行、已验证的阶段。
 
 ## 最终 check
