@@ -43,7 +43,7 @@ A run is one agent conversation, including its later turns and any summary of it
 
 ## Where it lives
 
-By default the log is a working artifact, not committed. Keep it at `.agent/decisions.tsv`, or `.agent/audit/<task-slug>.tsv` when several efforts run at once, and leave it out of git. Resolve the path from the target checkout root. On pickup, read and append to the same log.
+By default the log is a working artifact, not committed. Keep it at `.agents/decisions.tsv`, or `.agents/audit/<task-slug>.tsv` when several efforts run at once, and leave it out of git. Resolve the path from the target checkout root. On pickup, read and append to the same log.
 
 Commit it only when the work is ambitious enough that a reviewer needs the trail to trust the result.
 
@@ -79,7 +79,7 @@ Every reply for a run that produced a trail ends with an "Attention" section. Le
 
 ## Reviewing the trail
 
-Read top to bottom, follow the evidence pointers, spot-check. GitHub renders a committed TSV as a table. From the target checkout root, `column -s$'\t' -t .agent/decisions.tsv` renders the default log in a terminal. For a task-specific log, pass its `.agent/audit/<task-slug>.tsv` path.
+Read top to bottom, follow the evidence pointers, spot-check. GitHub renders a committed TSV as a table. From the target checkout root, `column -s$'\t' -t .agents/decisions.tsv` renders the default log in a terminal. For a task-specific log, pass its `.agents/audit/<task-slug>.tsv` path.
 
 ## Composing this skill
 

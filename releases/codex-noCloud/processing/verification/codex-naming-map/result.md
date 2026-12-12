@@ -2,14 +2,16 @@
 
 Independent verification passed on 2026-12-13.
 
-- Input `0f3055ce0e1c8faeaff2bd15bbead812393341f6`
+- Input `3d1c9c04ef2b444e51b21afa04256f1d936fa77a`
 - Map `66e9085d5e0b46df2721516b0d0e06a01109fc7d`
-- Review `review_comments_20261212_224100/01`
-- Result `69a31ee3bc72289978d9eb9d70bd74b9e1e3bce7`
+- Review `review_comments_20261213_012800/01`
+- Result `44a4d02b5d5eafc228c500d7de80243f04ec6eb0`
 
 ## Scope
 
-The [writing review](../../codex-naming-map/review_comments_20261212_224100/01-写法.md) and [completeness review](../../codex-naming-map/review_comments_20261212_224100/01-完备性.md) cover the same [48 rows and notes](../../codex-naming-map/review_comments_20261212_224100/01-送检稿.md). The [decision](../../codex-naming-map/review_comments_20261212_224100/01-裁定.md) identifies the [input tree](../../worktree-audit/). The verifier checked all 48 rows, including nine deletions, against the generated files. Only the status differs in the [applied map](../../codex-naming-map/cursor-codex.md).
+The [writing review](../../codex-naming-map/review_comments_20261213_012800/01-写法.md) and [completeness review](../../codex-naming-map/review_comments_20261213_012800/01-完备性.md) cover the same [48 rows and notes](../../codex-naming-map/review_comments_20261213_012800/01-送检稿.md). The [decision](../../codex-naming-map/review_comments_20261213_012800/01-裁定.md) identifies the [input tree](../../worktree-audit/). The verifier checked all 48 rows, including nine deletions, against the generated files. Only the status differs in the [applied map](../../codex-naming-map/cursor-codex.md).
+
+The only changes since the [previous build](https://github.com/Kumoi-S/myStack/tree/633768f2fcebfc4e5535b497da72f290929508d2/releases/codex-noCloud/output) are 16 work paths in eight files. They now use `.agents/` at the project root.
 
 ## Output checks
 
