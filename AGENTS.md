@@ -28,8 +28,8 @@ Use this repository to maintain personal `~/.agents` collections.
 - Create a work branch from `main`. Merge through a PR. Do not commit directly to `main`.
 - Commit often. Keep each commit focused on one logical change.
 - You can abandon an approach and start a new branch from `main`. Keep failed attempts for later review if useful. Do not merge them just to keep the record.
-- When an initial implementation of the intended feature is in place, push the branch and open a Draft PR automatically. Add commits for further work and review fixes. Do not rebase pushed commits by default.
-- Finish the changes and check your work. Include related outputs and acceptance records in the same PR. A human decides when to mark it Ready for review and request formal review.
+- Complete the required verification before opening a Draft PR or sending changes for human review. For a release, keep the changes local until the stage verifiers and the read-only final check pass. Apply the same rule to updates to an existing release PR.
+- Push the verified commits and open or update the Draft PR automatically. Include the final output and its acceptance records. A human decides when to mark the PR Ready for review and request formal review. Do not rebase pushed commits by default.
 - Merge only after a human explicitly agrees to merge the current version and the required CI checks pass. Use **Rebase and merge** into `main`. Then delete the work branch.
 - Use lowercase English and hyphens in branch names. Describe the goal. A type prefix is optional. Use a number to distinguish separate attempts at the same goal if needed.
 

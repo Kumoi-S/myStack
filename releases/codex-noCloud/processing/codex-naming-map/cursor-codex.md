@@ -1,5 +1,5 @@
 ---
-status: ready-for-human
+status: reviewed
 ---
 
 # pstack calls in Codex Desktop
