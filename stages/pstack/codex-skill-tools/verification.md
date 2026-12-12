@@ -1,5 +1,7 @@
 # Authoring and chart criteria
 
-- The playbook and the `automate-me` description, steps and shortcut use `$skill-creator`. The Cursor attribution and benchmark comparison are gone. The playbook still validates links. The personal mode still uses the user's examples, prose review and final judgment.
-- Both chart references in `ketchup` use `$visualize`. The reply still relies on existing data and distinguishes captured screens from diagrams.
-- The two names match their dependencies. Other files and Git executable bits match the input.
+- The bundled `$create-skill` comes from the Cursor snapshot. Its templates and complete example pair `disable-model-invocation: true` in `SKILL.md` with `policy.allow_implicit_invocation: false` in `agents/openai.yaml`.
+- The playbook and all `automate-me` authoring calls use `$create-skill`. The playbook still validates links. The user still reviews the personal mode. Only an explicit request adds an every-turn call.
+- Both verification skill generators require the same two settings.
+- Both chart references in `ketchup` use `$visualize` for known values. The reply still distinguishes captured screens from diagrams.
+- All unrelated files and Git executable bits match the input.
