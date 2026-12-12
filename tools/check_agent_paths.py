@@ -4,8 +4,8 @@ import subprocess
 import sys
 
 SCOPE = ("stages", "releases", ".agents/skills", "tools", "AGENTS.md")
-# Match a directory component, including Windows separators and quoted Path arguments.
-SINGULAR = r"""(^|[^[:alnum:]_.-])\.agent([/\\]|['"`]|$)"""
+# Match a complete name, including a bare directory in a shell command.
+SINGULAR = r"(^|[^[:alnum:]_.-])[.]agent([^[:alnum:]_.-]|$)"
 OLD_DIRECTORY = b"." + b"agent"
 
 
@@ -23,7 +23,9 @@ def main():
             failed = True
 
     result = subprocess.run(["git", "grep", "--cached", "--no-color", "-nIiE",
-                             "-e", SINGULAR, "--", *SCOPE])
+                             "-e", SINGULAR, "--", *SCOPE],
+                            # Treat adjacent Chinese text as a word boundary.
+                            env={**os.environ, "LC_ALL": "C"})
     if result.returncode == 0:
         print("Use .agents/ for project work paths in the files above.")
         failed = True

@@ -24,7 +24,7 @@ class AgentPathTests(unittest.TestCase):
 
     def check_paths(self, code):
         result = subprocess.run([sys.executable, str(CHECK)], cwd=self.root,
-                                text=True, capture_output=True)
+                                encoding="utf-8", capture_output=True)
         self.assertEqual(result.returncode, code, result.stdout + result.stderr)
         return result.stdout.replace("\\", "/")
 
@@ -34,6 +34,8 @@ class AgentPathTests(unittest.TestCase):
             "releases/p/processing/x/notes.md": f"work\\{OLD}\\trace",
             "releases/m/output/tool.py": f'Path("{OLD}") / "log"',
             ".agents/skills/verify-x/SKILL.md": f"{OLD}/verify-x",
+            "releases/m/orchestration.md": f"mkdir {OLD.upper()} && echo ready",
+            "stages/m/step/verification.md": f"检查{OLD}/proof",
         }
         for path, text in bad.items():
             self.stage(path, text).write_text("unstaged fix", encoding="utf-8")
@@ -51,7 +53,7 @@ class AgentPathTests(unittest.TestCase):
 
     def test_plural_paths_and_original_source_material(self):
         self.stage("stages/p/step/requirements.md", "Use .agents/workers/ and .agents/skills/")
-        self.stage("releases/p/output/SKILL.md", "Use .agents/verify-demo/run and my.agent/name")
+        self.stage("releases/p/output/SKILL.md", f"Use .agents/verify-demo/run and my{OLD}/name")
         self.stage("sources/original.md", f"{OLD}/old")
         self.check_paths(0)
 
