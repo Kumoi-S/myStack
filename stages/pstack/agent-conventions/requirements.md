@@ -9,7 +9,8 @@ Read the input tree and write the intermediate output, both as specified by the 
 | Pause and resume (`skills/poteto-mode/playbooks/pause-safely.md`) | `/tmp/<slug>-resume.md` | `<os.tmpdir>/<slug>-resume.md` |
 | Arena (`skills/arena/SKILL.md`) | Worktree or `/tmp/arena-<slug>/candidate-<n>/` | Worktree first, then `<os.tmpdir>/arena-<slug>/candidate-<n>/` |
 | Prototype (`skills/poteto-mode/playbooks/prototype.md`) | Isolated scratch directory | `.agent/prototype/` for standalone prototypes. Use a separate Git worktree when the prototype needs the project's source layout, build, or runtime. |
-| Verification (`skills/maintain-verification-skill/SKILL.md`) | Scratch notes, disposable data, and proof at skill-defined paths | Notes and proof in `.agent/verify-<app>/<run-id>/`. Use `<os.tmpdir>/notes-verify-$RUN_ID` for Notes example data. Keep proof through teardown. |
+| Verification (`skills/create-verification-skill/SKILL.md` and `skills/maintain-verification-skill/SKILL.md`) | Run notes and proof at skill-defined paths | Keep run notes and proof in `.agent/verify-<app>/<run-id>/` through teardown. |
+| Notes, the sample app in [the feature map](../../../sources/cursor-plugins/harness/pstack/claude-code/skills/create-verification-skill/references/feature-map-example/README.md) (`skills/create-verification-skill/references/feature-map-example/`) | `/tmp/notes-verify-$RUN_ID` and per-feature proof paths | Use `<os.tmpdir>/notes-verify-$RUN_ID` for disposable app data. Set `PROOF_DIR` to the absolute path of `.agent/verify-notes/$RUN_ID`. Use it in `create-note.md` and `search.md`. |
 | Statechart (`skills/statechart/SKILL.md`) | Scratch directory outside the repo | `<os.tmpdir>/statechart-<run-id>/`. Honor `--out`. |
 | Ketchup video (`skills/ketchup-video/SKILL.md`) | Render outside the repo | `<os.tmpdir>/ketchup-video-<run-id>/` |
 
