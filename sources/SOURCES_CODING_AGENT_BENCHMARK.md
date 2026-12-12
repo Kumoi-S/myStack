@@ -8,7 +8,7 @@ git submodule update --init --recursive -- sources/coding-agent-benchmark
 
 ## 编码任务
 
-从 [00-smoke-test](coding-agent-benchmark/tasks/00-smoke-test/) 开始。每个任务的 `prompt.md` 描述需求，`repo/` 提供起始文件。在隔离目录中修改副本，保留 `tests/` 供验收使用。上游的[运行说明](coding-agent-benchmark/README.md)列出了依赖和配置
+从 `sources/coding-agent-benchmark/tasks/` 下的 [00-smoke-test](https://github.com/usamadar/coding-agent-benchmark/tree/6f46d7c3712164276caef3102ddc07a1310e6276/tasks/00-smoke-test) 开始。每个任务的 `prompt.md` 描述需求，`repo/` 提供起始文件。在隔离目录中修改副本，保留 `tests/` 供验收使用。上游的[运行说明](https://github.com/usamadar/coding-agent-benchmark/blob/6f46d7c3712164276caef3102ddc07a1310e6276/README.md)列出了依赖和配置
 
 ## GitHub PR
 
