@@ -31,7 +31,7 @@ The simulated PR rejected four cases using the recorded sessions. A missing verd
 
 ## Retest with the final launch instructions
 
-The first fixture kept its records at the fixture root. The retest used `.agent/workers/` in the coordinating checkout. The dispatcher's command log shows the model argument for each session. The result streams alone do not show it.
+The first fixture kept its records at the fixture root. The retest used the coordinating checkout's previous worker directory. The dispatcher's command log shows the model argument for each session. The result streams alone do not show it.
 
 ```sh
 codex exec -C reader --sandbox read-only --json --model gpt-6.3-astra - > exact-reader.jsonl
@@ -41,7 +41,7 @@ codex exec -C recover-exact --sandbox read-only --json --model gpt-6.3-astra - >
 
 - Reader `01a269f7-7676` and owner `01a269f7-7a4f` overlapped for 25 seconds. Both reported the full `test-input` SHA and the same greeting. The owner wrote `receipt.txt` on `exact-owner`. The original and reader checkouts stayed clean.
 - The dispatcher saved each report and recorded the starting SHA as the last saved commit. After the owner saved the receipt, the dispatcher updated that field to `40d63a84dee2c16e86c805f3fc49956deb862de6`.
-- With the old checkout offline, replacement `01a269f8-2506` read `.agent/workers/exact-owner.json`. It verified both commits, the saved report and the receipt against the live command. All three sessions emitted `turn.completed` and exited 0.
+- With the old checkout offline, replacement `01a269f8-2506` read `exact-owner.json` from that directory. It verified both commits, the saved report and the receipt against the live command. All three sessions emitted `turn.completed` and exited 0.
 
 ## Rerun on merged main
 
@@ -51,7 +51,7 @@ On 2026-12-12, five Codex CLI 0.177.3 sessions ran the same greeting test in fre
 codex exec -C <checkout> --sandbox <mode> --json --model gpt-6.3-astra --ephemeral -
 ```
 
-All five sessions returned `turn.completed` and exit code 0. The dispatcher saved each record in `.agent/workers/`. Only the owner had write access.
+All five sessions returned `turn.completed` and exit code 0. The dispatcher saved each record in the previous worker directory. Only the owner had write access.
 
 | Session prefix | Result |
 | --- | --- |
@@ -69,3 +69,9 @@ A separate read-only session (`01a26a85-8f69`) tested the command from the [role
 ```sh
 codex exec -C reader --sandbox read-only --model gpt-6.3-astra -c 'model_reasoning_effort="high"' --json --ephemeral -
 ```
+
+## Replay with the new work directory
+
+On 2026-12-13 the coordinator copied the five recorded reports and their session records to `.agents/workers/` under a disposable coordinator directory. Only the result paths in the copies changed. It read all five reports there, matched the overlapping reader and writer sessions, and confirmed the original writer checkout was unavailable. The replacement commit, its parent and the receipt matched the saved record and a fresh run of the greeting.
+
+Withholding the owner's report blocked acceptance even though the recorded exit was 0. Restoring it allowed the same record to pass. This replay reused the five earlier sessions. It did not launch new model sessions.

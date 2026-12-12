@@ -1,9 +1,9 @@
 # Role choices before dispatch
 
-Independent check passed on 2026-12-12.
+Independent check passed on 2026-12-13.
 
-- Input `eecf1529cf081793276b62dba91b2af887763003`
-- Result `8cb4bf83050553e184a13369635dad1866d30485`
+- Input `122a0623454c9fa85f1ffdfb87c4df3d2ef5e6ef`
+- Result `d4a29f38ed63372110f911ac5108d79689a56462`
 
 The verifier traced the instructions without running setup or changing a user's files. The 26 changed files remove preset models and automatic substitutions. The other 560 files and all five executable paths match the input.
 

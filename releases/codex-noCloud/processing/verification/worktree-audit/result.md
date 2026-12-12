@@ -1,9 +1,9 @@
 # Worktree activity before cleanup
 
-Independent verification passed on 2026-12-12.
+Independent verification passed on 2026-12-13.
 
-- Input `8cb4bf83050553e184a13369635dad1866d30485`
-- Result `0f3055ce0e1c8faeaff2bd15bbead812393341f6`
+- Input `d4a29f38ed63372110f911ac5108d79689a56462`
+- Result `3d1c9c04ef2b444e51b21afa04256f1d936fa77a`
 
 Only the [cleanup playbook](../../worktree-audit/skills/poteto-mode/playbooks/worktree-cleanup.md) and [audit script](../../worktree-audit/skills/poteto-mode/scripts/worktree-audit.sh) changed. All five executable paths kept their Git modes.
 
