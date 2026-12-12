@@ -31,7 +31,7 @@ jobs:
           python3 - <<'PY'
           import subprocess
 
-          allowed = {b".agents", b".github", b".githooks", b"docs", b"prompting-guides",
+          allowed = {b".agents", b".github", b"prompting-guides",
                      b"releases", b"sources", b"stages", b"tools"}
           roots = set()
           for entry in subprocess.check_output(["git", "ls-files", "--stage", "-z"]).split(b"\0"):
@@ -46,4 +46,4 @@ jobs:
           raise SystemExit(bool(unknown))
           PY
       - name: Check redundant gitkeep files
-        run: python3 tools/clean_gitkeeps.py --check
+        run: python3 tools/check_gitkeeps.py
