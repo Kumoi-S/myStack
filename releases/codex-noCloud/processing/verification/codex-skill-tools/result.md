@@ -1,9 +1,9 @@
 # Cursor skill authoring and Codex charts
 
-Independent check passed on 2026-12-12.
+Independent check passed on 2026-12-13.
 
-- Input `cd3e7c23626d7a4965f387b0f36bc63d9215f74d`
-- Result `94cf587230e337bd178505f796e0584329dd06ae`
+- Input `dc588cf95b10b4d3eecada983c1332218c0ca39b`
+- Result `cd4085a4267d78fb45c5b478e976289569b5e922`
 
 The [Cursor snapshot](../../../../../sources/etc/create-skill/SKILL.md) has Git blob `5b96100a218660f61eb24fe13607ab5f54f67e94`. Seven authoring references use `$create-skill`. Its templates, complete example and the four authoring workflows require both invocation settings. The user still reviews the draft and decides whether to use the mode on every turn.
 
