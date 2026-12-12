@@ -1,0 +1,19 @@
+# 编码任务与 PR 端到端验证
+
+从仓库根目录检出固定版本的 [Coding Agent Benchmark](https://github.com/usamadar/coding-agent-benchmark)
+
+```sh
+git submodule update --init --recursive -- sources/coding-agent-benchmark
+```
+
+## 编码任务
+
+从 [00-smoke-test](coding-agent-benchmark/tasks/00-smoke-test/) 开始。每个任务的 `prompt.md` 描述需求，`repo/` 提供起始文件。在隔离目录中修改副本，保留 `tests/` 供验收使用。上游的[运行说明](coding-agent-benchmark/README.md)列出了依赖和配置
+
+## GitHub PR
+
+编码任务的测试结果只说明代码行为。验证 PR 流程时，在独立的私有测试仓库中操作，记录 PR 地址、提交和实际状态变化
+
+在 myStack 根目录运行 `git config --local --get mystack.prTestRepo` 查看测试仓库。新克隆可用 `git config --local mystack.prTestRepo OWNER/REPO` 设置目标，将 `OWNER/REPO` 换成私有测试仓库的全名
+
+用 `gh repo view OWNER/REPO --json nameWithOwner,visibility,defaultBranchRef` 核对仓库和目标分支。调用 `gh pr` 时显式传入 `--repo OWNER/REPO`，避免把测试 PR 发到 myStack 或 benchmark 上游

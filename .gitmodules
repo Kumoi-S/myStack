@@ -7,3 +7,6 @@
 [submodule "sources/anthropics-skills"]
 	path = sources/anthropics-skills
 	url = https://github.com/anthropics/skills.git
+[submodule "sources/coding-agent-benchmark"]
+	path = sources/coding-agent-benchmark
+	url = https://github.com/usamadar/coding-agent-benchmark.git
