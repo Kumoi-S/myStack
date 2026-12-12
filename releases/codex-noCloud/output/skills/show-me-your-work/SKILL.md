@@ -6,8 +6,6 @@ disable-model-invocation: true
 
 # Show me your work
 
-In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md) once per session before you follow this skill. It maps the Cursor names in pstack skills to Claude Code.
-
 Keep one canonical log.
 
 ## The format
@@ -56,7 +54,11 @@ Commit it only when the work is ambitious enough that a reviewer needs the trail
 
 ## Audit the log against the transcript
 
-At the end of the run, before handing back, check the log told the truth. Read this run's transcript under the active workspace's `agent-transcripts/` directory (the system prompt names the path). Don't glob across `~/.cursor/projects/*/`. That reads unrelated private chats. Walk this run's rows against what actually happened. Each stretch of them begins at one of this run's `start` rows, or at the first row if this run created the log, and ends at the next `start` row of another run:
+Before handing back, check the log against this run. Page through `list_threads` with `mode: "history"` separately for active threads (`archived: false`) and archived threads (`archived: true`). Pass each `nextCursor` as `cursor` until no pages remain. Filter by the active workspace before reading.
+
+Read the current thread with `read_thread`. Pass its `threadId`. Set `includeOutputs: true` and `maxOutputCharsPerItem: 20000` on every `read_thread` call. On each turn page, pass each `nextItemCursor` as `itemCursor` until you have all items. Use `nextCursor` as `cursor` to read every turn page. Treat any item that remains truncated as incomplete evidence.
+
+Walk this run's rows against what actually happened. Each stretch of them begins at one of this run's `start` rows, or at the first row if this run created the log, and ends at the next `start` row of another run:
 
 - Check that every row maps to a real decision or action.
 - Check that each row's evidence resolves and shows what the row claims.

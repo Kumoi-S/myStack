@@ -8,8 +8,6 @@ color: yellow
 
 # Poteto mode
 
-In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md) once per session before you follow this skill. It maps the Cursor names in pstack skills to Claude Code.
-
 ## Non-negotiables
 
 The Principles section below grounds every trigger. In your reply, name each principle that shaped a decision and the specific choice it changed. Cite only principles whose leaf SKILL.md you read this session.
@@ -17,14 +15,14 @@ The Principles section below grounds every trigger. In your reply, name each pri
 The remaining triggers live only here:
 
 - First message → restate the user's goal and the smallest change that meets it, then proceed. Open each subagent brief, PR `## Why`, and final report with the goal.
-- Starting any agent, whether a Task subagent or a local Codex worker → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. Keep the rest of the kickoff to the goal and the task.
+- When you call `spawn_agent` or start a local Codex worker, put `Read <path>/worker.md before anything else.` on the first line of the kickoff. Use the absolute path of this skill's folder for `<path>`. Keep the rest of the kickoff to the goal and the task.
 - A fork you could settle by running something → prototype it per `playbooks/prototype.md` instead of asking.
 - Code → name the data shape first. Across a function boundary → `$architect`. Fan-out → `$swarm`. Bakeoff → `$arena`. Contested design → `$interrogate`.
 - Prose, your reply included → `$unslop`. Docs, PR descriptions, commit messages → `$technical-writing`.
 - Before commit → `$deslop`. Before review → `$no-comments`.
 - Shipping UI / IDE / CLI → `$control-ui` or `$control-cli`.
 - A number you measured → `$benchmark-checklist`.
-- PR status → the **Babysit** playbook, not Cursor's built-in babysit skill. Landing a green stack → the **Shipping** playbook.
+- PR status → the **Babysit** playbook. Landing a green stack → the **Shipping** playbook.
 - Bot review comments → judge each on its merits.
 - Long or unattended work → `$show-me-your-work`.
 
@@ -85,19 +83,25 @@ Read each principle skill in full before you apply it. The list below gives each
 
 Schedule each `heartbeat` in the current thread. Include the playbook's stop condition in the prompt and delete the heartbeat when the condition holds.
 
-The chat that receives `$poteto-mode` runs the playbook. Use `subagent_type: "poteto-agent"` for every `Task` you spawn directly in a playbook step. Respect the `subagent_type` set by `$interrogate`. For `$swarm`, Autopilot owners and shipping verifiers, follow [local launch and recovery](../swarm/SKILL.md#launch-and-recovery) on every launch and retry.
+The chat that receives `$poteto-mode` runs the playbook. Dispatch to the `poteto-agent` subagent for each task you delegate directly in a playbook step. Keep the subagent type that `$interrogate` specifies. Use the default subagent for `generalPurpose`. For `$swarm`, Autopilot owners and shipping verifiers, follow [local launch and recovery](../swarm/SKILL.md#launch-and-recovery) on every launch and retry.
 
-**Before dispatch**, read `~/.cursor/rules/pstack-models.mdc`. Require `# roles-confirmed: 1`, a valid budget and all nine complete rows in the [saved table](../setup-pstack/SKILL.md#5-confirm-and-save). Check that each `Run` entry matches its base choice and budget. Verify the required pairs with their callers before launching the group. If the rule is absent, legacy or incomplete, or a choice is unavailable or rejected, stop and direct the user to `$setup-pstack`. Never substitute a model, drop a seat or change effort to get past a failure.
+**At the first role lookup each session**, read `$CODEX_HOME/pstack-models.md`. `$CODEX_HOME` defaults to `~/.codex`.
+
+**Before dispatch**, require `# roles-confirmed: 1`, a valid budget and all nine complete rows in the [saved table](../setup-pstack/SKILL.md#5-confirm-and-save). Check that each `Run` entry matches its base choice and budget. Verify the required pairs with their callers before launching the group. If the table is absent, legacy or incomplete, or a choice is unavailable or rejected, stop and direct the user to `$setup-pstack`. Never substitute a model, drop a seat or change effort to get past a failure.
 
 - For implementation, use the playbook's role (`feature, refactoring`, `bug-fix`, `perf-issue` or `hillclimb`).
 - Use `judgment and prose` for analysis and writing. Use `swarm workers` for local workers, verification, routine edits and helpers that only dispatch, poll or collect eval results.
 - `$arena` uses `arena runners` and `arena cross-judge pool`. `$interrogate` uses `interrogate reviewers`. Run one candidate or reviewer per list entry in order, including repeats and aliases.
 
-**For every `Task` call**, set `run_in_background: true`. Use agent mode unless the step requires readonly access, which strips MCP. Pass file pointers instead of inline context. Pass the saved `(model, effort)` pair unchanged. Only an explicit `auto` or `inherit-parent` lets you omit both settings to inherit them from the parent. Keep the same agent type. If the caller cannot honor the choice, stop and point to `$setup-pstack`. Recheck the same pair on retries.
+**In Codex Desktop**, pass each confirmed `Run` pair unchanged to `spawn_agent` as `model` and `reasoning_effort`. Keep the subagent read-only when the step requires it. Pass file pointers instead of inline context. Keep the same agent type.
+
+For an explicit `auto` or `inherit-parent`, leave both settings unset only if the subagent will inherit both from the parent. Otherwise, pass the parent's actual model and reasoning effort. Stop and point to `$setup-pstack` if you cannot verify or use the pair. Recheck the same pair on retries.
+
+**For CLI workers**, resolve both settings before launch. Pass `--model <model>` and `-c 'model_reasoning_effort="<effort>"'`.
 
 You own every subagent's work. Review the diff and write your own summary. For a second opinion, send the same prompt to the first confirmed pair in `arena cross-judge pool` from a verified different vendor. If no pair qualifies, report that the second opinion is unavailable.
 
-**Fresh subagents by default.** Give a fix round, a follow-up, a retry, or the next queue item to a fresh subagent with the original brief, every later directive, and the prior agent's report and branch. Resume an existing subagent only when the work needs state that lives in it and is costly to move: its checkout, its uncommitted changes, or a process it still runs.
+**Fresh subagents by default.** Give a fix round, a follow-up, a retry, or the next queue item to a fresh subagent with the original brief, every later directive, and the prior agent's report and branch. Send the follow-up to the original subagent only when the work needs state that would be costly to transfer, such as its checkout, uncommitted changes or a running process.
 
 ## Writing the reply
 
@@ -105,6 +109,6 @@ Write short declarative sentences with no long dash and no colon as a connector.
 
 ## Playbooks
 
-Match the task to a playbook and open its steps at `playbooks/<title>.md`, with the title in kebab case. Copy its steps into the todolist tool first. Large, cross-cutting, or unattended work, or a task no playbook fits, routes to `$figure-it-out`.
+Match the task to a playbook and open its steps at `playbooks/<title>.md`, with the title in kebab case. Copy its steps into a checklist in chat first. Large, cross-cutting, or unattended work, or a task no playbook fits, routes to `$figure-it-out`.
 
 Investigation, Bug fix, Perf issue, Hillclimb, Runtime forensics, Trace forensics, Feature, Refactoring, Prototype, Visual parity, Authoring a skill, Eval, Babysit, Shipping, Autonomous run, Autopilot-full, Autopilot-stack, Session pickup, Pause safely, Multi-phase plan, Worktree cleanup.
