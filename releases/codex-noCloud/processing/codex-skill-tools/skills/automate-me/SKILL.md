@@ -1,6 +1,6 @@
 ---
 name: automate-me
-description: "Use for \"automate me\", \"create/update/refresh my -mode skill\", \"turn/capture my preferences or working style into a skill\", or wanting agents to follow how the user works. Use $skill-creator to draft or update a personal -mode skill and unslop to refine the prose. Recent transcripts can help identify preferences."
+description: "Use for \"automate me\", \"create/update/refresh my -mode skill\", \"turn/capture my preferences or working style into a skill\", or wanting agents to follow how the user works. Use $create-skill to draft or update a personal -mode skill and unslop to refine the prose. Recent transcripts can help identify preferences."
 disable-model-invocation: true
 ---
 
@@ -10,7 +10,7 @@ In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md
 
 A guided flow for turning the user's working conventions into a skill agents will follow. The output is one `-mode` skill tailored to them (e.g. `jay-mode`, `priya-mode`).
 
-Look for patterns in recent conversations (step 1). Use `$skill-creator` to draft the skill and **unslop** to refine the prose.
+Look for patterns in recent conversations (step 1). Use `$create-skill` to draft the skill and **unslop** to refine the prose.
 
 ## Flow
 
@@ -66,17 +66,20 @@ The **poteto-mode** skill shows the shape. Read it for granularity. Don't copy i
 
 ### 4. Draft the skill
 
-Use `$skill-creator` to draft or update the skill.
+Use `$create-skill` to draft or update the skill.
 
 - Path: preserve an existing mode skill's category. For a new mode, use `.cursor/skills/<handle>/<handle>-mode/SKILL.md` when the repo has an established personal category for that handle. Otherwise default to `.cursor/skills/<handle>-mode/SKILL.md` in the project (or `~/.cursor/skills/<handle>-mode/` if the user prefers a personal skill).
 - Handle: the user's first name or chosen identifier.
-- Frontmatter `description`: trigger on their name + `/<handle>-mode` + "work in their style", not on generic keywords like "write code" or "review PR".
-- Follow the YAML guidance in `$skill-creator`. Keep `description` as one YAML scalar. Quote it or use `description: >-` with indented continuation lines when punctuation or wrapping requires it.
-- Frontmatter `disable-model-invocation: true` by default. Opt out only if the user explicitly wants their mode to apply on every turn.
+- Include the user's name, `$<handle>-mode` and "work in their style" in `description`. Avoid generic keywords like "write code" or "review PR".
+- Follow the YAML guidance in `$create-skill`. Keep `description` as one YAML scalar. Quote it or use `description: >-` with indented continuation lines when punctuation or wrapping requires it.
+- Set `disable-model-invocation: true` in the mode's `SKILL.md` frontmatter.
+- Set `allow_implicit_invocation: false` under `policy` in its `agents/openai.yaml`. Preserve all other fields.
+
+Only if the user explicitly asks for the mode on every turn, add a call to the applicable `AGENTS.md` (for example, `Use $priya-mode on every turn.`). Keep both settings.
 
 ### 5. Iterate on prose
 
-Review each line with **unslop** and the writing guidelines in `$skill-creator`.
+Review each line with **unslop** and the writing guidelines in `$create-skill`.
 
 Show the draft to the user and take feedback. Expect multiple iterations. Cut ruthlessly. A mode skill is not a manual.
 
@@ -97,10 +100,8 @@ Work in a worktree off main. Commit and open a PR. Don't push to main directly.
 
 Ask the user whether the draft reflects how they work and what it misses. Revise it based on their feedback.
 
-Run a description-optimization loop only if the skill's trigger accuracy turns out to be a problem in practice.
-
 ## When not to use
 
-- For a task-specific skill, use `$skill-creator` directly. Skip transcript mining.
+- For a task-specific skill, use `$create-skill` directly. Skip transcript mining.
 - User wants to capture one narrow workflow (e.g. "how I write commit messages"). That's a regular skill, not a mode skill.
 
