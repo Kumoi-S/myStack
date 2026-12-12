@@ -1,16 +1,27 @@
-# Matt 技能 · Codex
+# Matt skills for Codex
 
-目标：交付适合 Codex 的 Matt 技能，产物写在本目录的 `output/`。
+Build a directory of skills for explicit use in Codex. Start with the [Matt submodule](../../sources/mattpocock-skills/) at the commit pinned by this repository.
 
-## 来源和步骤
+## Build
 
-下列 `processing/` 和 `output/` 路径以本 release 目录为基准。验收记录写到 `processing/verification/<阶段>/`，不混入中间产物树。
+Paths in the table are relative to `processing/`. For each adaptation, copy the preceding result with its Git modes and edit the copy. After each step, an independent verifier applies the stage's `verification.md`. Stop on a missing input or a failed check.
 
-- 来源：[`sources/mattpocock-skills`](../../sources/mattpocock-skills/) 在当前仓库提交固定的检出。
-- [提取](../../stages/matt/extract/requirements.md)：按上游清单和明确的额外选择提取技能目录到 [`processing/extract/`](processing/extract/)。
-- [路径约定](../../stages/matt/agent-conventions/requirements.md)：读取 `processing/extract/`，写统一工作路径的树到 `processing/agent-conventions/`。若实际检查未通过或没有合格输出，就在此停止。
-- [技能调用](../../stages/matt/codex-skill-invocation/requirements.md)：上一阶段验收通过后，将 `processing/agent-conventions/` 复制到 `processing/codex-skill-invocation/`，在该目录适配技能调用和自动触发设置
+Save the verdict in `processing/verification/<stage>/result.md`. Record the source commit for extraction and the input tree ID for each adaptation. Record the output tree ID as `Result`.
 
-## 最终 check
+| Step | Input | Result |
+| --- | --- | --- |
+| [Select the published skills and three writing skills](../../stages/matt/extract/requirements.md) | Pinned submodule | `extract/` |
+| [Set project work paths](../../stages/matt/agent-conventions/requirements.md) | `extract/` | `agent-conventions/` |
+| [Require explicit calls](../../stages/matt/codex-skill-invocation/requirements.md) | `agent-conventions/` | `codex-skill-invocation/` |
 
-核对阶段验收与本目录的 `output/`；有缺项或未验证就报告并停止交付，不改上游和产物。
+## Assemble
+
+From the repository root, copy the accepted `codex-skill-invocation/` Git tree into an empty destination. Use the tree ID from its verdict.
+
+```sh
+git read-tree --prefix=releases/matt-codex/output/ -u <accepted-tree>
+```
+
+## Final check
+
+Read the verdicts and compare `output/` with the accepted tree, including file modes. Each selected skill must appear once and use explicit calls and the approved paths. Report any gap and stop delivery. Leave the files and approvals unchanged.
