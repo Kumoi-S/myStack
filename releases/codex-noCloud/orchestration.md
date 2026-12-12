@@ -16,7 +16,7 @@
 
 - [Codex 命名映射](../../stages/pstack/codex-naming-map/requirements.md)：尚未完成，不在本次编排执行。启用后，映射稿和审查记录放 `processing/codex-naming-map/`，批准后物化的树写到其中单独的 `tree/`。
 - 云端 worker 的调用点尚未适配为本地执行；需要保留工作隔离与独立验收。不开通云端 Agent 本身不算此 release 的缺口。
-- [Codex heartbeat](../../stages/pstack/codex-heartbeat/requirements.md)：定时复查改用 Codex heartbeat，尚未执行。不适配事件唤醒，不交付 `make-bot-ui`
+- 定时任务、事件唤醒：两项各自尚无可执行、已验证的阶段。
 
 ## 最终 check
 
