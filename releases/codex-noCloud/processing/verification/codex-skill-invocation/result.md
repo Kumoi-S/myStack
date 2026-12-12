@@ -2,7 +2,9 @@
 
 Independent check passed on 2026-12-12.
 
-- Input `0a376d7e3370b753cdfdd7528c35d10a5b64da13`
-- Result `d7e2c48d0deffe9a6ee4b07f571b8890a4d9932b`
+- Input `94cf587230e337bd178505f796e0584329dd06ae`
+- Result `a9bdc065b2e98b1317837b27e8e36e55c679762f`
 
-All 63 policies disable implicit invocation. All 410 bundled calls match target frontmatter names. Setup adds the requested line. The delegate uses it to locate `$poteto-mode` and the kickoff retains `worker.md`. Supporting links, built-in commands, host-specific examples and all five executable paths match the input.
+All 64 skills have both invocation settings. All 417 bundled references resolve. The 27 changed descriptions update skill calls. Other YAML fields and all five executable paths match the input.
+
+Setup adds the requested lookup line. The delegate uses it to locate `$poteto-mode`. The kickoff retains `worker.md`. The templates and examples keep both settings.
