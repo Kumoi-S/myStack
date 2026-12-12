@@ -1,0 +1,70 @@
+---
+name: verify-mystack
+description: Use $verify-mystack to check myStack release trees, Codex skill settings, worktree reports and private GitHub PRs. Collect evidence for the independent verifier.
+disable-model-invocation: true
+---
+
+# Verify myStack
+
+Read the [feature map](features/README.md) and choose the requested paths. For release checks, read the release's `orchestration.md` and the selected stage's `verification.md` at the revision under test. Only the independent verifier can accept a stage. Stop at a failed check, a missing dependency or a human decision.
+
+## Launch
+
+Use PowerShell at the myStack root. Initialize a fresh checkout once.
+
+```powershell
+git submodule update --init --recursive
+uv sync --locked
+```
+
+Keep one run ID and one trusted commit for the run. The scripts inspect committed objects. If asked to inspect uncommitted work, report that the snapshot does not cover it. For another local revision, set `$rev` to its full commit ID.
+
+```powershell
+$v = '.agents/skills/verify-mystack/scripts'
+$id = [guid]::NewGuid().ToString('N')
+$proof = ".agent/verify-mystack/$id"
+$rev = git rev-parse HEAD
+```
+
+## Doctor
+
+Run the doctor for your path. Check the printed revision and source pins. The release doctor must list the expected stages. The smoke doctor checks the reviewed benchmark inputs. Add `--repo $repo` to check GitHub access before the live drive.
+
+```powershell
+uv run --locked python "$v/verify.py" doctor --ref $rev
+uv run --locked python "$v/smoke.py" doctor --ref $rev
+```
+
+## Drive
+
+Choose individual commands. The release checks read Git trees. The audit runs the selected revision's Bash scripts in a temporary directory. See [worktrees](features/worktrees.md) for Git Bash on Windows.
+
+```powershell
+uv run --locked python "$v/verify.py" matt --ref $rev --run $id
+uv run --locked python "$v/verify.py" pstack --ref $rev --run $id
+uv run --locked python "$v/verify.py" audit --ref $rev --run $id
+uv run --locked python "$v/smoke.py" local --ref $rev --run $id
+```
+
+Only use the following commands for an authorized [private PR test](features/pr.md). Check the configured name first. The last command opens and closes a real draft. Run it only after the local smoke test passes.
+
+```powershell
+$repo = git config --local --get mystack.prTestRepo
+uv run --locked python "$v/smoke.py" doctor --ref $rev --repo $repo
+if ($LASTEXITCODE -ne 0) { throw 'Check the private sandbox' }
+uv run --locked python "$v/smoke.py" pr --ref $rev --run $id --repo $repo
+```
+
+## Evidence
+
+The helpers store the commit in `$proof/revision.txt`. Each drive writes `$proof/<action>.txt` once. Check `$LASTEXITCODE` after each command, then read its file. A pass applies only to that drive. A drive that reports `BLOCKED` exits 2. Other errors fail the run. A missing or unfinished file cannot establish a pass. Use a new ID for retries.
+
+For manual drives, create the evidence directory first with `New-Item -ItemType Directory -Force $proof`. Add `notes.md` in the same directory. Record the goal, entry points, commands, observed changes, unresolved checks and limits. Label live observations, simulations, failures, blockers and untested paths separately. Keep account details and raw evidence local. Share a redacted summary with the verifier.
+
+To check the helpers themselves, run `uv run --locked python "$v/test_verify.py" -v`. These tests use temporary Git data and simulated GitHub responses. They do not contact GitHub.
+
+## Cleanup
+
+The helpers release their temporary directories on exit. The PR helper closes the draft and removes its two branches only at their expected commits. Check [PR cleanup](features/pr.md) after a failure or interruption. Remove only resources created by this run. Confirm `Get-ChildItem $proof` still lists the evidence. Leave release files, approvals, installations and unrelated sessions alone.
+
+When a user path changes, update its recipe with `$maintain-verification-skill`.
