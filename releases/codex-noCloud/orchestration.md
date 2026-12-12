@@ -1,23 +1,36 @@
-# pstack · Codex，无云端 worker
+# pstack for local Codex sessions
 
-目标：交付一棵在 Codex 本地执行的 pstack agent/skill 树，产物写在本目录的 `output/`。云端 worker 不在目标内；原有需要持续观察的流程不能靠删掉调用来冒充完成。
+Build `agents/` and `skills/` for Codex Desktop. Run workers locally and use scheduled turns for long waits. This release excludes event wake and the webhook-only `make-bot-ui` skill.
 
-## 来源和步骤
+Use the pinned [Cursor plugins](../../sources/cursor-plugins/) checkout. The target installation needs Codex CLI, [skill-creator](../../sources/etc/skill-creator/SKILL.md) and the Visualize plugin for `$visualize`.
 
-下列 `processing/` 和 `output/` 路径以本 release 目录为基准。验收记录写到 `processing/verification/<阶段>/`，不混入中间产物树。
+## Build
 
-- 来源：[`sources/cursor-plugins`](../../sources/cursor-plugins/) 在当前仓库提交固定的检出。
-- [提取](../../stages/pstack/extract/requirements.md)：读取上述上游，提取 pstack agent/skill 和四个选定的 Cursor Team Kit Skill，写到 [`processing/extract/`](processing/extract/)。
-- [路径约定](../../stages/pstack/agent-conventions/requirements.md)：读取 `processing/extract/`，写统一工作路径的树到 [`processing/agent-conventions/`](processing/agent-conventions/)。
-- [本地 PR 回退](../../stages/pstack/local-pr-fallback/requirements.md)：读取 `processing/agent-conventions/`，写含独立 PR 技能及本地回退的树到 [`processing/local-pr-fallback/`](processing/local-pr-fallback/)。
-- [Codex 触发元数据](../../stages/pstack/codex-skill-invocation/requirements.md)：读取 `processing/local-pr-fallback/`，写带 Codex 显式触发元数据的树到 [`processing/codex-skill-invocation/`](processing/codex-skill-invocation/)。它不是 release 产物。
+Paths in the table are relative to `processing/`. For each adaptation, copy the preceding result with its Git modes and edit the copy. An independent verifier applies the stage's `verification.md` before the next step. Stop on a missing input, a failed check or a pending human decision.
 
-## 已知缺口（不作为可执行步骤派发）
+Save the verdict in `processing/verification/<stage>/result.md`. Record the source commit for extraction and the input tree ID for each adaptation. Record the output tree ID as `Result`.
 
-- [Codex 命名映射](../../stages/pstack/codex-naming-map/requirements.md)：尚未完成，不在本次编排执行。启用后，映射稿和审查记录放 `processing/codex-naming-map/`，批准后物化的树写到其中单独的 `tree/`。
-- 云端 worker 的调用点尚未适配为本地执行；需要保留工作隔离与独立验收。不开通云端 Agent 本身不算此 release 的缺口。
-- 定时任务、事件唤醒：两项各自尚无可执行、已验证的阶段。
+| Step | Input | Result |
+| --- | --- | --- |
+| [Select pstack and four Team Kit skills](../../stages/pstack/extract/requirements.md) | Pinned checkout | `extract/` |
+| [Set project work paths](../../stages/pstack/agent-conventions/requirements.md) | `extract/` | `agent-conventions/` |
+| [Handle repositories without a Git remote](../../stages/pstack/local-pr-fallback/requirements.md) | `agent-conventions/` | `local-pr-fallback/` |
+| [Schedule same-thread follow-ups](../../stages/pstack/codex-heartbeat/requirements.md) | `local-pr-fallback/` | `codex-heartbeat/` |
+| [Use Codex skills for authoring and charts](../../stages/pstack/codex-skill-tools/requirements.md) | `codex-heartbeat/` | `codex-skill-tools/` |
+| [Require explicit calls](../../stages/pstack/codex-skill-invocation/requirements.md) | `codex-skill-tools/` | `codex-skill-invocation/` |
+| [Run workers locally](../../stages/pstack/local-worker-fallback/requirements.md) | `codex-skill-invocation/` | `local-worker-fallback/` |
+| [Map the remaining Codex calls](../../stages/pstack/codex-naming-map/requirements.md) | `local-worker-fallback/` and [upstream call definitions](../../sources/cursor-plugins/pstack/docs/harness/claude-code.md) | `codex-naming-map/tree/` after approval |
 
-## 最终 check
+Keep the editable [mapping](processing/codex-naming-map/cursor-codex.md) and review rounds in `processing/codex-naming-map/`. At `ready-for-human`, stop. A human must mark this revision `done` and authorize execution before a worker can apply it.
 
-按 [pstack 交付检查](../../stages/pstack/check/requirements.md) 只读验收。核对上述阶段结论、目标能力和本目录 `output/`。报告每个未实现、未验证或缺产物的必需项及其下一步。存在任一问题就停，不把中间树安装或标成可交付；不改产物，也不替代阶段内检查。
+## Assemble
+
+From the repository root, copy the verified `codex-naming-map/tree/` Git tree into an empty destination. Use the tree ID from its verdict.
+
+```sh
+git read-tree --prefix=releases/codex-noCloud/output/ -u <accepted-tree>
+```
+
+## Final check
+
+Run the [read-only delivery check](../../stages/pstack/check/requirements.md) against `output/` and the stage verdicts. Confirm that the output tree ID matches the accepted tree. Report every gap and stop delivery if any remain.
