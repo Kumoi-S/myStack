@@ -3,6 +3,7 @@
 import contextlib
 import io
 import json
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -59,6 +60,11 @@ class VerificationTests(unittest.TestCase):
                     patch.object(verify, "oid", side_effect=["draft-id", "current-id"]):
                 with self.assertRaisesRegex(ValueError, failure) if failure else contextlib.nullcontext():
                     verify.reviewed_map("work", report, "input-id")
+
+    def test_missing_final_verdict_blocks_review(self):
+        with patch.object(verify, "read", side_effect=subprocess.CalledProcessError(128, "git show")):
+            with self.assertRaisesRegex(verify.Blocked, "check verdict"):
+                verify.record("work", "check")
 
     def test_final_check_rejects_missing_or_stale_evidence(self):
         report = "Independent verification passed on 2026-12-13.\n- Result `output-id`\n- Evidence `verdict-id`"
