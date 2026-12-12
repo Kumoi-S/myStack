@@ -11,12 +11,12 @@ Save the verdict in `processing/verification/<stage>/result.md`. Record the sour
 | Step | Input | Result |
 | --- | --- | --- |
 | [Select the published skills and three writing skills](../../stages/matt/extract/requirements.md) | Pinned submodule | `extract/` |
-| [Set project work paths](../../stages/matt/agent-conventions/requirements.md) | `extract/` | `agent-conventions/` |
-| [Require explicit calls](../../stages/matt/codex-skill-invocation/requirements.md) | `agent-conventions/` | `codex-skill-invocation/` |
+| [Require explicit calls](../../stages/matt/codex-skill-invocation/requirements.md) | `extract/` | `codex-skill-invocation/` |
+| [Set project work paths](../../stages/matt/agent-conventions/requirements.md) | `codex-skill-invocation/` | `agent-conventions/` |
 
 ## Assemble
 
-From the repository root, copy the accepted `codex-skill-invocation/` Git tree into an empty destination. Use the tree ID from its verdict.
+From the repository root, copy the accepted `agent-conventions/` Git tree into an empty destination. Use the tree ID from its verdict.
 
 ```sh
 git read-tree --prefix=releases/matt-codex/output/ -u <accepted-tree>
