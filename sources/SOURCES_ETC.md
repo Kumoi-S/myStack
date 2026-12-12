@@ -1,48 +1,17 @@
-## 上游来源
+# 单独收录的 Skill
 
-在仓库根目录运行以下命令
+[etc/](etc/) 里有五份直接入库的 Skill。更新 Git 子模块不会更新这些文件。下表的链接指向各自的源文件
 
-```sh
-git submodule update --init --recursive -- sources/cursor-plugins
-```
+| Skill | 用途 | 更新时一并检查 |
+| --- | --- | --- |
+| [create-skill](etc/create-skill/SKILL.md) | Cursor 内置的 Skill 编写指南，来自 `~/.cursor/skills-cursor/create-skill/` | [pstack 编写工具适配](../stages/pstack/codex-skill-tools/requirements.md)会复制并改写这份指南 |
+| [skill-creator](etc/skill-creator/SKILL.md) | OpenAI 的 Codex Skill 编写工具，提供初始化、生成界面配置和校验脚本 | [脚本](etc/skill-creator/scripts/)、[配置说明](etc/skill-creator/references/openai_yaml.md)、[图标](etc/skill-creator/assets/)和[许可证](etc/skill-creator/license.txt) |
+| [drawio](etc/drawio/SKILL.md) | 创建可编辑的 draw.io 图表，按需导出图片或 PDF | [图形查找脚本](etc/drawio/scripts/find-shapes.js) |
+| [less-ai-tone](etc/less-ai-tone/SKILL.md) | 按清单检查成稿，只改命中规则的文字 | [界面说明与调用策略](etc/less-ai-tone/agents/openai.yaml) |
+| [playwright-cli](etc/playwright-cli/SKILL.md) | 用 Playwright CLI 操作浏览器、测试网页和记录会话 | [命令与测试示例](etc/playwright-cli/references/) |
 
-以下路径均相对于本文件
+## 更新副本
 
-## Cursor pstack
+`drawio`、`less-ai-tone` 和 `playwright-cli` 在这里没有记录上游版本。更新时记下可复核的来源和版本，保留本地的 `agents/openai.yaml` 调用策略
 
-### 原始插件
-
-- Agent　`cursor-plugins/pstack/agents/`
-- 安装与使用说明　`cursor-plugins/pstack/README.md`
-- 插件元数据与许可证　`cursor-plugins/pstack/plugin.json`、`cursor-plugins/pstack/LICENSE`
-
-[cursor-plugins/pstack/skills/](cursor-plugins/pstack/skills/) 下共有 58 个技能目录
-
-**指令技能（34 个）**
-- `architect`、`arena`、`automate-me`、`benchmark-checklist`、`blast-radius`、`bro`、`correct`
-- `create-formal-verification-skill`、`create-verification-skill`、`figure-it-out`、`how`、`in-your-own-words`、`interrogate`、`ketchup`、`ketchup-video`
-- `maintain-formal-verification-skill`、`maintain-verification-skill`、`make-bot-ui`、`no-comments`、`poteto-help`、`poteto-mode`
-- `recall`、`reflect`、`setup-pstack`、`sharpen`、`show-me-your-work`、`statechart`、`swarm`、`tdd`、`teach`、`technical-writing`、`typescript-best-practices`、`unslop`、`why`
-
-**Principles（24 个）**
-- `principle-attack-the-premise`、`principle-boundary-discipline`、`principle-build-the-lever`、`principle-encode-lessons-in-structure`、`principle-exhaust-the-design-space`、`principle-experience-first`
-- `principle-explain-the-number`、`principle-fix-root-causes`、`principle-foundational-thinking`、`principle-guard-the-context-window`、`principle-laziness-protocol`、`principle-make-operations-idempotent`
-- `principle-migrate-callers-then-delete-legacy-apis`、`principle-minimize-reader-load`、`principle-model-the-domain`、`principle-never-block-on-the-human`、`principle-outcome-oriented-execution`、`principle-prove-it-works`
-- `principle-redesign-from-first-principles`、`principle-separate-before-serializing-shared-state`、`principle-sequence-verifiable-units`、`principle-subtract-before-you-add`、`principle-test-behavior-not-implementation`、`principle-type-system-discipline`
-
-### Claude Code 迁移机制
-
-- 适配规则　`cursor-plugins/pstack/docs/harness/claude-code.md`
-- 生成脚本　`cursor-plugins/scripts/generate-pstack-harness-trees.mjs`
-- 插件注册　`cursor-plugins/.claude-plugin/marketplace.json`
-- 插件校验　`cursor-plugins/scripts/validate-plugins.mjs`
-- CI 与生成结果检查　`cursor-plugins/.github/workflows/validate-plugins.yml`
-- 文档校验　`cursor-plugins/scripts/check-pstack-docs.mjs`
-
-### 生成产物
-
-- 对照验证　`cursor-plugins/harness/pstack/claude-code/`
-
-### 通用插件校验
-
-- `cursor-plugins/schemas/marketplace.schema.json`、`cursor-plugins/schemas/plugin.schema.json`
+`codex-noCloud` 使用 Cursor 的 `create-skill`。更新这份输入后，按[编排](../releases/codex-noCloud/orchestration.md)重新验证受影响的步骤
