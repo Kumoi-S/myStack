@@ -28,3 +28,17 @@ Session `01a269ea-012a` confirmed that the old path was unavailable. The saved c
 Two earlier pairs of sessions inherited the desktop app's runtime settings. Their shells could not start. All four returned 0 and `turn.completed` with no successful commands. The missing SHA and receipt blocked acceptance. A standalone CLI session (0.177.3) outside the app's runtime context succeeded with the same sandbox modes.
 
 The simulated PR rejected four cases using the recorded sessions. A missing verdict, self-review, a blocked verifier and failing CI each kept the merge on hold. Only the independent verdict with green CI passed. The test used no live PR or UI.
+
+## Retest with the final launch instructions
+
+The first fixture kept its records at the fixture root. The retest used `.agent/workers/` in the coordinating checkout. The dispatcher's command log shows the model argument for each session. The result streams alone do not show it.
+
+```sh
+codex exec -C reader --sandbox read-only --json --model gpt-6.3-astra - > exact-reader.jsonl
+codex exec -C writer-exact --sandbox workspace-write --json --model gpt-6.3-astra - > exact-owner.jsonl
+codex exec -C recover-exact --sandbox read-only --json --model gpt-6.3-astra - > exact-pickup.jsonl
+```
+
+- Reader `01a269f7-7676` and owner `01a269f7-7a4f` overlapped for 25 seconds. Both reported the full `test-input` SHA and the same greeting. The owner wrote `receipt.txt` on `exact-owner`. The original and reader checkouts stayed clean.
+- The dispatcher saved each report and recorded the starting SHA as the last saved commit. After the owner saved the receipt, the dispatcher updated that field to `40d63a84dee2c16e86c805f3fc49956deb862de6`.
+- With the old checkout offline, replacement `01a269f8-2506` read `.agent/workers/exact-owner.json`. It verified both commits, the saved report and the receipt against the live command. All three sessions emitted `turn.completed` and exited 0.
