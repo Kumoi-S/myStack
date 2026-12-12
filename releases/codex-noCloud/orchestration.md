@@ -2,7 +2,7 @@
 
 Build `agents/` and `skills/` for Codex Desktop. Run workers locally and use scheduled turns for long waits. This release excludes event wake and the webhook-only `make-bot-ui` skill.
 
-Use the pinned [Cursor plugins](../../sources/cursor-plugins/) checkout. The target installation needs Codex CLI, [skill-creator](../../sources/etc/skill-creator/SKILL.md) and the Visualize plugin for `$visualize`.
+Use the pinned [Cursor plugins](../../sources/cursor-plugins/) checkout and Cursor's [create-skill](../../sources/etc/create-skill/SKILL.md) from `~/.cursor/skills-cursor/create-skill/`. The target installation needs Codex CLI and the Visualize plugin for `$visualize`.
 
 ## Build
 
@@ -16,10 +16,11 @@ Save the verdict in `processing/verification/<stage>/result.md`. Record the sour
 | [Set project work paths](../../stages/pstack/agent-conventions/requirements.md) | `extract/` | `agent-conventions/` |
 | [Handle repositories without a Git remote](../../stages/pstack/local-pr-fallback/requirements.md) | `agent-conventions/` | `local-pr-fallback/` |
 | [Schedule same-thread follow-ups](../../stages/pstack/codex-heartbeat/requirements.md) | `local-pr-fallback/` | `codex-heartbeat/` |
-| [Use Codex skills for authoring and charts](../../stages/pstack/codex-skill-tools/requirements.md) | `codex-heartbeat/` | `codex-skill-tools/` |
+| [Bundle Cursor's authoring skill and adapt charts](../../stages/pstack/codex-skill-tools/requirements.md) | `codex-heartbeat/` and `sources/etc/create-skill/` at the repository root | `codex-skill-tools/` |
 | [Require explicit calls](../../stages/pstack/codex-skill-invocation/requirements.md) | `codex-skill-tools/` | `codex-skill-invocation/` |
 | [Run workers locally](../../stages/pstack/local-worker-fallback/requirements.md) | `codex-skill-invocation/` | `local-worker-fallback/` |
-| [Map the remaining Codex calls](../../stages/pstack/codex-naming-map/requirements.md) | `local-worker-fallback/` and [upstream call definitions](../../sources/cursor-plugins/pstack/docs/harness/claude-code.md) | `codex-naming-map/tree/` after approval |
+| [Require a model choice for each role](../../stages/pstack/role-models/requirements.md) | `local-worker-fallback/` | `role-models/` |
+| [Map the remaining Codex calls](../../stages/pstack/codex-naming-map/requirements.md) | `role-models/` and [upstream call definitions](../../sources/cursor-plugins/pstack/docs/harness/claude-code.md) | `codex-naming-map/tree/` after approval |
 
 Keep the editable [mapping](processing/codex-naming-map/cursor-codex.md) and review rounds in `processing/codex-naming-map/`. At `ready-for-human`, stop. A human must mark this revision `done` and authorize execution before a worker can apply it.
 
