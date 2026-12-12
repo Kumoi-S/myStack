@@ -6,19 +6,17 @@ disable-model-invocation: true
 
 # Setup pstack
 
-In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md) once per session before you follow this skill. It maps the Cursor names in pstack skills to Claude Code.
-
 ## Steps
 
 ### 1. Check for confirmed choices
 
-Read `~/.cursor/rules/pstack-models.mdc` if it exists. Only `# roles-confirmed: 1` identifies a table the user confirmed here.
+Read `$CODEX_HOME/pstack-models.md` if it exists. `$CODEX_HOME` defaults to `~/.codex`. Only `# roles-confirmed: 1` identifies a table the user confirmed here.
 
 On first setup, start with no budget and all nine roles empty, including the lists. Ignore every value in a legacy file. On later runs, show the saved budget and table. Keep the choices and list order unless the user asks for a change. Flag missing or invalid entries for the user to resolve. Work in memory until confirmation.
 
 ### 2. Show the choices for each job
 
-List the model IDs and supported reasoning levels available to `Task` in this session. Check local workers against `codex debug models`. For `swarm workers`, offer only pairs that both callers support. If you cannot verify availability, explain what is missing and stop without writing.
+List the model IDs and reasoning levels that `spawn_agent` supports in this session. Check local workers against `codex debug models`. For `swarm workers`, offer only pairs that both callers support. If you cannot verify availability, explain what is missing and stop without writing.
 
 | Role | Job | Selection |
 |---|---|---|
@@ -34,7 +32,7 @@ List the model IDs and supported reasoning levels available to `Task` in this se
 
 ### 3. Ask for the budget and each selection
 
-Use `AskQuestion` for the initial budget or a requested budget change. Offer `large — xhigh reasoning`, `medium — high reasoning` and `small — medium reasoning`. These labels show the result for a base effort of `xhigh`. A budget never selects a model.
+Use `request_user_input_async` for the initial budget or a requested budget change. If the tool is unavailable, ask in chat. Offer `large — xhigh reasoning`, `medium — high reasoning` and `small — medium reasoning`. These labels show the result for a base effort of `xhigh`. A budget never selects a model.
 
 Show each job with its available pairs. On first setup, ask for a model and base effort for every entry. On repeat runs, ask only about requested changes and choices that need repair. Share a choice across roles only when the user names those roles. Ask for each list in order of preference. Keep repeats. Each runner or reviewer entry gets one seat, including aliases. Require at least two runner entries and at least two reviewer entries. The judge pool needs at least one entry. Only the first judge known to be from a different vendor than the parent runs.
 
@@ -50,11 +48,11 @@ Check both the base and resulting `(model, effort)` pairs against the options fo
 
 Show the budget and all nine rows with the base and resulting choices side by side. Show inherited entries as the chosen alias and explain which parent settings they use. After any change, validate and show the revised table again. Ask the user to confirm the whole table. On cancellation, an incomplete answer or no confirmation, leave the file untouched.
 
-Only after confirmation, replace the whole rule at `~/.cursor/rules/pstack-models.mdc`. Use `alwaysApply: true` in the frontmatter, then `# roles-confirmed: 1` and `# budget: <large|medium|small>` with the selected budget. Write a table with columns `Role`, `Base` and `Run`. Use each label above once. In both choice columns write a `(model, effort)` pair or the explicit alias. For lists, use ordered entries in square brackets and keep the same positions in both columns. Callers use `Run`.
+Only after confirmation, replace the contents of `$CODEX_HOME/pstack-models.md`. Use `# roles-confirmed: 1` and `# budget: <large|medium|small>` with the selected budget as the first two lines. Write a table with columns `Role`, `Base` and `Run`. Use each label above once. In both choice columns write a `(model, effort)` pair or the explicit alias. For lists, use ordered entries in square brackets and keep the same positions in both columns. Callers use `Run`.
 
 ### 6. Confirm
 
-Tell the user the rule applies to new sessions and `$setup-pstack` can update it.
+Tell the user that pstack reads the table at the first role lookup in each session. Use `$setup-pstack` to change the choices.
 
 ### 7. Offer a verification skill (optional)
 

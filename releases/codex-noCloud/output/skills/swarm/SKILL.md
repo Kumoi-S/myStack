@@ -6,11 +6,9 @@ disable-model-invocation: true
 
 # Swarm
 
-In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md) once per session before you follow this skill. It maps the Cursor names in pstack skills to Claude Code.
-
 ## Start
 
-Open a todolist with one entry per phase before launching anything.
+Open a checklist in chat with one entry per phase before launching anything.
 
 1. Frame
 2. Fan out
@@ -42,7 +40,7 @@ Return one consolidated in-chat report with a result table, issue one-liners, ga
 
 ## Launch and recovery
 
-Apply the [dispatch checks](../poteto-mode/SKILL.md#subagents) before every launch, retry or replacement, including Autopilot owners and shipping verifiers. Read `swarm workers` from the confirmed table in `~/.cursor/rules/pstack-models.mdc` even for races.
+Apply the [dispatch checks](../poteto-mode/SKILL.md#subagents) before every launch, retry or replacement, including Autopilot owners and shipping verifiers. Read `swarm workers` from the confirmed table in `$CODEX_HOME/pstack-models.md` even for races. `$CODEX_HOME` defaults to `~/.codex`.
 
 - Use the saved `Run` pair. Only an explicit `auto` or `inherit-parent` selects the caller's actual model and reasoning effort. Resolve both before starting the CLI.
 - A model named for a race or comparison arm overrides the role's model for that arm alone. Use the arm's requested effort if given, otherwise keep the resolved effort. Never change the named model to fit an effort.

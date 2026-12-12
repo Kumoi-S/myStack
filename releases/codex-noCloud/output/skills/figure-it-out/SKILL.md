@@ -6,13 +6,11 @@ disable-model-invocation: true
 
 # Figure it out
 
-In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md) once per session before you follow this skill. It maps the Cursor names in pstack skills to Claude Code.
-
 When the task matches no playbook, design one. The deliverable before any code is the workflow itself: a sequence of phases that scales rigor to the task, runs the scientific method, and leaves a decision trail a human can audit after stepping away.
 
 ## Start
 
-Open a todolist whose first item is to read the Principles section of `$poteto-mode`. Then add the phases below as todos.
+Open a checklist in chat. Make reading the Principles section of `$poteto-mode` the first item. Then add one item for each phase below.
 
 ## Phase A: Frame
 
@@ -33,7 +31,7 @@ Decompose into atomic, independently-landable units. Sequence riskiest-unknown-f
 - Decide what fans out. Parallelize only across seams, and give each worker its own worktree or branch (`$principle-separate-before-serializing-shared-state`). Don't over-fan. Follow the [dispatch checks](../poteto-mode/SKILL.md#subagents). Use the confirmed role for each job, including `swarm workers` for local workers and `judgment and prose` for judges.
 - Write the designed phase list down. That list is what the human reviews.
 
-Then execute the design. Add its steps to the todolist as concrete items between the Phase C and Phase D entries. Run each under the Phase C loop discipline, and weave the Phase D log through them, a row as each step lands, rather than saving the whole trail for the end.
+Then execute the design. Add its steps to the checklist in chat as concrete items between the Phase C and Phase D entries. Run each under the Phase C loop discipline, and weave the Phase D log through them, a row as each step lands, rather than saving the whole trail for the end.
 
 ## Phase C: Run the loop
 

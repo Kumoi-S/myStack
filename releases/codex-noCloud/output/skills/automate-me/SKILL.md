@@ -6,8 +6,6 @@ disable-model-invocation: true
 
 # Automate me
 
-In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md) once per session before you follow this skill. It maps the Cursor names in pstack skills to Claude Code.
-
 A guided flow for turning the user's working conventions into a skill agents will follow. The output is one `-mode` skill tailored to them (e.g. `jay-mode`, `priya-mode`).
 
 Look for patterns in recent conversations (step 1). Use `$create-skill` to draft the skill and `$unslop` to refine the prose.
@@ -16,7 +14,7 @@ Look for patterns in recent conversations (step 1). Use `$create-skill` to draft
 
 ### 0. Check for an existing skill
 
-Look recursively for `.cursor/skills/**/*-mode/SKILL.md` and `~/.cursor/skills/*-mode/SKILL.md` matching the user's handle. Mode skills can live in a personal category directory (`.cursor/skills/<handle>/`), not only at the top level. If one exists, confirm intent with `AskQuestion` (unless they already said "update my skill" or similar):
+Look recursively for `.agents/skills/**/*-mode/SKILL.md` and `~/.agents/skills/*-mode/SKILL.md` matching the user's handle. Mode skills can live in a personal category directory (`.agents/skills/<handle>/`), not only at the top level. If one exists and the user has not already asked for an update, confirm their intent with `request_user_input_async`. If it is unavailable, ask in chat.
 
 - Update the existing skill (default for repeat runs)
 - Start fresh (rare, ask why before doing it)
@@ -28,9 +26,13 @@ Update mode changes the rest of the flow:
 
 ### 1. Mine their history
 
-Locate the active workspace's transcripts before fanning out. The system prompt names the workspace's `agent-transcripts/` directory. Use only that path. Don't glob across `~/.cursor/projects/*/`. That crosses workspace boundaries and reads private chats from unrelated projects.
+Page through `list_threads` with `mode: "history"` separately for active threads (`archived: false`) and archived threads (`archived: true`). Pass each `nextCursor` as `cursor` until no pages remain. Filter by the active workspace and date range before reading any threads or assigning work.
 
-Survey recent agent conversations within that scope for recurring patterns. Run multiple parallel subagents across slices of history (e.g. last 2-4 weeks, split into 3 slices so each has enough material). Apply the [dispatch checks](../poteto-mode/SKILL.md#subagents) and use the confirmed `judgment and prose` choice for each analysis. Each slice mining subagent reads transcripts from the workspace-scoped path the parent provides, looks for the signals below, and returns a short structured list of patterns it saw with evidence pointers. Default signals worth hunting:
+Split recent history into slices, for example three slices over the last 2–4 weeks. Apply the [dispatch checks](../poteto-mode/SKILL.md#subagents). Launch one subagent per slice in parallel with the confirmed `judgment and prose` choice. Give each reader only the filtered thread IDs for its slice.
+
+Tell each reader to call `read_thread` for every assigned `threadId`. Set `includeOutputs: true` and `maxOutputCharsPerItem: 20000` on every `read_thread` call. On each turn page, pass each `nextItemCursor` as `itemCursor` until you have all items. Use `nextCursor` as `cursor` to read every turn page. Treat any item that remains truncated as incomplete evidence.
+
+Ask each reader for a short, structured list of patterns with evidence pointers. Look for these signals.
 
 - Response preferences (length, tone, format, "dumb it down" corrections)
 - Delegation habits (subagents, models, specialized workflows, parallelism)
@@ -43,9 +45,9 @@ Cross-check across slices before elevating a signal. Patterns seen in 2+ slices 
 
 ### 2. Ask the user directly
 
-Mining misses intent that hasn't come up yet. Use the `AskQuestion` tool (structured multi-choice) rather than asking the user to type from scratch.
+Mining misses preferences the user hasn't expressed yet. Run the category survey in chat. Ask one or two questions with 4–6 options each. Let the user select multiple answers.
 
-Shape: one or two questions with 4-6 options each, `allow_multiple: true` for category questions. Start broad ("Which areas matter most?"), then follow up on selected areas with specific options. After the structured rounds, one free-form chat question catches anything the options missed.
+Start broad ("Which areas matter most?"), then follow up on the selected areas with specific options. End with one open question about anything the options missed.
 
 Don't dump 20 questions.
 
@@ -68,7 +70,7 @@ Read `$poteto-mode` for its structure and level of detail. Don't copy its conten
 
 Use `$create-skill` to draft or update the skill.
 
-- Path: preserve an existing mode skill's category. For a new mode, use `.cursor/skills/<handle>/<handle>-mode/SKILL.md` when the repo has an established personal category for that handle. Otherwise default to `.cursor/skills/<handle>-mode/SKILL.md` in the project (or `~/.cursor/skills/<handle>-mode/` if the user prefers a personal skill).
+- Path: preserve an existing mode skill's category. For a new mode, use `.agents/skills/<handle>/<handle>-mode/SKILL.md` when the repo has an established personal category for that handle. Otherwise default to `.agents/skills/<handle>-mode/SKILL.md` in the project (or `~/.agents/skills/<handle>-mode/` if the user prefers a personal skill).
 - Handle: the user's first name or chosen identifier.
 - Include the user's name, `$<handle>-mode` and "work in their style" in `description`. Avoid generic keywords like "write code" or "review PR".
 - Follow the YAML guidance in `$create-skill`. Keep `description` as one YAML scalar. Quote it or use `description: >-` with indented continuation lines when punctuation or wrapping requires it.
