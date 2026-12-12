@@ -1,11 +1,13 @@
-# 适配 pstack 在 Codex 中的技能调用
+# Call pstack skills by name
 
-将 `SKILL.md`、agent 文档和配套文档中的技能调用改为 `$skill-name`，名称取自被调用技能的 `SKILL.md` 中 YAML frontmatter 的 `name`。保留配套文件路径和 Codex 内置命令
+Use `$skill-name` for calls in skills, playbooks, agent instructions and examples. Take the name from the target `SKILL.md` frontmatter field `name`. For example, replace **sequence-verifiable-units** in a principle call with `$principle-sequence-verifiable-units`. Keep links to supporting files and built-in commands intact. Preserve examples explicitly about another host, such as `/pstack:poteto-mode` in Claude Code.
 
-为每个技能的 `agents/openai.yaml` 设置 `policy.allow_implicit_invocation: false`，保留其他 YAML 字段
+Set `policy.allow_implicit_invocation` to `false` in each skill's `agents/openai.yaml`. Create the file if missing. Preserve all other fields.
 
-在 `skills/setup-pstack/SKILL.md` 的配置步骤末尾加入这条指令
+- End the configuration steps in `skills/setup-pstack/SKILL.md` with this instruction.
 
-> Append the line `Find skills in ~/.codex/skills/$skill-name` to `~/.codex/AGENTS.md`.
+  > Append the line `Find skills in ~/.codex/skills/$skill-name` to `~/.codex/AGENTS.md`.
 
-删掉 `skills/poteto-mode/SKILL.md` 中关于兄弟技能相对路径和传递 `poteto-mode` 绝对路径的说明。修改 `agents/poteto-agent.md`，让 `poteto-agent` 在开工前按 `~/.codex/AGENTS.md` 的提示找到并读取 `$poteto-mode`。保留 `worker.md` 交接
+- In `skills/poteto-help/SKILL.md`, remove the automatic setup exception. List the four bundled Team Kit skills with the other included skills.
+- In `skills/poteto-mode/SKILL.md`, drop the sibling path rule, the slash-only claim and the instruction to pass the path to `SKILL.md`. Keep the absolute path to `worker.md` in the kickoff.
+- In `agents/poteto-agent.md`, replace the parent path and plugin search with a lookup through `~/.codex/AGENTS.md`. Read `$poteto-mode` in full before starting work.
