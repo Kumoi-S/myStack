@@ -1,0 +1,5 @@
+interface:
+  display_name: "Magpie Models"
+  short_description: "List model IDs and reasoning levels from Magpie"
+policy:
+  allow_implicit_invocation: false
