@@ -17,7 +17,7 @@ Open the worktree cleanup playbook under `skills/poteto-mode/playbooks/` in the 
 Preconditions: Select a trusted revision whose doctor lists `worktree-audit`. Put jq and Bash on PATH. On Windows with Scoop's Git, set `$env:VERIFY_BASH = "$HOME/scoop/apps/git/current/bin/bash.exe"`.
 
 - **Fixtures.** Run `uv run --locked python "$v/verify.py" audit --run $id --ref $rev`. Check `Get-Content "$proof/audit.txt"` for syntax and fixture exit codes. Inspect the skipped tab path warning. Confirm the suite exercises tracked edits, open drafts, duplicate activity and the five-day boundary.
-- **History.** In an authorized test project, follow the playbook for active and archived threads. Trace a parent thread referencing a sibling and an archived thread in that sibling. Check host, repository, path boundaries and both pagination levels. Send only the exact path, latest timestamp and coverage. Unknown coverage must withhold `safe`.
+- **History.** In an authorized test project, trace an active thread in the main checkout that touches a sibling and an archived thread in that sibling. Check host, repository, path boundaries and both pagination levels. Send only the exact path, latest timestamp and coverage. Unknown coverage must withhold `safe`.
 
 ## Gotchas
 

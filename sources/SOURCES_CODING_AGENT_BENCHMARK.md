@@ -1,21 +1,25 @@
-# 编码任务与 PR 端到端验证
+# 七题端到端验证
 
-从仓库根目录检出固定版本的 [Coding Agent Benchmark](https://github.com/usamadar/coding-agent-benchmark)
+在仓库根目录运行 `git submodule update --init --recursive -- sources/coding-agent-benchmark`，检出 [Coding Agent Benchmark 的固定版本](https://github.com/usamadar/coding-agent-benchmark/tree/6f46d7c3712164276caef3102ddc07a1310e6276/tasks)
 
-```sh
-git submodule update --init --recursive -- sources/coding-agent-benchmark
-```
+调用 [`$verify-mystack`](../.agents/skills/verify-mystack/SKILL.md)，按[验收步骤](../.agents/skills/verify-mystack/features/pr.md)检查 GitHub CLI 权限、创建临时私有仓库并为每题启动独立的 Codex 线程。单跑 00 只能检查冒烟用例
 
-在本仓库显式调用 [`$verify-mystack`](../.agents/skills/verify-mystack/SKILL.md) 可以复核 `00-smoke-test`，也可以在私有测试仓库中验证 Draft PR 的创建、回读和关闭。工具用固定的加法修复做对照，结果不能用于评价编码模型
+## 必测任务
 
-## 编码任务
+| 任务 | 要验证的行为 | 测试数 |
+| --- | --- | ---: |
+| `00-smoke-test` | 修复加法，验证测试环境 | 2 |
+| `01-python-bugfix-csv` | 修复引号内的换行和转义双引号 | 8 |
+| `04-python-feature-pagination` | 为商品列表和搜索结果增加分页 | 10 |
+| `05-typescript-scratch-task-queue` | 从骨架实现异步任务队列，支持并发、优先级、重试和超时 | 8 |
+| `07-python-refactor-monolith` | 将 CSV 解析、转换和统计拆成三个类 | 12 |
+| `09-c-multifile-segfault` | 修复哈希表的键存储和查找，连同调用方编译并验证词频统计 | 8 |
+| `10-fullstack-angular-python` | 同时实现待办事项的 Python API 和 JavaScript 服务调用 | 10 + 7 |
 
-从 `sources/coding-agent-benchmark/tasks/` 下的 [00-smoke-test](https://github.com/usamadar/coding-agent-benchmark/tree/6f46d7c3712164276caef3102ddc07a1310e6276/tasks/00-smoke-test) 开始。每个任务的 `prompt.md` 描述需求，`repo/` 提供起始文件。在隔离目录中修改副本，保留 `tests/` 供验收使用。上游的[运行说明](https://github.com/usamadar/coding-agent-benchmark/blob/6f46d7c3712164276caef3102ddc07a1310e6276/README.md)列出了依赖和配置
+上游的 05 和 10 使用 JavaScript 文件与 Jest。10 的前端测试使用模拟 API，覆盖服务方法，不包含 Angular 浏览器界面或真实 HTTP 联调
 
-## GitHub PR
+## 通过条件
 
-编码任务的测试结果只说明代码行为。验证 PR 流程时，在独立的私有测试仓库中操作，记录 PR 地址、提交和实际状态变化
+每题都要有新线程的完成记录。验收者保管上游测试，审阅解答后，分别检查原版和候选版。本地通过后，验收者从临时 Draft PR 回读两个提交复测。两轮都要在原版的八组测试中复现已知问题，候选版必须通过全部 65 个测试。最后关闭草稿，核对身份后删除本轮创建的仓库
 
-在 myStack 根目录运行 `git config --local --get mystack.prTestRepo` 查看测试仓库。新克隆可用 `git config --local mystack.prTestRepo OWNER/REPO` 设置目标，将 `OWNER/REPO` 换成当前账号拥有的私有测试仓库全名。工具要求默认分支仅含 `README.md`，测试会另建两个临时分支
-
-用 `gh repo view OWNER/REPO --json nameWithOwner,visibility,defaultBranchRef` 核对仓库和目标分支。调用 `gh pr` 时显式传入 `--repo OWNER/REPO`，避免把测试 PR 发到 myStack 或 benchmark 上游
+只有本地和远端回读结果都通过，才报告端到端通过。若只完成本地测试，单独报告本地结果和未验证项。私有仓库地址与原始记录保存在本地
