@@ -128,6 +128,8 @@ def build_rows(commit, suite):
         match = re.search(rf"stages/{suite}/([\w-]+)/requirements\.md\)", link)
         require(match and end.strip().startswith("`"), f"Unrecognized step {line}")
         stage, dest = match[1], end.split("`")[1].rstrip("/")
+        if stage == "codex-naming-map":
+            require(end.strip() == "`output/`", "The naming stage must write directly to output/")
         if rows:
             require(start.strip().startswith(f"`{rows[-1][1]}/`"), f"{stage}: wrong input")
         for doc in ("requirements.md", "verification.md"):
@@ -137,9 +139,40 @@ def build_rows(commit, suite):
     require(rows and rows[0][0] == "extract" and len(stages) == len(rows)
             and "codex-skill-invocation" in stages, "Check the build table")
     if suite == "pstack":
-        require(rows[-1] == ("codex-naming-map", "codex-naming-map/tree"),
-                "Check the pstack handoff for human approval")
+        require(rows[-1] == ("codex-naming-map", "output"),
+                "The naming stage must write directly to output/")
+        for doc in ("requirements.md", "verification.md"):
+            oid(f"{commit}:stages/pstack/check/{doc}")
     return rows
+
+
+def verdict(stage, report, **expected):
+    for key, value in expected.items():
+        fields = re.findall(rf"^- {key} `([^`\n]+)`$", report, re.M)
+        require(fields == [value], f"{stage}: expected {key} {value}, got {fields}")
+    require(re.search(r"^Independent (check|verification) passed on ", report, re.M),
+            f"{stage}: inspect verdict")
+
+
+def reviewed_map(work, report, source_tree):
+    folder = f"{work}/codex-naming-map"
+    path = f"{folder}/cursor-codex.md"
+    current = frontmatter.loads(read(path))
+    if current.get("status") != "reviewed":
+        raise Blocked("Complete both internal reviews before generating the final files")
+    rounds = re.findall(r"^- Review `(review_comments_\d{8}_\d{6}/\d+)`$", report, re.M)
+    require(len(rounds) == 1, "Identify one review round for the naming map")
+    prefix = f"{folder}/{rounds[0]}"
+    draft = f"{prefix}-送检稿.md"
+    require(frontmatter.loads(read(draft)).content == current.content,
+            "Map changed since the two reviews")
+    for label in ("写法", "完备性"):
+        require(read(f"{prefix}-{label}.md").strip(), f"Missing review: {label}")
+    decision = read(f"{prefix}-裁定.md")
+    require(source_tree in decision and oid(draft) in decision, "Review covers a different draft or input")
+    current_id = oid(path)
+    verdict("codex-naming-map", report, Map=current_id)
+    print("Reviewed map", current_id, rounds[0])
 
 
 def release(commit, suite):
@@ -148,14 +181,12 @@ def release(commit, suite):
     previous = None
     explicit = False
     for stage, dest in build_rows(commit, suite):
-        if stage == "codex-naming-map":
-            status = frontmatter.loads(read(f"{work}/codex-naming-map/cursor-codex.md")).get("status")
-            if status != "done":
-                output = git("ls-tree", commit, f"{root}/output")
-                raise Blocked(f"Naming map is {status}. Output {'present but unapproved' if output else 'absent'}")
-            print("Verify human authorization for this map separately.")
-        result = oid(f"{work}/{dest}")
         report = read(f"{work}/verification/{stage}/result.md")
+        if stage == "codex-naming-map":
+            reviewed_map(work, report, previous)
+            result = oid(f"{commit}:{root}/{dest}")
+        else:
+            result = oid(f"{work}/{dest}")
         if previous is None:
             previous = extraction(suite, commit, result)
             selected = names(skills(suite, result))
@@ -163,11 +194,7 @@ def release(commit, suite):
             checked = subprocess.run([sys.executable, "tools/check_file_modes.py", previous, result],
                                      text=True, capture_output=True)
             require(checked.returncode == 0, checked.stdout + checked.stderr)
-        for key, expected in (("Input", previous), ("Result", result)):
-            ids = re.findall(rf"^- {key} `([0-9a-f]{{40}})`$", report, re.M)
-            require(ids == [expected], f"{stage}: expected {key} {expected}, got {ids}")
-        require(re.search(r"^Independent (check|verification) passed on ", report, re.M),
-                f"{stage}: inspect verdict")
+        verdict(stage, report, Input=previous, Result=result)
         print(f"{stage} {previous} -> {result}")
         if stage == "local-pr-fallback":
             selected.add("open-a-pr")
@@ -185,7 +212,11 @@ def release(commit, suite):
         previous = result
     actual = oid(f"{commit}:{root}/output")
     require(actual == previous, f"Output {actual} differs from last result {previous}")
-    print(f"Exact output tree {actual}. Independent delivery review still required.")
+    if suite == "pstack":
+        final = read(f"{work}/verification/check/result.md")
+        verdict("check", final, Result=actual, Evidence=oid(f"{work}/verification/codex-naming-map/result.md"))
+        print("The final check covers this output and naming verdict.")
+    print(f"Exact output tree {actual}")
 
 
 def audit(commit):

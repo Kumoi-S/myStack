@@ -23,7 +23,13 @@ Save the verdict in `processing/verification/<stage>/result.md`. Record the sour
 | [Check worktree activity before cleanup](../../stages/pstack/worktree-audit/requirements.md)              | `role-models/`                                                                                                     | `worktree-audit/`                       |
 | [Map the remaining Codex calls](../../stages/pstack/codex-naming-map/requirements.md)                     | `worktree-audit/` and [upstream call definitions](../../sources/cursor-plugins/pstack/docs/harness/claude-code.md) | `output/`                               |
 
-Keep the [mapping](processing/codex-naming-map/cursor-codex.md) and its writing and completeness reviews in `processing/codex-naming-map/`. Once both reviews pass on the same text and input, apply the map directly to a copy of `worktree-audit/` in `output/`. On a rebuild, check that the previous output still matches its recorded tree before replacing it. Have an independent verifier check the resulting files.
+Keep the [mapping](processing/codex-naming-map/cursor-codex.md) and its writing and completeness reviews in `processing/codex-naming-map/`. Once both reviews pass on the same text and input, copy the verified `worktree-audit/` tree into an empty `output/`. On a rebuild, check that the previous output still matches its recorded tree before replacing it.
+
+```sh
+git read-tree --prefix=releases/codex-noCloud/output/ -u <verified-audit-tree>
+```
+
+Apply the mapping to that copy. Have an independent verifier check the resulting files.
 
 <a id="known-gap"></a>
 
@@ -33,6 +39,8 @@ The [cleanup playbook](processing/worktree-audit/skills/poteto-mode/playbooks/wo
 
 ## Final check and review
 
-Run the [read-only delivery check](../../stages/pstack/check/requirements.md) against `output/` and the stage verdicts. Match the output tree ID to the naming stage's result. Have an independent verifier check the report. Record the verdict in `processing/verification/check/result.md`.
+Run the [read-only delivery check](../../stages/pstack/check/requirements.md) against `output/` and the stage verdicts. Match the output tree ID to the naming stage's result. Have an independent verifier check the report. Record the verdict in `processing/verification/check/result.md` with the output tree ID as `Result` and the Git blob ID of the naming verdict as `Evidence`.
+
+From the repository root, check the local commit with `uv run --locked python .agents/skills/verify-mystack/scripts/verify.py pstack --run <run-id>`. Use a new run ID for each attempt.
 
 Keep changes local until all checks pass for this tree. Then open or update the Draft PR with the final files, evidence and a link to the changes from `worktree-audit/`. Review the final files there. Recheck any changed result before pushing it. Installation and publication require separate instructions.

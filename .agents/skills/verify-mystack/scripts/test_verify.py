@@ -33,13 +33,40 @@ class VerificationTests(unittest.TestCase):
                         with self.assertRaises(ValueError):
                             verify.policies(tree, {"example"})
 
-    def test_approval_step_cannot_disappear(self):
+    def test_pstack_writes_directly_to_output(self):
         table = "## Build\n" + "".join(
             f"| [Step](stages/pstack/{stage}/requirements.md) | {src} | `{stage}/` |\n"
             for stage, src in (("extract", "pin"), ("codex-skill-invocation", "`extract/`")))
-        with patch.object(verify, "read", return_value=table), patch.object(verify, "oid"):
-            with self.assertRaisesRegex(ValueError, "human approval"):
-                verify.build_rows("HEAD", "pstack")
+        last = ("| [Map](stages/pstack/codex-naming-map/requirements.md) | "
+                "`codex-skill-invocation/` | `output/` |\n")
+        with patch.object(verify, "oid"), patch.object(verify, "read") as read:
+            read.return_value = table + last
+            self.assertEqual(verify.build_rows("HEAD", "pstack")[-1], ("codex-naming-map", "output"))
+            for bad in ("", last.replace("output/", "intermediate/"), last.replace("`output/`", "`output/` later")):
+                read.return_value = table + bad
+                with self.assertRaisesRegex(ValueError, "directly to output"):
+                    verify.build_rows("HEAD", "pstack")
+
+    def test_review_applies_to_one_map_and_input(self):
+        report = ("Independent verification passed on 2026-12-13.\n"
+                  "- Review `review_comments_20261212_224100/01`\n- Map `current-id`\n")
+        current = "---\nstatus: reviewed\n---\nMap"
+        draft = "---\nstatus: wait-for-check\n---\nMap"
+        for text, decision, failure in ((draft, "input-id draft-id", None),
+                                        (draft + " changed", "input-id draft-id", "Map changed"),
+                                        (draft, "old-input draft-id", "different draft or input")):
+            with patch.object(verify, "read", side_effect=[current, text, "writing", "coverage", decision]), \
+                    patch.object(verify, "oid", side_effect=["draft-id", "current-id"]):
+                with self.assertRaisesRegex(ValueError, failure) if failure else contextlib.nullcontext():
+                    verify.reviewed_map("work", report, "input-id")
+
+    def test_final_check_rejects_missing_or_stale_evidence(self):
+        report = "Independent verification passed on 2026-12-13.\n- Result `output-id`\n- Evidence `verdict-id`"
+        verify.verdict("check", report, Result="output-id", Evidence="verdict-id")
+        for bad in ("", report.replace("passed", "failed"), report.replace("output-id", "other"),
+                    report.replace("verdict-id", "other")):
+            with self.assertRaises(ValueError):
+                verify.verdict("check", bad, Result="output-id", Evidence="verdict-id")
 
     def test_unexpected_target_stops_before_github(self):
         for repo in ["owner/myStack", "owner/coding-agent-benchmark", "owner/other"]:

@@ -1,12 +1,6 @@
 # Rebuild from merged main
 
-The [Matt package](../../../matt-codex/output/) passed its [delivery check](../../../matt-codex/processing/verification/final.md). pstack has no final package.
-
-## What needs your review
-
-Review [how pstack calls translate to Codex](../codex-naming-map/cursor-codex.md). If you approve this revision, mark it `done`. Give separate permission to apply it. No installation is part of this review.
-
-The [independent reviews](../codex-naming-map/review_comments_20261212_224100/01-裁定.md) cover this revision. The map remains at `ready-for-human`.
+This rerun covered the [Matt package](../../../matt-codex/output/) through its [delivery check](../../../matt-codex/processing/verification/final.md) and pstack through role selection. The [pstack output](../../output/) and its [final check](check/result.md) include the later audit and naming changes.
 
 ## What the rerun checked
 

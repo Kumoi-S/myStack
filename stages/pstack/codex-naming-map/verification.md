@@ -24,4 +24,6 @@
 
 独立验收者对照双审稿及表外说明，检查 `output/` 中的调用、文件引用和目录完整性。确认未涉及的文件与输入一致。调用 [`check-authority`](../../../.agents/skills/check-authority/SKILL.md)，用实际输入树和输出树检查执行位。只有映射明确要求移动可执行文件时才传入对应路径
 
-验收记录列出输入树、映射文件的 Git 对象 ID、双审轮次和输出树，分别记作 `Input`、`Map`、`Review` 和 `Result`。未通过时只在本地修正并重新验收。通过后由 release 进行只读终检，终检通过前不推送或发起人工审阅
+在裁定文件中记录输入树和只读稿本的完整 Git 对象 ID。在验收记录中用 `Input`、`Map` 和 `Result` 分别记录输入树、当前映射文件和输出树的完整 Git 对象 ID。用 `Review` 指明双审轮次，格式为 `review_comments_YYYYMMDD_HHMMSS/轮次`
+
+未通过时只在本地修正并重新验收。通过后由 release 进行只读终检，终检通过前不推送或发起人工审阅

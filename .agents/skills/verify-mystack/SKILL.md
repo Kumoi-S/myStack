@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Verify myStack
 
-Read the [feature map](features/README.md) and choose the requested paths. For release checks, read the release's `orchestration.md` and the selected stage's `verification.md` at the revision under test. Only the independent verifier can accept a stage. Stop at a failed check, a missing dependency or a human decision.
+Read the [feature map](features/README.md) and choose the requested paths. For release checks, read the release's `orchestration.md` and the selected stage's `verification.md` at the revision under test. An independent verifier checks each stage. Stop on a failed check or a missing dependency. Before opening or updating a release Draft PR, confirm all stage verdicts and the final check apply to the files being submitted.
 
 ## Launch
 
