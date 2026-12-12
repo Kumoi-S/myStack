@@ -1,6 +1,6 @@
 ---
 name: verify-mystack
-description: Use $verify-mystack to check myStack release trees, Codex skill settings, worktree reports and private GitHub PRs. Collect evidence for the independent verifier.
+description: Use $verify-mystack to check myStack release trees, Codex skill settings, worktree reports and seven coding tasks through a private draft PR. Collect evidence for the independent verifier.
 disable-model-invocation: true
 ---
 
@@ -17,7 +17,7 @@ git submodule update --init --recursive
 uv sync --locked
 ```
 
-Keep one run ID and one trusted commit for the run. The scripts inspect committed objects. If asked to inspect uncommitted work, report that the snapshot does not cover it. For another local revision, set `$rev` to its full commit ID.
+Keep one run ID and one trusted commit for the run. The release drives inspect committed objects. The benchmark reads the pinned inputs and the run's local candidate files. An uncommitted release change is outside that snapshot. For another local revision, set `$rev` to its full commit ID.
 
 ```powershell
 $v = '.agents/skills/verify-mystack/scripts'
@@ -28,11 +28,10 @@ $rev = git rev-parse HEAD
 
 ## Doctor
 
-Run the doctor for your path. Check the printed revision and source pins. The release doctor must list the expected stages. The smoke doctor checks the reviewed benchmark inputs. Add `--repo $repo` to check GitHub access before the live drive.
+Run the doctor for your path. Check the printed revision and source pins. The release doctor must list the expected stages. For end-to-end checks, use the [seven-task procedure](features/pr.md) and its toolchain checks.
 
 ```powershell
 uv run --locked python "$v/verify.py" doctor --ref $rev
-uv run --locked python "$v/smoke.py" doctor --ref $rev
 ```
 
 ## Drive
@@ -43,17 +42,13 @@ Choose individual commands. The release checks read Git trees. The audit runs th
 uv run --locked python "$v/verify.py" matt --ref $rev --run $id
 uv run --locked python "$v/verify.py" pstack --ref $rev --run $id
 uv run --locked python "$v/verify.py" audit --ref $rev --run $id
-uv run --locked python "$v/smoke.py" local --ref $rev --run $id
 ```
 
-Only use the following commands for an authorized [private PR test](features/pr.md). Check the configured name first. The last command opens and closes a real draft. Run it only after the local smoke test passes.
+## End-to-end verification
 
-```powershell
-$repo = git config --local --get mystack.prTestRepo
-uv run --locked python "$v/smoke.py" doctor --ref $rev --repo $repo
-if ($LASTEXITCODE -ne 0) { throw 'Check the private sandbox' }
-uv run --locked python "$v/smoke.py" pr --ref $rev --run $id --repo $repo
-```
+Follow the [seven-task procedure](features/pr.md). Prepare a fresh workspace for each task. Give each worker only its prompt and starting files. Review the solutions before running them. Require all seven tasks and all eight test groups, including both sides of task 10. A standalone smoke check cannot pass this gate.
+
+For a local result, require `PASS suite`. For a GitHub end-to-end result, also require `PASS pr` for the same revision and candidates. Run the live step only in the authorized private sandbox. If it is unavailable or unauthorized, report the local result and mark GitHub verification untested.
 
 ## Evidence
 
