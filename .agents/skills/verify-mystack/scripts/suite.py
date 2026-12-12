@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Verify all seven coding tasks locally and, on request, on private PR refs."""
 import argparse
 import hashlib
@@ -13,6 +14,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import sandbox_pr
+from app_threads import Server
 from verify import Blocked, cli, files, git, require, source
 
 PIN = "6f46d7c3712164276caef3102ddc07a1310e6276"
@@ -212,36 +214,96 @@ def require_local(proof, commit, fingerprint):
             "Run the full local suite on these same candidates before the private PR")
 
 
+def receipt(proof, state, commit, fingerprint):
+    data = json.loads((proof / "threads.json").read_text(encoding="utf8"))
+    jobs = data["tasks"]
+    require(set(jobs) == set(TASKS) and all(
+        job["status"] == "completed" and job["thread"] and job["turn"] for job in jobs.values())
+        and len({j["thread"] for j in jobs.values()}) == len(TASKS)
+        and len({j["turn"] for j in jobs.values()}) == len(TASKS),
+        "Expected one distinct completed thread and turn per task")
+    require(data["revision"] == state["revision"] == commit and data["pin"] == PIN
+            and data["id"] == state["id"] and data["base"] == state["refs"]["main"]
+            and data["digest"] == fingerprint and data["model"] and data["effort"],
+            "Thread evidence does not match this repository, revision or solution")
+    lines = (proof / "threads.txt").read_text(encoding="utf8").splitlines()
+    require(lines[-1:] == ["PASS threads"], "Thread drive did not finish")
+
+
+def dispatch(args, proof, account, commit, prompts, parent):
+    require(not (proof / "repo.json").exists() and not (proof / "candidates").exists(),
+            "Use a fresh run ID. Never reuse a repository or candidates.")
+    state = None
+    try:
+        with tempfile.TemporaryDirectory() as tmp, Server(tmp) as server:
+            server.doctor(args.model, args.effort)
+            state = sandbox_pr.create(proof, account, commit)
+            sandbox_pr.identify(account, state)
+            work = sandbox_pr.seed(proof, state, Path(tmp), parent, TASKS)
+            jobs = server.solve(work, prompts, TASKS, args.model, args.effort)
+            root = proof / "candidates"
+            prepare(root, prompts, parent)
+            for task, folder in work.items():
+                names = {p.split("/")[1] for p in parent if p.startswith(task + "/")}
+                require({p.name for p in folder.iterdir()} == names, f"Unexpected files in {task}")
+                for path in folder.iterdir():
+                    require(path.is_file() and path.resolve() == path.absolute()
+                            and path.stat().st_nlink == 1, f"Redirected source in {task}")
+                    (root / task / "repo" / path.name).write_bytes(path.read_bytes())
+            fingerprint = digest(candidates(root, parent))
+            data = dict(revision=commit, pin=PIN, id=state["id"], base=state["refs"]["main"],
+                        model=args.model, effort=args.effort, tasks=jobs, digest=fingerprint)
+            (proof / "threads.json").write_text(json.dumps(data, indent=2), encoding="utf8")
+            print("Review candidate SHA256", fingerprint)
+    except BaseException:
+        if state is not None:
+            sandbox_pr.cleanup(account, state)
+        raise
+
+
 def check(args, commit):
+    proof = Path(".agents/verify-mystack") / (args.run or "")
+    if args.action != "suite":
+        account = sandbox_pr.preflight()
+    if args.action in ("pr", "cleanup"):
+        state = json.loads((proof / "repo.json").read_text(encoding="utf8"))
+        require(state["revision"] == commit, "Wrong run revision")
+        if args.action == "cleanup":
+            sandbox_pr.cleanup(account, state)
+            return
     prompts, parent, tests = inputs(commit)
-    if args.action == "doctor":
-        tools(args.jest)
-        if args.repo:
-            sandbox_pr.target(args.repo)
-        return
-    proof = Path(".agents/verify-mystack") / args.run
-    work = proof / "candidates"
-    if args.action == "prepare":
-        prepare(work, prompts, parent)
-        return
     jest = tools(args.jest)
-    head = candidates(work, parent)
+    if args.action in ("doctor", "threads"):
+        if not args.model or not args.effort or not shutil.which("codex"):
+            raise Blocked("Check codex on PATH and specify the confirmed --model and --effort")
+        if args.action == "doctor":
+            with tempfile.TemporaryDirectory() as tmp, Server(tmp) as server:
+                server.doctor(args.model, args.effort)
+        else:
+            dispatch(args, proof, account, commit, prompts, parent)
+        return
+    head = candidates(proof / "candidates", parent)
     fingerprint = digest(head)
     if args.action == "suite":
+        require(args.reviewed == fingerprint, "Review the candidate files and specify --reviewed SHA256")
         exercise(parent, head, tests, jest)
     elif args.action == "pr":
+        receipt(proof, state, commit, fingerprint)
         require_local(proof, commit, fingerprint)
-        if not args.repo:
-            raise Blocked("Specify the authorized private test repo with --repo")
-        base = sandbox_pr.target(args.repo)
-        sandbox_pr.private_pr(args.repo, base, parent, head,
-                              lambda before, after: exercise(before, after, tests, jest))
+        sandbox_pr.identify(account, state)
+        try:
+            sandbox_pr.private_pr(proof, state, parent, head,
+                                  lambda before, after: exercise(before, after, tests, jest))
+        finally:
+            sandbox_pr.cleanup(account, state)
     print("Candidate SHA256", fingerprint)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["doctor", "prepare", "suite", "pr"])
+    parser.add_argument("action", choices=["doctor", "threads", "suite", "pr", "cleanup"])
     parser.add_argument("--jest", type=Path, help="Path to Jest 29 bin/jest.js")
-    parser.add_argument("--repo", help="Private OWNER/REPO matching mystack.prTestRepo")
+    parser.add_argument("--model", help="Confirmed app-server model ID")
+    parser.add_argument("--effort", help="Confirmed reasoning effort")
+    parser.add_argument("--reviewed", help="SHA256 of the solutions reviewed before local execution")
     cli(parser, check)

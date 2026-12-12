@@ -12,6 +12,7 @@ from unittest.mock import patch
 import sandbox_pr
 import suite
 import verify
+from app_threads import Server, fresh_thread
 
 
 class VerificationTests(unittest.TestCase):
@@ -75,26 +76,106 @@ class VerificationTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 verify.verdict("check", bad, Result="output-id", Evidence="verdict-id")
 
-    def test_unexpected_target_stops_before_github(self):
-        for repo in ["owner/myStack", "owner/coding-agent-benchmark", "owner/other"]:
-            config = "owner/test" if repo.endswith("other") else repo
-            with patch.object(sandbox_pr, "git", return_value=config.encode()), patch.object(sandbox_pr, "gh") as gh:
+
+    def test_gh_preflight_fails_closed_before_repo_creation(self):
+        for scopes in ["", "repo", "public_repo, delete_repo", "repo, delete_repo"]:
+            headers = f"HTTP/2 200 OK\nX-Oauth-Scopes: {scopes}\n\nowner"
+            with patch.object(sandbox_pr.shutil, "which", return_value="gh"), \
+                    patch.object(sandbox_pr, "gh", side_effect=["gh", "", headers]) as gh:
+                if scopes == "repo, delete_repo":
+                    self.assertEqual(sandbox_pr.preflight(), "owner")
+                else:
+                    with self.assertRaises(verify.Blocked):
+                        sandbox_pr.preflight()
+                self.assertEqual(gh.call_count, 3)
+        with patch.object(sandbox_pr.shutil, "which", return_value=None), \
+                patch.object(sandbox_pr, "gh") as gh:
+            with self.assertRaises(verify.Blocked):
+                sandbox_pr.preflight()
+            gh.assert_not_called()
+
+    def test_unsafe_repository_is_never_deleted(self):
+        repo = "owner/mystack-e2e-" + "1" * 32
+        state = dict(repo=repo, id=42, marker="random", refs={"main": "abc"})
+        info = dict(full_name=repo, id=42, owner={"login": "owner"}, private=True,
+                    description="random", visibility="private", archived=False,
+                    permissions={"push": True, "admin": True}, default_branch="main")
+        for change in (dict(private=False), dict(id=23), dict(owner={"login": "other"}),
+                       dict(archived=True), dict(description="foreign"), dict(permissions={"admin": False})):
+            with patch.object(sandbox_pr, "gh", return_value=json.dumps(info | change)) as gh:
                 with self.assertRaises(ValueError):
-                    sandbox_pr.target(repo)
+                    sandbox_pr.cleanup("owner", state)
+                gh.assert_called_once_with("api", f"repos/{repo}")
+        for other in ("owner/myStack", "owner/test", "other/" + repo.split("/")[1]):
+            with patch.object(sandbox_pr, "gh") as gh:
+                with self.assertRaises(ValueError):
+                    sandbox_pr.cleanup("owner", state | {"repo": other})
                 gh.assert_not_called()
 
-    def test_sandbox_identity(self):
-        info = dict(full_name="owner/test", owner={"login": "owner"}, private=True,
-                    visibility="private", archived=False, permissions={"push": True},
-                    default_branch="main")
-        for change in (dict(private=False), dict(owner={"login": "other"}),
-                       dict(archived=True), dict(permissions={"push": False}), {}):
-            responses = ["owner", json.dumps(info | change), "abc", "README.md\ncode"]
-            with self.subTest(change=change), patch.object(sandbox_pr, "git", return_value=b"owner/test"):
-                with patch.object(sandbox_pr, "gh", side_effect=responses) as gh:
+    def test_cleanup_rejects_unexpected_refs_and_open_pr(self):
+        state = dict(repo="owner/trial", refs={"main": "abc"})
+        for remote, pulls in [({"refs/heads/main": "other"}, []),
+                              ({"refs/tags/release": "other"}, []),
+                              ({"refs/heads/main": "abc"}, [dict(number=1, merged_at=None, state="open")])]:
+            with patch.object(sandbox_pr, "identify", return_value={"default_branch": "main"}), \
+                    patch.object(sandbox_pr, "checkout"), patch.object(sandbox_pr, "remote_refs", return_value=remote), \
+                    patch.object(sandbox_pr, "gh", return_value=json.dumps(pulls)) as gh:
+                with self.assertRaises(ValueError):
+                    sandbox_pr.cleanup("owner", state)
+                self.assertFalse(any(c.args[:2] == ("repo", "delete") for c in gh.call_args_list))
+
+    def test_thread_must_be_fresh_and_use_the_confirmed_settings(self):
+        thread = dict(id="top", cwd=str(Path.cwd()), ephemeral=True, turns=[], source="vscode")
+        result = dict(thread=thread, model="sol", reasoningEffort="medium", approvalPolicy="never",
+                      sandbox={"type": "workspaceWrite", "networkAccess": False})
+        args = (Path.cwd(), "sol", "medium")
+        self.assertEqual(fresh_thread(result, *args), "top")
+        for change in (dict(parentThreadId="caller"), dict(forkedFromId="old"),
+                       dict(turns=[{}]), dict(source={"subAgent": "other"}), dict(ephemeral=False)):
+            with self.assertRaises(ValueError):
+                fresh_thread(result | {"thread": thread | change}, *args)
+        with self.assertRaises(verify.Blocked):
+            fresh_thread(result, Path.cwd(), "other", "medium")
+
+    def test_out_of_order_turns_are_matched_by_both_ids(self):
+        work = {"one": Path.cwd(), "two": Path.cwd()}
+        prompts = {k: k.encode() for k in work}
+        tasks = {k: ((k,), {}) for k in work}
+        for wrong in ("child", "different", "failed", None):
+            server = Server(Path.cwd())
+            for thread, turn in (("b", "2"), ("a", "1")):
+                key = (thread, turn)
+                if thread == "b" and wrong == "child":
+                    key = ("child", turn)
+                if thread == "b" and wrong == "different":
+                    key = (thread, "wrong")
+                server.finished[key] = {"status": "failed" if wrong == "failed" else "completed"}
+            replies = [{}, {}, {"turn": {"id": "1"}}, {"turn": {"id": "2"}}]
+            with patch.object(server, "call", side_effect=replies) as call, \
+                    patch("app_threads.fresh_thread", side_effect=["a", "b"]), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                if wrong:
                     with self.assertRaises(ValueError):
-                        sandbox_pr.target("owner/test")
-                    self.assertEqual(gh.call_count, 2 if change else 4)
+                        server.solve(work, prompts, tasks, "sol", "medium")
+                else:
+                    jobs = server.solve(work, prompts, tasks, "sol", "medium")
+                    self.assertEqual(jobs["one"]["thread"], "a")
+                    self.assertEqual([c.args[0] for c in call.call_args_list],
+                                     ["thread/start"] * 2 + ["turn/start"] * 2)
+
+    def test_missing_reused_or_stale_thread_evidence_blocks_pr(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            proof = Path(tmp)
+            state = dict(revision="commit", id=3, refs={"main": "seed"})
+            (proof / "threads.txt").write_text("PASS threads\n")
+            jobs = {k: dict(thread=k, turn=k + "-turn", status="completed") for k in suite.TASKS}
+            data = dict(tasks=jobs, revision="commit", id=3, pin=suite.PIN, base="seed",
+                        model="sol", effort="medium", digest="digest")
+            for change in (dict(tasks={}), dict(tasks=dict.fromkeys(jobs, next(iter(jobs.values())))),
+                           dict(base="other"), dict(id=4), dict(pin="new"), dict(digest="old"), {}):
+                (proof / "threads.json").write_text(json.dumps(data | change))
+                with self.assertRaises(ValueError) if change else contextlib.nullcontext():
+                    suite.receipt(proof, state, "commit", "digest")
 
     def test_pr_must_match_both_refs_and_all_changes(self):
         data = dict(state="OPEN", isDraft=True, mergedAt=None, baseRefOid="a", headRefOid="b",
@@ -163,17 +244,6 @@ class VerificationTests(unittest.TestCase):
             for rev, digest in [("other", expected), ("revision", "changed")]:
                 with self.assertRaises(ValueError):
                     suite.require_local(root, rev, digest)
-
-    def test_cleanup_checks_remote_tips_after_an_interrupted_push(self):
-        with patch("sandbox_pr.git") as local, contextlib.redirect_stdout(io.StringIO()):
-            local.side_effect = [b"abc\trefs/heads/tmp1\n", b"", b""]
-            sandbox_pr.cleanup_refs(local, {"tmp1": "abc", "tmp2": "def"})
-            self.assertEqual(local.call_args_list[1].args, (
-                "push", "--atomic", "--force-with-lease=refs/heads/tmp1:abc", "origin", ":refs/heads/tmp1"))
-        with patch("sandbox_pr.git", return_value=b"other\trefs/heads/tmp1\n") as local:
-            with self.assertRaisesRegex(ValueError, "Unexpected remote tip"):
-                sandbox_pr.cleanup_refs(local, {"tmp1": "abc"})
-            local.assert_called_once()
 
     def test_missing_frontend_blocks_the_suite(self):
         def grade(folder, task, lang, count, jest, original):
