@@ -14,7 +14,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import sandbox_pr
-from app_threads import Server
+from app_threads import Server, checkout_root
 from verify import Blocked, cli, files, git, require, source
 
 PIN = "6f46d7c3712164276caef3102ddc07a1310e6276"
@@ -235,11 +235,11 @@ def dispatch(args, proof, account, commit, prompts, parent):
             "Use a fresh run ID. Never reuse a repository or candidates.")
     state = None
     try:
-        with tempfile.TemporaryDirectory() as tmp, Server(tmp) as server:
+        with checkout_root() as tmp, Server(tmp) as server:
             server.doctor(args.model, args.effort)
             state = sandbox_pr.create(proof, account, commit)
             sandbox_pr.identify(account, state)
-            work = sandbox_pr.seed(proof, state, Path(tmp), parent, TASKS)
+            work = sandbox_pr.seed(proof, state, tmp, parent, TASKS)
             jobs = server.solve(work, prompts, TASKS, args.model, args.effort)
             root = proof / "candidates"
             prepare(root, prompts, parent)
