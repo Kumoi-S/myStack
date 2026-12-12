@@ -7,4 +7,4 @@ Independent check passed on 2026-12-12.
 
 All six worker changes match the previously tested files byte for byte. The seven launch and recovery links resolve. The 11 authoring and invocation changes passed through unchanged. All 586 paths and five executable marks match the input.
 
-The [CLI test](cli.md) covers parallel sessions, isolation, missing results, recovery with the original checkout offline and an independent parent and head comparison. All four negative PR cases stayed blocked. This check reused the recorded sessions.
+The [rerun](cli.md#rerun-on-merged-main) used five fresh CLI sessions. An independent verifier matched their reports to the session records and checked the recovered commit. All eight negative cases blocked acceptance in the simulation.

@@ -42,3 +42,30 @@ codex exec -C recover-exact --sandbox read-only --json --model gpt-6.3-astra - >
 - Reader `01a269f7-7676` and owner `01a269f7-7a4f` overlapped for 25 seconds. Both reported the full `test-input` SHA and the same greeting. The owner wrote `receipt.txt` on `exact-owner`. The original and reader checkouts stayed clean.
 - The dispatcher saved each report and recorded the starting SHA as the last saved commit. After the owner saved the receipt, the dispatcher updated that field to `40d63a84dee2c16e86c805f3fc49956deb862de6`.
 - With the old checkout offline, replacement `01a269f8-2506` read `.agent/workers/exact-owner.json`. It verified both commits, the saved report and the receipt against the live command. All three sessions emitted `turn.completed` and exited 0.
+
+## Rerun on merged main
+
+On 2026-12-12, five Codex CLI 0.177.3 sessions ran the same greeting test in fresh local clones. The test used `gpt-6.3-astra` from `codex debug models`. Each brief went to standard input.
+
+```sh
+codex exec -C <checkout> --sandbox <mode> --json --model gpt-6.3-astra --ephemeral -
+```
+
+All five sessions returned `turn.completed` and exit code 0. The dispatcher saved each record in `.agent/workers/`. Only the owner had write access.
+
+| Session prefix | Result |
+| --- | --- |
+| Reader `01a26a7a-ea34` and owner `01a26a7a-ea2d` | The turns overlapped for 19 seconds. Both reported `d2c958f`. Only the owner wrote `receipt.txt`. The reader and original checkout stayed clean. |
+| Inspector `01a26a7b-b5ca` | Checked the receipt before the dispatcher saved it. |
+| Verifier `01a26a7b-b5bf` | Ran `./greet.ps1` on `0a66f9e` and `d2c958f`. Both exited 0. The output changed from `hello` to `hello from test input`. |
+| Replacement `01a26a7c-9e01` | With the owner checkout offline, verified saved commit `87933bfdfd2f79fa69ebe7afe68b1125fc0b1aec`, its parent and the receipt against a fresh run. |
+
+The local simulation passed with an independent comparison and green CI. Eight cases blocked acceptance. Five lacked a receipt, a report, a successful owner command, a verdict or evidence from the head run. The other three used self-review, a blocked verifier or failing CI. The simulation used copies of the session records. It did not run a live PR, trigger CI or force a shell failure.
+
+### Launch after role selection
+
+A separate read-only session (`01a26a85-8f69`) tested the command from the [role selection step](../../role-models/skills/swarm/SKILL.md#launch-and-recovery). The CLI listed `high` for the test model. With both arguments set, the session returned `d2c958f` and `hello from test input`. Both commands exited 0. This test did not run setup or save a role choice.
+
+```sh
+codex exec -C reader --sandbox read-only --model gpt-6.3-astra -c 'model_reasoning_effort="high"' --json --ephemeral -
+```
