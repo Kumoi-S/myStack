@@ -8,7 +8,7 @@ Use a separate Codex CLI session for each worker. Put the launch and recovery in
 - Read-only workers can share a clean checkout pinned to the same SHA. Give each writer, build or service a separate worktree, output directory and ports.
 - Select the requested role or race model from `codex debug models`. For an unconfigured or inherited role, use the caller's model. Report a blocker if the CLI, required model or access is unavailable.
 - Pipe the brief to `codex exec -C <worktree> --sandbox <read-only|workspace-write> --model <model> --json -`.
-- The dispatcher keeps one record per worker in `.agent/workers/` in the coordinating checkout. Record the session ID, branch, worktree, starting SHA, last saved commit, result path, completion event and exit status. Give the next owner the record path.
+- The dispatcher keeps one record per worker in `.agents/workers/` in the coordinating checkout. Record the session ID, branch, worktree, starting SHA, last saved commit, result path, completion event and exit status. Give the next owner the record path.
 - If a worktree is gone, check out the last saved commit in a new one. Report any missing uncommitted work.
 - Require the result named in the brief. A session can emit `turn.completed` and exit 0 even if every command failed.
 - In Autopilot, replace a stuck owner immediately on a separate branch and worktree. Wait for the old writer to stop before reusing its branch.

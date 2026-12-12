@@ -20,6 +20,7 @@ Use this repository to maintain personal `~/.agents` collections.
 
 ## Tools
 
+- Use `.agents/` at the target checkout root for project work files. Keep repository skills in `.agents/skills/` and local verification evidence in `.agents/verify-<app>/<run-id>/`.
 - Find tools in `tools/`. Run `uv sync --locked` from the repository root to create `.venv`. Use `uv run` to run Python scripts.
 - Use `prompting-guides/` for reference.
 

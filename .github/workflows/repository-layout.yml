@@ -9,6 +9,17 @@ permissions:
   contents: read
 
 jobs:
+  agent-paths:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Test agent path rules
+        run: python3 -m unittest discover -s tools -p 'test_agent_paths.py'
+      - name: Check work paths in stages, releases and repository skills
+        run: python3 tools/check_agent_paths.py
+
   layout:
     runs-on: ubuntu-latest
     steps:

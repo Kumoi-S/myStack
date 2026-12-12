@@ -263,7 +263,7 @@ def run(args, drive):
         return
     require(args.run and re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}", args.run),
             "Choose a run ID with --run")
-    folder = Path(".agent/verify-mystack") / args.run
+    folder = Path(".agents/verify-mystack") / args.run
     require(folder.resolve() == Path.cwd() / folder, "Refusing redirected evidence path")
     folder.mkdir(parents=True, exist_ok=True)
     revision = folder / "revision.txt"

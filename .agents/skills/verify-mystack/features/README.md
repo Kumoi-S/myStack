@@ -10,4 +10,4 @@ Use the [launch and doctor commands](../SKILL.md) from the repository root. Keep
 | [Which worktrees need attention?](worktrees.md) | `audit` with simulated activity | Check Desktop coverage separately |
 | [Can GitHub show the tested change?](pr.md) | `local` then `pr` | Run a coding agent or the actual shipping workflow separately |
 
-Each drive covers only the entry points it exercises. Record a missing precondition and the blocked path. Keep each run's evidence under `.agent/verify-mystack/`. Never copy private content into a public verdict.
+Each drive covers only the entry points it exercises. Record a missing precondition and the blocked path. Keep each run's evidence under `.agents/verify-mystack/`. Never copy private content into a public verdict.
