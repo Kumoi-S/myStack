@@ -6,6 +6,8 @@ The [Matt package](../../../matt-codex/output/) passed its [delivery check](../.
 
 Review [how pstack calls translate to Codex](../codex-naming-map/cursor-codex.md). If you approve this revision, mark it `done`. Give separate permission to apply it. No installation is part of this review.
 
+The [independent reviews](../codex-naming-map/review_comments_20261212_215702/02-裁定.md) cover this revision. The map remains at `ready-for-human`.
+
 ## What the rerun checked
 
 Both extractions started in empty directories at [`c103c41`](https://github.com/Kumoi-S/myStack/commit/c103c410b4f68e522c05b61c2691d3c0baa3fe4e). Each adaptation used the previous verified tree and reapplied the changes recorded on main. Independent verifiers checked each result against its requirements. All paths, file contents and Git modes matched the recorded trees.
