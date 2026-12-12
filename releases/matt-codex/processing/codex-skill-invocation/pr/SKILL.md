@@ -7,6 +7,7 @@ metadata:
     author: Dex Horthy
     organisation: Humanlayer
     url: "https://github.com/humanlayer/skills/blob/main/plugins/show-me/skills/show-me/SKILL.md"
+disable-model-invocation: true
 ---
 
 Use this template for writing the PR body:
@@ -34,7 +35,7 @@ Use this template for writing the PR body:
 
 ## Sections
 
-Skip all preambles and keep prose brief. Use the user's domain language. From the target checkout root, read `.agent/GLOSSARY.md` or follow `.agent/GLOSSARY-MAP.md` to the relevant glossary. Consult existing project docs for terminology.
+Skip all preambles and keep prose brief. Use the user's domain language from `GLOSSARY.md`.
 
 ### Summary
 

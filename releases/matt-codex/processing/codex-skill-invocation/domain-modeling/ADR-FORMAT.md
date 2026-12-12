@@ -1,8 +1,8 @@
 # ADR Format
 
-Resolve `.agent/` from the target checkout root. Read existing ADRs as references and honor explicit output destinations. By default, use `.agent/adr/` for system-wide decisions and `.agent/contexts/<context>/adr/` for decisions within one context.
+ADRs live in `docs/adr/` and use sequential numbering: `0001-slug.md`, `0002-slug.md`, etc.
 
-Create the target directory only when the first ADR is needed. Number files in sequence (`0001-slug.md`, `0002-slug.md`, etc.).
+Create the `docs/adr/` directory lazily: only when the first ADR is needed.
 
 ## Template
 
@@ -24,7 +24,7 @@ Only include these when they add genuine value. Most ADRs won't need them.
 
 ## Numbering
 
-Scan the target ADR directory for the highest number and add one. Start at `0001` if it has no ADRs.
+Scan `docs/adr/` for the highest existing number and increment by one.
 
 ## When to offer an ADR
 

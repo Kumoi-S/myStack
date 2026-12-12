@@ -2,7 +2,9 @@
 
 Independent check passed on 2026-12-12.
 
-- Input `38e7c482f8b73dd0b56ae03e859c369c4ba32d69`
-- Result `0d3f3dd6a3bf669fac7c52277fef2c3b0e87b0f5`
+- Input `25bd3fe37997ccbc092e22e7a3a00dda023e82ea`
+- Result `8b3ed2119d260cce45412724b09427a957f301da`
 
-All 30 skills use boolean `false` for implicit invocation. Other YAML fields match. All 134 named references resolve. The 21 Skill tool calls were replaced, including runtime choices in `handoff` and `wayfinder`. File paths and Git modes match all 85 inputs.
+All 30 skills have both invocation settings. `grill-me` calls `$grilling`. Both `implement-spec` descriptions name `$to-spec` and `$to-tickets`. No Skill tool instructions remain. Calls selected at runtime use the target name.
+
+The 134 named references in Markdown resolve. The 50 Markdown links, built-in commands and Git modes of all 85 files match the input.

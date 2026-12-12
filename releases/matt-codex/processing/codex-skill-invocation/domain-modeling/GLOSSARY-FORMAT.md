@@ -31,20 +31,18 @@ _Avoid_: Client, buyer, account
 
 ## Single vs multi-context repos
 
-Resolve `.agent/` from the target checkout root. Read existing project docs as references and honor explicit output destinations.
+**Single context (most repos):** One `GLOSSARY.md` at the repo root.
 
-**Single context (most repos)** — One glossary at `.agent/GLOSSARY.md`.
-
-**Multiple contexts** — List the contexts and their relationships in `.agent/GLOSSARY-MAP.md`. Link to each `.agent/contexts/<context>/GLOSSARY.md` relative to the map.
+**Multiple contexts:** A `GLOSSARY-MAP.md` at the repo root lists the contexts, where they live, and how they relate to each other:
 
 ```md
 # Glossary Map
 
 ## Contexts
 
-- [Ordering](./contexts/ordering/GLOSSARY.md): receives and tracks customer orders
-- [Billing](./contexts/billing/GLOSSARY.md): generates invoices and processes payments
-- [Fulfillment](./contexts/fulfillment/GLOSSARY.md): manages warehouse picking and shipping
+- [Ordering](./src/ordering/GLOSSARY.md): receives and tracks customer orders
+- [Billing](./src/billing/GLOSSARY.md): generates invoices and processes payments
+- [Fulfillment](./src/fulfillment/GLOSSARY.md): manages warehouse picking and shipping
 
 ## Relationships
 
@@ -53,8 +51,10 @@ Resolve `.agent/` from the target checkout root. Read existing project docs as r
 - **Ordering ↔ Billing**: Shared types for `CustomerId` and `Money`
 ```
 
-- If `.agent/GLOSSARY-MAP.md` exists, follow it to the relevant glossary.
-- For a single context, use `.agent/GLOSSARY.md`. Create it when you resolve the first term.
-- For a new context in a multi-context project, create its glossary and map entry when you resolve its first term.
+The skill infers which structure applies:
+
+- If `GLOSSARY-MAP.md` exists, read it to find contexts
+- If only a root `GLOSSARY.md` exists, single context
+- If neither exists, create a root `GLOSSARY.md` lazily when the first term is resolved
 
 When multiple contexts exist, infer which one the current topic relates to. If unclear, ask.
