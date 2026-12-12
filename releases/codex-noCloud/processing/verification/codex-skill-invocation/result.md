@@ -1,9 +1,9 @@
 # Explicit pstack calls
 
-Independent check passed on 2026-12-12.
+Independent check passed on 2026-12-13.
 
-- Input `94cf587230e337bd178505f796e0584329dd06ae`
-- Result `a9bdc065b2e98b1317837b27e8e36e55c679762f`
+- Input `cd4085a4267d78fb45c5b478e976289569b5e922`
+- Result `4b54958fd48fe161d9da25505f9fa4801c1a87a4`
 
 All 64 skills have both invocation settings. All 417 bundled references resolve. The 27 changed descriptions update skill calls. Other YAML fields and all five executable paths match the input.
 
