@@ -2,12 +2,40 @@
 import json
 import os
 import queue
+import shutil
+import stat
 import subprocess
+import tempfile
 import threading
 import time
+import uuid
+from contextlib import contextmanager
 from pathlib import Path
 
 from verify import Blocked, require
+
+
+@contextmanager
+def checkout_root():
+    # Windows sandbox users cannot traverse an owner-only TemporaryDirectory parent.
+    if os.name != "nt":
+        with tempfile.TemporaryDirectory() as tmp:
+            yield Path(tmp)
+        return
+    root = Path(tempfile.gettempdir()).resolve() / ("mystack-e2e-" + uuid.uuid4().hex)
+    root.mkdir()
+
+    def retry_readonly(func, path, exc):
+        if not isinstance(exc, PermissionError) or func is not os.unlink:
+            raise exc
+        os.chmod(path, stat.S_IWRITE)
+        func(path)
+
+    try:
+        yield root
+    finally:
+        require(root.resolve() == root, "Refusing redirected checkout root")
+        shutil.rmtree(root, onexc=retry_readonly)
 
 
 def fresh_thread(result, cwd, model, effort):
@@ -34,9 +62,10 @@ class Server:
         self.serial = 0
 
     def __enter__(self):
-        env = {k: v for k, v in os.environ.items() if k not in (
-            "GH_TOKEN", "GITHUB_TOKEN", "GH_ENTERPRISE_TOKEN", "GITHUB_ENTERPRISE_TOKEN",
-            "CODEX_THREAD_ID", "CODEX_TURN_ID", "CODEX_PARENT_THREAD_ID")}
+        # A standalone server cannot use the Desktop parent thread's runtime pipes.
+        env = {k: v for k, v in os.environ.items()
+               if (not k.startswith("CODEX_") or k in ("CODEX_HOME", "CODEX_API_KEY"))
+               and k not in ("GH_TOKEN", "GITHUB_TOKEN", "GH_ENTERPRISE_TOKEN", "GITHUB_ENTERPRISE_TOKEN")}
         self.proc = subprocess.Popen(
             ["codex", "app-server", "--stdio", "--disable", "multi_agent",
              "--disable", "multi_agent_v2", "--disable", "apps", "--disable", "plugins"],
@@ -90,6 +119,10 @@ class Server:
         elif method in ("item/started", "item/completed"):
             require(data["item"]["type"] not in ("collabAgentToolCall", "subAgentActivity"),
                     "Nested delegation is outside the benchmark")
+            if method == "item/completed" and data["item"]["type"] in ("commandExecution", "fileChange"):
+                print("Tool", data["threadId"], data["item"]["type"], data["item"]["status"], flush=True)
+                if "runtime provisioning service is unavailable" in (data["item"].get("aggregatedOutput") or ""):
+                    raise Blocked("Use standalone Codex CLI on PATH. The Desktop runtime is unavailable.")
         return None
 
     def call(self, method, **params):

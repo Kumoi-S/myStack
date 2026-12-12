@@ -12,7 +12,7 @@ from unittest.mock import patch
 import sandbox_pr
 import suite
 import verify
-from app_threads import Server, fresh_thread
+from app_threads import Server, checkout_root, fresh_thread
 
 
 class VerificationTests(unittest.TestCase):
@@ -136,6 +136,19 @@ class VerificationTests(unittest.TestCase):
                 fresh_thread(result | {"thread": thread | change}, *args)
         with self.assertRaises(verify.Blocked):
             fresh_thread(result, Path.cwd(), "other", "medium")
+
+    def test_worker_cleanup_and_desktop_runtime_failure(self):
+        with checkout_root() as root:
+            folder = root / "fixture"
+            sandbox_pr.checkout(folder, "example/test")
+            sandbox_pr.commit_files(folder, {"task/a": b"before"}, "initial")
+            server = Server(root)
+            server.events.put(json.dumps(dict(method="item/completed", params=dict(
+                threadId="job", item=dict(type="commandExecution", status="failed",
+                aggregatedOutput="app runtime provisioning service is unavailable")))))
+            with self.assertRaisesRegex(verify.Blocked, "standalone"):
+                server.receive(0)
+        self.assertFalse(root.exists())
 
     def test_out_of_order_turns_are_matched_by_both_ids(self):
         work = {"one": Path.cwd(), "two": Path.cwd()}

@@ -12,7 +12,9 @@ gh auth status --active --hostname github.com
 gh api user --jq .login
 ```
 
-Use Codex CLI, Node.js, pnpm, GCC and Make on PATH. Choose the model ID and reasoning effort explicitly. For pstack, use the confirmed `swarm workers` Run pair from `$setup-pstack`. Check both values in `codex debug models`. The doctor also checks the app-server catalog.
+Put standalone Codex CLI, Node.js, pnpm, GCC and Make on PATH. On Windows, check `Get-Command codex`. A Desktop executable can list models even when it cannot run commands in an independent session. Use the project's locked Python environment.
+
+Choose the model ID and reasoning effort explicitly. For pstack, use the confirmed `swarm workers` Run pair from `$setup-pstack`. Check both values in `codex debug models`. The doctor also checks the app-server catalog.
 
 ```powershell
 $model = Read-Host 'Confirmed model ID'
