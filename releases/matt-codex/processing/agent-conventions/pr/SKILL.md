@@ -35,7 +35,7 @@ Use this template for writing the PR body:
 
 ## Sections
 
-Skip all preambles and keep prose brief. Use the user's domain language. From the target checkout root, read `.agent/GLOSSARY.md` or follow `.agent/GLOSSARY-MAP.md` to the relevant glossary. Consult existing project docs for terminology.
+Skip all preambles and keep prose brief. Use the user's domain language. From the target checkout root, read `.agents/GLOSSARY.md` or follow `.agents/GLOSSARY-MAP.md` to the relevant glossary. Consult existing project docs for terminology.
 
 ### Summary
 

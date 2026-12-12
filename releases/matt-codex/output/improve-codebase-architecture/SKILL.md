@@ -22,7 +22,7 @@ This command is _informed_ by the project's domain model and built on a shared d
 - If the user named a direction (a module, a subsystem, a pain point), take it, and skip the inference below.
 - Otherwise, walk back a good stretch of the commit history (`git log --oneline`) to find the codebase's hot spots, the files and areas that keep coming up, and let those paths pull your attention first. If the changes are scattered with no clear hot spot, widen the net.
 
-Resolve `.agent/` from the target checkout root. Consult existing project docs, including `.agent/domain.md` if present. Follow `.agent/GLOSSARY-MAP.md` to the relevant glossaries or use `.agent/GLOSSARY.md` for a single context. Respect relevant ADRs in `.agent/adr/` and `.agent/contexts/<context>/adr/`.
+Resolve `.agents/` from the target checkout root. Consult existing project docs, including `.agents/domain.md` if present. Follow `.agents/GLOSSARY-MAP.md` to the relevant glossaries or use `.agents/GLOSSARY.md` for a single context. Respect relevant ADRs in `.agents/adr/` and `.agents/contexts/<context>/adr/`.
 
 Then spawn a sub-agent with a fresh context window to walk the codebase. Don't follow rigid heuristics; explore organically and note where you experience friction:
 
@@ -65,7 +65,7 @@ Once the user picks a candidate, call `$grilling` to walk the decision tree with
 
 Side effects happen inline as decisions crystallize; call `$domain-modeling` to keep the domain model current as you go:
 
-- **Naming a deepened module after a new concept?** Add the term to `.agent/GLOSSARY.md` or `.agent/contexts/<context>/GLOSSARY.md` unless another destination is specified. Create the glossary only when needed.
+- **Naming a deepened module after a new concept?** Add the term to `.agents/GLOSSARY.md` or `.agents/contexts/<context>/GLOSSARY.md` unless another destination is specified. Create the glossary only when needed.
 - **Sharpening a fuzzy term during the conversation?** Update the relevant glossary right there.
 - **User rejects the candidate with a load-bearing reason?** Offer an ADR, framed as: _"Want me to record this as an ADR so future architecture reviews don't re-suggest it?"_ Only offer when the reason would actually be needed by a future explorer to avoid re-suggesting the same thing; skip ephemeral reasons ("not worth it right now") and self-evident ones.
 - **Want to explore alternative interfaces for the deepened module?** Call `$codebase-design` and use its design-it-twice parallel sub-agent pattern.

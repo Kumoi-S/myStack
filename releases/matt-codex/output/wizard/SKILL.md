@@ -10,7 +10,7 @@ A **wizard** is a bash script that walks a human, step by step, through a manual
 
 The delightful UX is already solved by [template.sh](template.sh): stage-by-stage progress, confirmation gates, cross-platform URL opening (including WSL), hidden secret entry, idempotent `.env` upserts, `gh secret`/`gh variable` writes, and a closing summary. **Your job is only to scope the procedure and author its stages.** The library above the `STAGES` marker is identical in every wizard; that consistency is the point: never hand-edit it.
 
-Save a one-off wizard in `.agent/wizard/` at the target checkout root unless the user specifies a destination. Delete it when the job is done. Commit it only when the user wants a repeatable setup path that should live in the repo.
+Save a one-off wizard in `.agents/wizard/` at the target checkout root unless the user specifies a destination. Delete it when the job is done. Commit it only when the user wants a repeatable setup path that should live in the repo.
 
 ## Process
 

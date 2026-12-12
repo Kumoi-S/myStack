@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 A discipline for hard bugs. Skip phases only when explicitly justified.
 
-Resolve `.agent/` from the target checkout root. Consult existing project docs, including `.agent/domain.md` if present. Follow `.agent/GLOSSARY-MAP.md` to the relevant glossaries or use `.agent/GLOSSARY.md` for a single context. Respect relevant ADRs in `.agent/adr/` and `.agent/contexts/<context>/adr/`. Use these references to understand the affected modules.
+Resolve `.agents/` from the target checkout root. Consult existing project docs, including `.agents/domain.md` if present. Follow `.agents/GLOSSARY-MAP.md` to the relevant glossaries or use `.agents/GLOSSARY.md` for a single context. Respect relevant ADRs in `.agents/adr/` and `.agents/contexts/<context>/adr/`. Use these references to understand the affected modules.
 
 ## Redact
 
@@ -22,7 +22,7 @@ If the redacted output is not enough to diagnose the bug, say so and ask the use
 
 Spend disproportionate effort here. **Be aggressive. Be creative. Refuse to give up.**
 
-Save standalone diagnosis harnesses in `.agent/diagnosing-bugs/` unless the user specifies a destination. Keep project tests in the project's test suite.
+Save standalone diagnosis harnesses in `.agents/diagnosing-bugs/` unless the user specifies a destination. Keep project tests in the project's test suite.
 
 ### Ways to construct one, in roughly this order
 
@@ -35,7 +35,7 @@ Save standalone diagnosis harnesses in `.agent/diagnosing-bugs/` unless the user
 7. **Property / fuzz loop.** If the bug is "sometimes wrong output", run 1000 random inputs and look for the failure mode.
 8. **Bisection harness.** If the bug appeared between two known states (commit, dataset, version), automate "boot at state X, check, repeat" so you can `git bisect run` it.
 9. **Differential loop.** Run the same input through old-version vs new-version (or two configs) and diff outputs.
-10. **HITL bash script.** Last resort. If a human must click, copy this skill's `scripts/hitl-loop.template.sh` to the harness directory. Edit the copy and run it there as shown in the template. From the checkout root, the default command is `bash .agent/diagnosing-bugs/hitl-loop.template.sh`. Captured output feeds back to you.
+10. **HITL bash script.** Last resort. If a human must click, copy this skill's `scripts/hitl-loop.template.sh` to the harness directory. Edit the copy and run it there as shown in the template. From the checkout root, the default command is `bash .agents/diagnosing-bugs/hitl-loop.template.sh`. Captured output feeds back to you.
 
 Build the right feedback loop, and the bug is 90% fixed.
 

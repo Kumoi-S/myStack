@@ -6,17 +6,17 @@ disable-model-invocation: true
 
 This skill takes the current conversation context and codebase understanding and produces a spec. Do NOT interview the user; just synthesize what you already know.
 
-Read the project's tracker and label settings at the target checkout root. The defaults are `.agent/issue-tracker.md` and, when `triage` is installed, `.agent/triage-labels.md`. Use the configured tracker path. If required settings are missing, tell the user to run `$setup-matt-pocock-skills`.
+Read the project's tracker and label settings at the target checkout root. The defaults are `.agents/issue-tracker.md` and, when `triage` is installed, `.agents/triage-labels.md`. Use the configured tracker path. If required settings are missing, tell the user to run `$setup-matt-pocock-skills`.
 
 ## Process
 
-1. Explore the repo to understand the current state of the codebase, if you haven't already. Consult existing project docs, including `.agent/domain.md` if present. Follow `.agent/GLOSSARY-MAP.md` to the relevant glossaries or use `.agent/GLOSSARY.md` for a single context. Respect relevant ADRs in `.agent/adr/` and `.agent/contexts/<context>/adr/`. Use the project's domain terms throughout the spec.
+1. Explore the repo to understand the current state of the codebase, if you haven't already. Consult existing project docs, including `.agents/domain.md` if present. Follow `.agents/GLOSSARY-MAP.md` to the relevant glossaries or use `.agents/GLOSSARY.md` for a single context. Respect relevant ADRs in `.agents/adr/` and `.agents/contexts/<context>/adr/`. Use the project's domain terms throughout the spec.
 
 2. Sketch out the seams at which you're going to test the feature. Existing seams should be preferred to new ones. Use the highest seam possible. If new seams are needed, propose them at the highest point you can. The fewer seams across the codebase, the better - the ideal number is one.
 
 Check with the user that these seams match their expectations.
 
-3. Write the spec using the template below, then publish it to the project issue tracker. For local Markdown, use the configured path unless the user specifies a destination. New setups use `.agent/scratch/<feature-slug>/spec.md`. Apply the `ready-for-agent` triage label - no need for additional triage.
+3. Write the spec using the template below, then publish it to the project issue tracker. For local Markdown, use the configured path unless the user specifies a destination. New setups use `.agents/scratch/<feature-slug>/spec.md`. Apply the `ready-for-agent` triage label - no need for additional triage.
 
 <spec-template>
 

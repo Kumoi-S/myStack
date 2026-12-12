@@ -19,7 +19,7 @@ The two branches produce very different artifacts, so getting this wrong wastes 
 
 ## Rules that apply to both
 
-1. **Throwaway from day one, and clearly marked as such.** Put standalone prototype code in `.agent/prototype/` at the target checkout root unless the user specifies a destination. Give it a name that identifies it as a prototype. Use a separate Git worktree on a prototype branch when the prototype needs the project's source layout, build, or runtime. Follow the project's routing conventions in that worktree.
+1. **Throwaway from day one, and clearly marked as such.** Put standalone prototype code in `.agents/prototype/` at the target checkout root unless the user specifies a destination. Give it a name that identifies it as a prototype. Use a separate Git worktree on a prototype branch when the prototype needs the project's source layout, build, or runtime. Follow the project's routing conventions in that worktree.
 2. **Trivial to run.** A UI prototype starts from one command in the project's task runner: `pnpm <name>`, `python <path>`, `bun <path>`, etc. A logic demo is a single HTML file the user double-clicks. Either way, no thinking required to start it.
 3. **No persistence by default.** State lives in memory. Persistence is the thing the prototype is _checking_, not something it should depend on. If the question explicitly involves a database, hit a scratch DB or a local file with a clear "PROTOTYPE, wipe me" name.
 4. **Skip the polish.** No tests, no error handling beyond what makes the prototype _runnable_, no abstractions. The point is to learn something fast.

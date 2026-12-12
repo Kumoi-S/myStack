@@ -10,22 +10,22 @@ Actively build and sharpen the project's domain model as you design. This is the
 
 ## File structure
 
-Resolve `.agent/` from the target checkout root. Read `.agent/domain.md` and existing project docs as references. Honor explicit output destinations. Use these defaults otherwise.
+Resolve `.agents/` from the target checkout root. Read `.agents/domain.md` and existing project docs as references. Honor explicit output destinations. Use these defaults otherwise.
 
-Most repos use a single glossary at `.agent/GLOSSARY.md`.
+Most repos use a single glossary at `.agents/GLOSSARY.md`.
 
 ```
-.agent/
+.agents/
 ├── GLOSSARY.md
 └── adr/
     ├── 0001-event-sourced-orders.md
     └── 0002-postgres-for-write-model.md
 ```
 
-For multiple contexts, follow `.agent/GLOSSARY-MAP.md` to each relevant glossary.
+For multiple contexts, follow `.agents/GLOSSARY-MAP.md` to each relevant glossary.
 
 ```
-.agent/
+.agents/
 ├── GLOSSARY-MAP.md
 ├── adr/                          ← system-wide decisions
 └── contexts/
@@ -37,7 +37,7 @@ For multiple contexts, follow `.agent/GLOSSARY-MAP.md` to each relevant glossary
         └── adr/
 ```
 
-Create a glossary only when you resolve its first term. In a multi-context project, use `.agent/contexts/<context>/GLOSSARY.md`. Create each ADR directory when you need its first decision. Use `.agent/adr/` for system-wide decisions and `.agent/contexts/<context>/adr/` for context-specific decisions.
+Create a glossary only when you resolve its first term. In a multi-context project, use `.agents/contexts/<context>/GLOSSARY.md`. Create each ADR directory when you need its first decision. Use `.agents/adr/` for system-wide decisions and `.agents/contexts/<context>/adr/` for context-specific decisions.
 
 ## During the session
 

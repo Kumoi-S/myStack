@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Move issues on the project issue tracker through a small state machine of triage roles.
 
-Resolve `.agent/` from the target checkout root. Follow the project's tracker and label settings, normally in `.agent/issue-tracker.md` and `.agent/triage-labels.md`. Use the configured path for local issues.
+Resolve `.agents/` from the target checkout root. Follow the project's tracker and label settings, normally in `.agents/issue-tracker.md` and `.agents/triage-labels.md`. Use the configured path for local issues.
 
 If this repo treats external pull requests as a request surface (see the issue-tracker config), triage covers them too: **a PR is an issue with attached code**, using the same roles, same states, and same machine, with a few deltas marked "for a PR" below. Resolve a bare `#42` to an issue or PR per the tracker config.
 
@@ -69,7 +69,7 @@ Show counts and a one-line summary per item. Let the maintainer pick.
 
 ## Triage a specific issue or PR
 
-1. **Gather context.** Read the full issue or PR (body, comments, labels, author, dates; for a PR, the diff too). Parse any prior triage notes so you don't re-ask resolved questions. Consult existing project docs, including `.agent/domain.md` if present. Follow `.agent/GLOSSARY-MAP.md` to the relevant glossaries or use `.agent/GLOSSARY.md` for a single context. Respect relevant ADRs in `.agent/adr/` and `.agent/contexts/<context>/adr/`. Use the project's domain terms when exploring the codebase. Run two checks against the codebase: (a) **redundancy**: search for an existing implementation of the requested behavior by domain concept (not just the request's wording), and report where you looked. If found, it's an already-implemented `wontfix` (step 5). (b) **prior rejection**: read `.out-of-scope/*.md` and surface any that resembles this request.
+1. **Gather context.** Read the full issue or PR (body, comments, labels, author, dates; for a PR, the diff too). Parse any prior triage notes so you don't re-ask resolved questions. Consult existing project docs, including `.agents/domain.md` if present. Follow `.agents/GLOSSARY-MAP.md` to the relevant glossaries or use `.agents/GLOSSARY.md` for a single context. Respect relevant ADRs in `.agents/adr/` and `.agents/contexts/<context>/adr/`. Use the project's domain terms when exploring the codebase. Run two checks against the codebase: (a) **redundancy**: search for an existing implementation of the requested behavior by domain concept (not just the request's wording), and report where you looked. If found, it's an already-implemented `wontfix` (step 5). (b) **prior rejection**: read `.out-of-scope/*.md` and surface any that resembles this request.
 
 2. **Recommend.** Tell the maintainer your category and state recommendation with reasoning, plus a brief codebase summary relevant to the request (including whether it's already implemented). Wait for direction.
 

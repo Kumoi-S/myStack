@@ -31,11 +31,11 @@ _Avoid_: Client, buyer, account
 
 ## Single vs multi-context repos
 
-Resolve `.agent/` from the target checkout root. Read existing project docs as references and honor explicit output destinations.
+Resolve `.agents/` from the target checkout root. Read existing project docs as references and honor explicit output destinations.
 
-**Single context (most repos)** — One glossary at `.agent/GLOSSARY.md`.
+**Single context (most repos)** — One glossary at `.agents/GLOSSARY.md`.
 
-**Multiple contexts** — List the contexts and their relationships in `.agent/GLOSSARY-MAP.md`. Link to each `.agent/contexts/<context>/GLOSSARY.md` relative to the map.
+**Multiple contexts** — List the contexts and their relationships in `.agents/GLOSSARY-MAP.md`. Link to each `.agents/contexts/<context>/GLOSSARY.md` relative to the map.
 
 ```md
 # Glossary Map
@@ -53,8 +53,8 @@ Resolve `.agent/` from the target checkout root. Read existing project docs as r
 - **Ordering ↔ Billing**: Shared types for `CustomerId` and `Money`
 ```
 
-- If `.agent/GLOSSARY-MAP.md` exists, follow it to the relevant glossary.
-- For a single context, use `.agent/GLOSSARY.md`. Create it when you resolve the first term.
+- If `.agents/GLOSSARY-MAP.md` exists, follow it to the relevant glossary.
+- For a single context, use `.agents/GLOSSARY.md`. Create it when you resolve the first term.
 - For a new context in a multi-context project, create its glossary and map entry when you resolve its first term.
 
 When multiple contexts exist, infer which one the current topic relates to. If unclear, ask.
