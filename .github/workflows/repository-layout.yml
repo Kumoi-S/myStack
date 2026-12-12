@@ -1,0 +1,38 @@
+name: Repository layout
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  layout:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check root directories
+        run: |
+          python3 - <<'PY'
+          import subprocess
+
+          allowed = {b".agents", b".github", b".githooks", b"docs", b"prompting-guides",
+                     b"releases", b"sources", b"stages", b"tools"}
+          roots = set()
+          for entry in subprocess.check_output(["git", "ls-files", "--stage", "-z"]).split(b"\0"):
+              if entry:
+                  info, path = entry.split(b"\t", 1)
+                  directory, slash, _ = path.partition(b"/")
+                  if slash or info.startswith(b"160000 "):
+                      roots.add(directory)
+          unknown = sorted(roots - allowed)
+          for name in unknown:
+              print("Unexpected root directory:", name.decode(errors="backslashreplace"))
+          raise SystemExit(bool(unknown))
+          PY
+      - name: Check redundant gitkeep files
+        run: python3 tools/clean_gitkeeps.py --check
