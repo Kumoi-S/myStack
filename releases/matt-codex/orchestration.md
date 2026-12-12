@@ -11,10 +11,6 @@
 - [路径约定](../../stages/matt/agent-conventions/requirements.md)：读取 `processing/extract/`，写统一工作路径的树到 `processing/agent-conventions/`。若实际检查未通过或没有合格输出，就在此停止。
 - [技能调用](../../stages/matt/codex-skill-invocation/requirements.md)：上一阶段验收通过后，将 `processing/agent-conventions/` 复制到 `processing/codex-skill-invocation/`，在该目录适配技能调用和自动触发设置
 
-## 已知缺口
-
-- Codex agent 子目录补全：旧树只有预留目录，没有可执行要求或已验收产物。待写成独立阶段，不从目录名推断它已经完成。
-
 ## 最终 check
 
-核对阶段验收、Codex 补全结果与本目录的 `output/`；有缺项或未验证就报告并停止交付，不改上游和产物。
+核对阶段验收与本目录的 `output/`；有缺项或未验证就报告并停止交付，不改上游和产物。

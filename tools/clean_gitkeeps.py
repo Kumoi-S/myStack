@@ -25,11 +25,17 @@ def redundant_markers(paths: set[Path]) -> set[Path]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--staged", action="store_true", help="also clean the pending commit")
+    parser.add_argument("--check", action="store_true", help="fail on redundant tracked markers without changing files")
     args = parser.parse_args()
 
     root = Path(os.fsdecode(subprocess.check_output(["git", "rev-parse", "--show-toplevel"]).rstrip(b"\n\r")))
     os.chdir(root)
     indexed = git_paths("--cached")
+    if args.check:
+        redundant = redundant_markers(indexed)
+        for path in sorted(redundant):
+            print(f"Redundant .gitkeep: {path.as_posix()}")
+        raise SystemExit(bool(redundant))
     worktree = (indexed - git_paths("--deleted")) | git_paths("--others", "--exclude-standard")
     remove = redundant_markers(worktree)
     if args.staged:

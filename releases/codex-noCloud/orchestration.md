@@ -7,7 +7,7 @@
 下列 `processing/` 和 `output/` 路径以本 release 目录为基准。验收记录写到 `processing/verification/<阶段>/`，不混入中间产物树。
 
 - 来源：[`sources/cursor-plugins`](../../sources/cursor-plugins/) 在当前仓库提交固定的检出。
-- [提取](../../stages/pstack/extract/requirements.md)：读取上述上游，产出原始 agent/skill 树到 [`processing/extract/`](processing/extract/)。
+- [提取](../../stages/pstack/extract/requirements.md)：读取上述上游，提取 pstack agent/skill 和四个选定的 Cursor Team Kit Skill，写到 [`processing/extract/`](processing/extract/)。
 - [路径约定](../../stages/pstack/agent-conventions/requirements.md)：读取 `processing/extract/`，写统一工作路径的树到 [`processing/agent-conventions/`](processing/agent-conventions/)。
 - [本地 PR 回退](../../stages/pstack/local-pr-fallback/requirements.md)：读取 `processing/agent-conventions/`，写含独立 PR 技能及本地回退的树到 [`processing/local-pr-fallback/`](processing/local-pr-fallback/)。
 - [技能调用](../../stages/pstack/codex-skill-invocation/requirements.md)：上一阶段验收通过后，将 `processing/local-pr-fallback/` 复制到 `processing/codex-skill-invocation/`，在该目录适配技能调用、查找提示和自动触发设置。已有的本阶段中间结果须按新要求重跑并重新验收
