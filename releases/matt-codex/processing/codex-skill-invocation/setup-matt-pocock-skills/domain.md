@@ -4,38 +4,38 @@ How the engineering skills should consume this repo's domain documentation when 
 
 ## Before exploring, read these
 
-Resolve `.agent/` from the target checkout root. Read existing project docs as references and honor explicit output destinations.
-
-- Read `.agent/GLOSSARY.md` for a single context. If `.agent/GLOSSARY-MAP.md` exists, follow it to each relevant `.agent/contexts/<context>/GLOSSARY.md`.
-- Read relevant ADRs in `.agent/adr/` and, for each affected context, `.agent/contexts/<context>/adr/`.
+- **`GLOSSARY.md`** at the repo root, or
+- **`GLOSSARY-MAP.md`** at the repo root if it exists: it points at one `GLOSSARY.md` per context. Read each one relevant to the topic.
+- **`docs/adr/`**: read ADRs that touch the area you're about to work in. In multi-context repos, also check `src/<context>/docs/adr/` for context-scoped decisions.
 
 If any of these files don't exist, **proceed silently**. Don't flag their absence; don't suggest creating them upfront. Call `$domain-modeling` to create them as you settle terms or decisions. Both `$grill-with-docs` and `$improve-codebase-architecture` explicitly call `$domain-modeling`.
 
 ## File structure
 
-Most repos use a single glossary at `.agent/GLOSSARY.md`.
+Single-context repo (most repos):
 
 ```
-.agent/
+/
 ├── GLOSSARY.md
-└── adr/
-    ├── 0001-event-sourced-orders.md
-    └── 0002-postgres-for-write-model.md
+├── docs/adr/
+│   ├── 0001-event-sourced-orders.md
+│   └── 0002-postgres-for-write-model.md
+└── src/
 ```
 
-For multiple contexts, follow `.agent/GLOSSARY-MAP.md` to each relevant glossary.
+Multi-context repo (presence of `GLOSSARY-MAP.md` at the root):
 
 ```
-.agent/
+/
 ├── GLOSSARY-MAP.md
-├── adr/                          ← system-wide decisions
-└── contexts/
+├── docs/adr/                          ← system-wide decisions
+└── src/
     ├── ordering/
     │   ├── GLOSSARY.md
-    │   └── adr/                  ← context-specific decisions
+    │   └── docs/adr/                  ← context-specific decisions
     └── billing/
         ├── GLOSSARY.md
-        └── adr/
+        └── docs/adr/
 ```
 
 ## Use the glossary's vocabulary

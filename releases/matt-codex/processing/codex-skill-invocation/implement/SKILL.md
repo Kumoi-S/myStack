@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 Implement the work described by the user in the spec or tickets.
 
-If the user passes a ticket reference, follow the project's tracker instructions (`.agent/issue-tracker.md` at the target checkout root by default). Use the configured path for local tickets. Fetch the ticket and state its title before starting. If the reference is ambiguous, ask.
+If the user passes a ticket reference, fetch it from the issue tracker and state its title before starting. If the reference is ambiguous, ask.
 
 Call `$tdd` where possible, at pre-agreed seams.
 
