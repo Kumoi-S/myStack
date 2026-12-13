@@ -13,9 +13,12 @@ import tempfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+import checkpoints
+import pstack_home
 import sandbox_pr
 from app_threads import Server, checkout_root
-from verify import Blocked, cli, files, git, require, source
+from delegation import InvalidDelegation
+from verify import Blocked, cli, files, git, oid, require, source
 
 PIN = "6f46d7c3712164276caef3102ddc07a1310e6276"
 # Only these files can vary. Tests and build files always come from the pin.
@@ -214,46 +217,39 @@ def require_local(proof, commit, fingerprint):
             "Run the full local suite on these same candidates before the private PR")
 
 
-def receipt(proof, state, commit, fingerprint):
-    data = json.loads((proof / "threads.json").read_text(encoding="utf8"))
-    jobs = data["tasks"]
-    require(set(jobs) == set(TASKS) and all(
-        job["status"] == "completed" and job["thread"] and job["turn"] for job in jobs.values())
-        and len({j["thread"] for j in jobs.values()}) == len(TASKS)
-        and len({j["turn"] for j in jobs.values()}) == len(TASKS),
-        "Expected one distinct completed thread and turn per task")
-    require(data["revision"] == state["revision"] == commit and data["pin"] == PIN
-            and data["id"] == state["id"] and data["base"] == state["refs"]["main"]
-            and data["digest"] == fingerprint and data["model"] and data["effort"],
-            "Thread evidence does not match this repository, revision or solution")
-    lines = (proof / "threads.txt").read_text(encoding="utf8").splitlines()
-    require(lines[-1:] == ["PASS threads"], "Thread drive did not finish")
-
-
 def dispatch(args, proof, account, commit, prompts, parent):
     require(not (proof / "repo.json").exists() and not (proof / "candidates").exists(),
-            "Use a fresh run ID. Never reuse a repository or candidates.")
+            "Use a fresh run ID")
+    if args.redo:
+        require(args.resume_from and set(args.redo) <= TASKS.keys(), "Select tasks from an earlier run")
+    revision = oid((args.release_ref or commit) + "^{commit}")
     state = None
     try:
-        with checkout_root() as tmp, Server(tmp) as server:
-            server.doctor(args.model, args.effort)
-            state = sandbox_pr.create(proof, account, commit)
-            sandbox_pr.identify(account, state)
-            work = sandbox_pr.seed(proof, state, tmp, parent, TASKS)
-            jobs = server.solve(work, prompts, TASKS, args.model, args.effort)
-            root = proof / "candidates"
-            prepare(root, prompts, parent)
-            for task, folder in work.items():
-                names = {p.split("/")[1] for p in parent if p.startswith(task + "/")}
-                require({p.name for p in folder.iterdir()} == names, f"Unexpected files in {task}")
-                for path in folder.iterdir():
-                    require(path.is_file() and path.resolve() == path.absolute()
-                            and path.stat().st_nlink == 1, f"Redirected source in {task}")
-                    (root / task / "repo" / path.name).write_bytes(path.read_bytes())
-            fingerprint = digest(candidates(root, parent))
-            data = dict(revision=commit, pin=PIN, id=state["id"], base=state["refs"]["main"],
-                        model=args.model, effort=args.effort, tasks=jobs, digest=fingerprint)
-            (proof / "threads.json").write_text(json.dumps(data, indent=2), encoding="utf8")
+        with checkout_root() as tmp:
+            install = pstack_home.profile(tmp, revision)
+            print("Testing release", revision, install["tree"], flush=True)
+            with Server(tmp) as server:
+                server.doctor(args.model, args.effort)
+                if args.action == "doctor":
+                    return
+                context = checkpoints.settings(commit, PIN, install, server.version, args.model,
+                                               args.effort, prompts, TASKS, parent)
+                state = sandbox_pr.create(proof, account, commit)
+                sandbox_pr.identify(account, state)
+                work = sandbox_pr.seed(proof, state, tmp, parent, TASKS)
+                attempt = checkpoints.Attempt(proof, context, state, server.probe_job, TASKS, parent)
+                if args.resume_from:
+                    attempt.restore(args.resume_from, args.redo)
+                pending = {t: folder for t, folder in work.items() if t not in attempt.jobs}
+                try:
+                    server.solve(pending, prompts, TASKS, args.model, args.effort,
+                                 lambda t, job: attempt.save(t, job, work[t]))
+                except InvalidDelegation:
+                    (proof / "invalid").touch()
+                    raise
+            fingerprint = digest(candidates(proof / "candidates", parent))
+            checkpoints.write(proof, "threads.json", dict(attempt=checkpoints.read(proof, "attempt.json"),
+                                                         tasks=attempt.jobs, digest=fingerprint))
             print("Review candidate SHA256", fingerprint)
     except BaseException:
         if state is not None:
@@ -265,7 +261,7 @@ def check(args, commit):
     proof = Path(".agents/verify-mystack") / (args.run or "")
     if args.action != "suite":
         account = sandbox_pr.preflight()
-    if args.action in ("pr", "cleanup"):
+    if args.action in ("suite", "pr", "cleanup"):
         state = json.loads((proof / "repo.json").read_text(encoding="utf8"))
         require(state["revision"] == commit, "Wrong run revision")
         if args.action == "cleanup":
@@ -276,19 +272,15 @@ def check(args, commit):
     if args.action in ("doctor", "threads"):
         if not args.model or not args.effort or not shutil.which("codex"):
             raise Blocked("Check codex on PATH and specify the confirmed --model and --effort")
-        if args.action == "doctor":
-            with tempfile.TemporaryDirectory() as tmp, Server(tmp) as server:
-                server.doctor(args.model, args.effort)
-        else:
-            dispatch(args, proof, account, commit, prompts, parent)
+        dispatch(args, proof, account, commit, prompts, parent)
         return
     head = candidates(proof / "candidates", parent)
     fingerprint = digest(head)
+    checkpoints.replay(proof, state, commit, fingerprint, PIN, TASKS, prompts, parent)
     if args.action == "suite":
         require(args.reviewed == fingerprint, "Review the candidate files and specify --reviewed SHA256")
         exercise(parent, head, tests, jest)
     elif args.action == "pr":
-        receipt(proof, state, commit, fingerprint)
         require_local(proof, commit, fingerprint)
         sandbox_pr.identify(account, state)
         try:
@@ -306,4 +298,7 @@ if __name__ == "__main__":
     parser.add_argument("--model", help="Confirmed app-server model ID")
     parser.add_argument("--effort", help="Confirmed reasoning effort")
     parser.add_argument("--reviewed", help="SHA256 of the solutions reviewed before local execution")
+    parser.add_argument("--release-ref", help="Commit that supplies the pstack output (default --ref)")
+    parser.add_argument("--resume-from", help="Reuse independently accepted tasks from this run ID")
+    parser.add_argument("--redo", action="append", choices=TASKS, default=[], help="Rerun this task")
     cli(parser, check)

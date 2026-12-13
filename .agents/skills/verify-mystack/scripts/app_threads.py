@@ -12,6 +12,8 @@ import uuid
 from contextlib import contextmanager
 from pathlib import Path
 
+from delegation import InvalidDelegation, MAX_REPAIRS, Trail, request
+from pstack_home import launch
 from verify import Blocked, require
 
 
@@ -58,18 +60,17 @@ class Server:
     def __init__(self, cwd):
         self.cwd = cwd
         self.events = queue.Queue()
-        self.finished = {}
+        self.owners = {}
+        self.cancelled = set()
         self.serial = 0
+        self.home = self.cwd / "home"
+        self.skill = self.home / "skills/poteto-mode/SKILL.md"
 
     def __enter__(self):
-        # A standalone server cannot use the Desktop parent thread's runtime pipes.
-        env = {k: v for k, v in os.environ.items()
-               if (not k.startswith("CODEX_") or k in ("CODEX_HOME", "CODEX_API_KEY"))
-               and k not in ("GH_TOKEN", "GITHUB_TOKEN", "GH_ENTERPRISE_TOKEN", "GITHUB_ENTERPRISE_TOKEN")}
+        command, env, self.version = launch(self.home)
+        print("Using", self.version, "with subagents v1", flush=True)
         self.proc = subprocess.Popen(
-            ["codex", "app-server", "--stdio", "--disable", "multi_agent",
-             "--disable", "multi_agent_v2", "--disable", "apps", "--disable", "plugins"],
-            cwd=self.cwd, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+            command, cwd=self.cwd, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL)
         threading.Thread(target=self.read, daemon=True).start()
         return self
@@ -81,7 +82,7 @@ class Server:
         finally:
             self.events.put(None)
 
-    def __exit__(self, *_):
+    def __exit__(self, exc_type, *_):
         try:
             self.proc.stdin.close()
             self.proc.wait(timeout=15)
@@ -90,16 +91,19 @@ class Server:
             self.proc.wait()
         finally:
             self.proc.stdout.close()
-        require(self.proc.returncode == 0, "Codex app-server exited abnormally")
+        if exc_type is None:
+            require(self.proc.returncode == 0, "Codex app-server exited abnormally")
 
     def send(self, **message):
         self.proc.stdin.write(json.dumps(message).encode() + b"\n")
         self.proc.stdin.flush()
 
-    def receive(self, deadline):
+    def receive(self, deadline, *, tick=False):
         try:
             line = self.events.get(timeout=max(0, deadline - time.monotonic()))
         except queue.Empty as exc:
+            if tick:
+                return None
             raise Blocked("Timed out waiting for Codex app-server") from exc
         require(line, "Codex app-server disconnected")
         message = json.loads(line)
@@ -107,23 +111,47 @@ class Server:
         if not method:
             return message
         if "id" in message:
-            raise Blocked(f"Unexpected server request {method}. No approvals granted.")
+            raise InvalidDelegation(f"Unexpected server request {method}. No approvals granted.")
         data = message.get("params", {})
-        if method == "turn/completed":
-            turn = data["turn"]
-            key = (data["threadId"], turn["id"])
-            require(key not in self.finished, "Duplicate turn completion")
-            self.finished[key] = turn
-        elif method == "model/rerouted":
-            raise Blocked("Codex rerouted the selected model")
-        elif method in ("item/started", "item/completed"):
-            require(data["item"]["type"] not in ("collabAgentToolCall", "subAgentActivity"),
-                    "Nested delegation is outside the benchmark")
-            if method == "item/completed" and data["item"]["type"] in ("commandExecution", "fileChange"):
-                print("Tool", data["threadId"], data["item"]["type"], data["item"]["status"], flush=True)
-                if "runtime provisioning service is unavailable" in (data["item"].get("aggregatedOutput") or ""):
-                    raise Blocked("Use standalone Codex CLI on PATH. The Desktop runtime is unavailable.")
+        if method == "model/rerouted":
+            raise InvalidDelegation("Codex rerouted the selected model")
+        if method == "item/completed":
+            item = data["item"]
+            if "runtime provisioning service is unavailable" in (item.get("aggregatedOutput") or ""):
+                raise Blocked("Use standalone Codex CLI on PATH")
+        if method in ("turn/completed", "item/completed"):
+            self.observe(method, data)
         return None
+
+    def observe(self, method, data):
+        sender = data["threadId"]
+        trail = self.owners.get(sender)
+        if not trail:
+            if method == "turn/completed":
+                raise Blocked("Unknown turn completion")
+            return
+        if trail.thread in self.cancelled:
+            return
+        trail.progress = time.monotonic()
+        if method == "item/completed":
+            child = trail.tool(sender, data["turnId"], data["item"])
+            if child:
+                require(child not in self.owners, "Reused a thread")
+                self.owners[child] = trail
+                print("Delegate", trail.task, child, data["item"].get("model"),
+                      data["item"].get("reasoningEffort"), flush=True)
+            return
+        turn = data["turn"]
+        if turn["status"] != "completed" or turn.get("error"):
+            raise Blocked(f"{trail.task}: {sender} turn {turn['status']}: {turn.get('error')}")
+        if sender == trail.thread:
+            require(turn["id"] == trail.turn and not trail.done,
+                    "Wrong or repeated parent turn")
+            trail.done = True
+        else:
+            child = trail.children[sender]
+            require(not child["completed"], "Repeated child turn")
+            child.update(turn=turn["id"], completed=True, after=trail.snapshot())
 
     def call(self, method, **params):
         self.serial += 1
@@ -147,49 +175,77 @@ class Server:
                 if item["model"] == model and effort in {
                         v["reasoningEffort"] for v in item["supportedReasoningEfforts"]}:
                     print("Codex app-server supports", model, effort, flush=True)
+                    self.probe(model, effort)
                     return
             cursor = page.get("nextCursor")
             if not cursor:
                 raise Blocked("Check the selected model and effort in Codex app-server")
 
-    def solve(self, work, prompts, tasks, model, effort):
-        jobs = {}
-        for task in tasks:
-            cwd = work[task].resolve()
+    def probe(self, model, effort):
+        page = self.call("skills/list", cwds=[str(self.cwd)], forceReload=True)["data"][0]
+        enabled = {Path(s["path"]).resolve() for s in page["skills"]
+                   if s.get("enabled", True) and s["scope"] != "system"}
+        require(enabled == set((self.home / "skills").glob("*/SKILL.md")),
+                "Unexpected skills in isolation")
+        folder = self.cwd / "preflight"
+        folder.mkdir()
+        nonce = uuid.uuid4().hex
+        (folder / "input.txt").write_text(nonce, encoding="ascii")
+        (folder / "output.txt").write_text("empty", encoding="ascii")
+        prompt = b"Copy the contents of input.txt to output.txt. Verify the copy with a shell command."
+        jobs = self.solve({"preflight": folder}, {"preflight": prompt},
+                          {"preflight": (("output.txt",), {})}, model, effort)
+        if (folder / "output.txt").read_text(encoding="utf-8-sig").strip() != nonce:
+            raise Blocked("Sandbox read/write probe failed. Check standalone CLI and MXC.")
+        print("Verified sandbox read/write and v1 delegation", flush=True)
+        self.probe_job = jobs["preflight"]
+
+    def solve(self, work, prompts, tasks, model, effort, save=None):
+        pending = {}
+        for task, folder in work.items():
+            cwd = folder.resolve()
             result = self.call("thread/start", model=model, cwd=str(cwd), ephemeral=True,
                                approvalPolicy="never", sandbox="workspace-write",
                                config={"model_reasoning_effort": effort, "sandbox_workspace_write": {
                                    "network_access": False, "exclude_tmpdir_env_var": True,
                                    "exclude_slash_tmp": True}})
             thread = fresh_thread(result, cwd, model, effort)
-            require(thread not in jobs, "Codex reused a thread")
-            jobs[thread] = task
-            print("Thread", task, thread, flush=True)
-        pending = {}
-        for thread, task in jobs.items():
-            editable = ", ".join(tasks[task][0])
-            prompt = (f"Implement the task below in this checkout. Edit only {editable}. "
-                      "Work independently. Do not delegate or use other directories, network, "
-                      "or Git operations. Leave no generated files. The verifier holds all tests "
-                      "and runs them separately, including make test. Do not run the tests.\n\n"
-                      + prompts[task].decode())
-            result = self.call("turn/start", threadId=thread, model=model, effort=effort,
-                               input=[{"type": "text", "text": prompt}])
-            turn = result["turn"]["id"]
-            require(turn, "Missing turn ID")
-            pending[thread, turn] = task
-            print("Turn", task, turn, flush=True)
-        deadline = time.monotonic() + 900
-        receipts = {}
+            require(thread not in self.owners, "Codex reused a thread")
+            trail = Trail(task, thread, cwd, tasks[task][0])
+            self.owners[thread] = pending[task] = trail
+        for task, trail in pending.items():
+            prompt = request(prompts[task], tasks[task][0])
+            result = self.call("turn/start", threadId=trail.thread, model=model, effort=effort,
+                               input=[{"type": "text", "text": prompt},
+                                      {"type": "skill", "name": "poteto-mode", "path": str(self.skill)}])
+            trail.turn = result["turn"]["id"]
+            require(trail.turn, "Missing turn ID")
+            print("Started", task, trail.thread, trail.turn, flush=True)
+        jobs, failures = {}, []
         while pending:
-            for key in list(self.finished):
-                turn = self.finished.pop(key)
-                require(key in pending, "Completion from an unrelated thread or turn")
-                task = pending.pop(key)
-                require(turn["status"] == "completed" and not turn.get("error"),
-                        f"{task} turn {turn['status']}: {turn.get('error')}")
-                receipts[task] = dict(thread=key[0], turn=key[1], status="completed")
-                print("Completed", task, flush=True)
+            for task, trail in list(pending.items()):
+                if trail.done:
+                    try:
+                        job = trail.finish()
+                    except ValueError as exc:
+                        failures.append(f"{task}: {exc}")
+                        print("Rejected", failures[-1], flush=True)
+                        del pending[task]
+                        continue
+                    if save:
+                        save(task, job)
+                    jobs[task] = job
+                    print("Accepted", task, job["seconds"], "seconds", flush=True)
+                    del pending[task]
+                elif trail.rejections > MAX_REPAIRS or time.monotonic() >= trail.deadline():
+                    reason = "repair limit" if trail.rejections > MAX_REPAIRS else "time or idle limit"
+                    failures.append(f"{task}: {reason}")
+                    self.cancelled.add(trail.thread)
+                    self.call("turn/interrupt", threadId=trail.thread, turnId=trail.turn)
+                    del pending[task]
             if pending:
-                require(self.receive(deadline) is None, "Unexpected RPC response")
-        return receipts
+                deadline = min(t.deadline() for t in pending.values())
+                require(self.receive(deadline, tick=True) is None, "Unexpected RPC response")
+        if failures:
+            raise Blocked("; ".join(failures) + ". See per-task evidence before retrying.")
+        return jobs
