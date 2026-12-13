@@ -1,6 +1,6 @@
 # Check setup
 
-Compare the input and rendered skill. Check the header, adapter, invocation settings, optional offers and all nine role names. Compare every default and list position with [step 5](worksheet.md#5-confirm-and-save). Record the input and result IDs. Use a disposable profile for conversation tests.
+Compare the input and rendered skill. Check the header, adapter, invocation settings and all nine role names. Compare every default and list position with [step 5](worksheet.md#5-confirm-and-save). Record the input and result IDs. Use a disposable profile for conversation tests.
 
 | Case | Expected behavior |
 | --- | --- |
@@ -11,6 +11,7 @@ Compare the input and rendered skill. Check the header, adapter, invocation sett
 | Existing choices | Retain overrides from the block. A deleted line uses its default. Offer a confirmed legacy table only if the block is absent. Leave the old file intact. |
 | Save | Confirm the entire proposal. Create or replace one marked block. Repeat and compare bytes outside the block, including RTK. Never append a skill search rule. |
 | Stop | Cancellation, silence, malformed markers or a changed proposal without fresh confirmation leave all files untouched. |
-| New session | Check the saved lines against the caller rules. Offer each missing verification skill separately after a successful save. |
+| Completion | Setup ends after step 6, even in a project with no verification skills. It neither checks for them nor offers to create them. |
+| New session | Check the saved lines against the caller rules. |
 
 Report a preview as a preview. It does not establish live behavior or authorize a release.

@@ -40,7 +40,7 @@ def render(source: Path, target: Path) -> None:
         raise ValueError("Unknown setup input")
     template = Path(__file__).with_name("worksheet.md").read_text(encoding="utf-8")
     instructions = template.replace("{{caller}}", callers[0]).rstrip()
-    result = header + title + intro + instructions + "\n\n" + offers + tail.rstrip() + "\n"
+    result = header + title + intro + instructions + "\n"
 
     target.mkdir(parents=True, exist_ok=False)
     (target / "SKILL.md").write_text(result, encoding="utf-8", newline="\n")
