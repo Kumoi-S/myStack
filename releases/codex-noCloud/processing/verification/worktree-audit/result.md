@@ -2,12 +2,16 @@
 
 Independent verification passed on 2026-12-13.
 
-- Input `d4a29f38ed63372110f911ac5108d79689a56462`
-- Result `3d1c9c04ef2b444e51b21afa04256f1d936fa77a`
+- Input `8d53a688f65603c104edb48aa28d7f062ef6562c`
+- Result `edb16d514b02533329ee305a092fe108be77cc92`
 
 Only the [cleanup playbook](../../worktree-audit/skills/poteto-mode/playbooks/worktree-cleanup.md) and [audit script](../../worktree-audit/skills/poteto-mode/scripts/worktree-audit.sh) changed. All five executable paths kept their Git modes.
 
-## What ran
+## Recheck after the role changes
+
+The script matches the previous build. The playbook now uses the resolved worker role. Bash syntax and all fixture tests passed again. In the simulated Desktop trace, the later archived update for `app` won at Unix time `1736035200`. No activity crossed into `app-2`. The reviewer checked both pagination levels against the Desktop tool definitions without reading private chats. The minimal-change and single-source checks passed.
+
+## Prior evidence
 
 The [fixture tests](../../../../../stages/pstack/worktree-audit/test.sh) ran the script in Git Bash 5.3 with jq 1.8.1. They supplied Git and PR responses, a fixed clock and synthetic activity.
 

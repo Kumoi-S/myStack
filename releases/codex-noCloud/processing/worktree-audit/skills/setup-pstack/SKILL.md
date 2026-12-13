@@ -1,6 +1,6 @@
 ---
 name: setup-pstack
-description: Choose a reasoning budget and the model for each pstack role. Use for $setup-pstack, "configure pstack models", "pstack budget", or changing saved choices.
+description: Configure which models pstack uses per role and at what reasoning budget. Detects your available models and writes an always-applied rule that overrides the skill defaults. Use for $setup-pstack, "configure pstack models", "pstack budget", or changing pstack's model choices.
 disable-model-invocation: true
 ---
 
@@ -8,62 +8,74 @@ disable-model-invocation: true
 
 In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md) once per session before you follow this skill. It maps the Cursor names in pstack skills to Claude Code.
 
+Set the pstack roles in the global instructions at `$CODEX_HOME/AGENTS.md`. If `CODEX_HOME` is unset, use `~/.codex`. Work in memory until the user confirms the whole proposal.
+
 ## Steps
 
-### 1. Check for confirmed choices
+### 1. Detect available models
 
-Read `~/.cursor/rules/pstack-models.mdc` if it exists. Only `# roles-confirmed: 1` identifies a table the user confirmed here.
+List the model IDs and reasoning levels available to a `Task` subagent in this session. For Magpie routes, get the service URL from `magpie status --json`. Read only `id` and `reasoning_levels` from its `/v1/models` catalog. Keep native and routed IDs distinct. Check the exact ID and level against the caller. For local workers also check `codex debug models`. If detection fails, ask for the available IDs and levels after the budget question.
 
-On first setup, start with no budget and all nine roles empty, including the lists. Ignore every value in a legacy file. On later runs, show the saved budget and table. Keep the choices and list order unless the user asks for a change. Flag missing or invalid entries for the user to resolve. Work in memory until confirmation.
+`inherit-parent` and `auto` are always valid aliases. Keep the subagent type and omit model and effort. Do not test inheritance. A separate CLI process needs the actual model and effort before launch.
 
-### 2. Show the choices for each job
+### 2. Load current state
 
-List the model IDs and supported reasoning levels available to `Task` in this session. Check local workers against `codex debug models`. For `swarm workers`, offer only pairs that both callers support. If you cannot verify availability, explain what is missing and stop without writing.
+Read the global file. Stop if the markers shown in step 5 are malformed or repeated. Keep everything outside the block, including RTK. Start with the step 5 defaults for an absent block or a missing role. Keep existing overrides, aliases and list order. Drop retired roles from the proposal and tell the user which ones.
 
-| Role | Job | Selection |
-|---|---|---|
-| `feature, refactoring` | Implement features and refactor code | One |
-| `bug-fix` | Investigate and fix defects | One |
-| `perf-issue` | Fix performance problems | One |
-| `hillclimb` | Try changes against a measured target | One |
-| `judgment and prose` | Analyze evidence, make recommendations and write | One |
-| `arena runners` | Produce competing solutions | Ordered list |
-| `arena cross-judge pool` | Score solutions independently of the parent | Ordered list |
-| `swarm workers` | Run local jobs, verify work, search chat history, handle routine edits and dispatch evals | One |
-| `interrogate reviewers` | Try to break a change and prove each finding | Ordered list |
+Only if the block is absent, check for `# roles-confirmed: 1` in `$CODEX_HOME/pstack-models.md`. If present, offer to import its budget and Base choices when asking about the budget. Import only on request. Leave that file intact.
 
-### 3. Ask for the budget and each selection
+### 3. Budget, map, and confirm
 
-Use `AskQuestion` for the initial budget or a requested budget change. Offer `large — xhigh reasoning`, `medium — high reasoning` and `small — medium reasoning`. These labels show the result for a base effort of `xhigh`. A budget never selects a model.
+Ask one plain question per chat turn in the user's language. Use chat only. End the turn and wait for the reply. Skip questions already answered. On cancellation or silence, write nothing.
 
-Show each job with its available pairs. On first setup, ask for a model and base effort for every entry. On repeat runs, ask only about requested changes and choices that need repair. Share a choice across roles only when the user names those roles. Ask for each list in order of preference. Keep repeats. Each runner or reviewer entry gets one seat, including aliases. Require at least two runner entries and at least two reviewer entries. The judge pool needs at least one entry. Only the first judge known to be from a different vendor than the parent runs.
+**(a) Ask for a budget.** Name the current budget if set. Otherwise say that `large` matches the defaults. Offer these choices first.
 
-Offer `auto` and `inherit-parent` only where the caller can use the parent's model and effort. Both require an explicit choice. Neither can judge. Keep aliases unchanged when the budget changes.
+- `large — xhigh reasoning`
+- `medium — high reasoning`
+- `small — medium reasoning`
 
-### 4. Calculate and validate effort
+**(b) Apply it.** Use the ladder `xhigh` → `high` → `medium` → `low`. Keep the starting effort for `large`, lower it one step for `medium` and two for `small`. Stop at `low`. Apply this once to each explicit choice, including each panel seat. Split at the last hyphen only. Only `opencode-go/deepseek-v4.1-flash` and `opencode-go/glm-5.3` spell the top step `max`. No role runs above `xhigh`.
 
-Start from the user's base effort for each explicit model, including every list entry. Follow `xhigh → high → medium → low`. Keep the base for `large`, move down one step for `medium` and two for `small`. Stop at `low`. Always calculate from the base, never from a previous result.
+Use each default's own starting effort. Keep saved efforts when the budget stays the same. When it changes, recompute defaults from step 5. Keep user overrides and adjust their saved effort by the difference between budgets. Ask about any unclear starting level. Apply the selected budget once to imported Base values. If a change cannot be reversed because a level was rounded or reached the floor, ask for the intended starting level. Leave aliases alone.
 
-Check both the base and resulting `(model, effort)` pairs against the options for that role. Ask again for any missing, ambiguous or unsupported choice, including an empty list. Never substitute a model or round to another available effort.
+For a deleted role, use its default at the current budget. If the target is unavailable, use the highest supported effort at or below it in the same family as defined in `$arena` Phase A. Show every adjustment. If none qualifies, ask for a choice. Never switch vendors silently.
 
-### 5. Confirm and save
+**(c) Show the roles and confirm.** Show one table with each role, its job and the proposed choices. Use full names without shorthand. Mark unavailable entries as needing a choice. Use the four code roles for features and refactoring, bug fixes, performance issues and measured optimization. Use judgment and prose for analysis and writing, runners for competing solutions, judges for independent scoring, swarm workers for local work and verification, and reviewers for finding defects.
 
-Show the budget and all nine rows with the base and resulting choices side by side. Show inherited entries as the chosen alias and explain which parent settings they use. After any change, validate and show the revised table again. Ask the user to confirm the whole table. On cancellation, an incomplete answer or no confirmation, leave the file untouched.
+Below the table, list available IDs, vendors, reasoning levels, local worker restrictions and the two aliases. Explain that each runner or reviewer entry starts one subagent, including repeats and aliases. Each list needs at least two seats. Multi-model reviews need two distinct models. The judge pool is ordered. Supply at least one explicit choice. Only the first eligible judge from another vendor than the parent runs. Aliases cannot judge. A race or comparison can name a model for each arm.
 
-Only after confirmation, replace the whole rule at `~/.cursor/rules/pstack-models.mdc`. Use `alwaysApply: true` in the frontmatter, then `# roles-confirmed: 1` and `# budget: <large|medium|small>` with the selected budget. Write a table with columns `Role`, `Base` and `Run`. Use each label above once. In both choice columns write a `(model, effort)` pair or the explicit alias. For lists, use ordered entries in square brackets and keep the same positions in both columns. Callers use `Run`.
+Ask about one unresolved choice at a time. After validation, show the destination and the whole proposal. Ask whether to save it or change a role. After any edit, validate and show the full proposal again for fresh confirmation.
+
+### 4. Validate
+
+Check every explicit choice against step 1 and the effort ceiling. Reject unsupported levels such as `max` for Astra. If an entry needs repair, return to step 3. Do not write without explicit confirmation.
+
+### 5. Write the rule
+
+Recheck the file for concurrent edits before writing. If it changed, reload it and reconfirm the updated proposal. Create the file if absent. Append the block if missing or replace only the single marked block. Preserve every byte outside it. Use the confirmed budget, its label and the resulting efforts. The defaults are:
+
+````markdown
+<!-- pstack-models:begin -->
+Use these model choices for pstack roles only.
+
+```text
+# pstack model configuration. One line per role. Delete a line to fall back to the skill default.
+# `inherit-parent` or `auto` uses the parent chat model. Each alias in a panel list counts as one seat.
+# defaults: 3
+# budget: large (xhigh)
+feature, refactoring: gpt-6.3-astra-xhigh
+bug-fix: gpt-6.3-astra-xhigh
+perf-issue: gpt-6.3-astra-xhigh
+hillclimb: gpt-6.3-astra-xhigh
+judgment and prose: gpt-6.3-astra-xhigh
+arena runners: gpt-6.2-sol-high, opencode-go/deepseek-v4.1-flash-max, opencode-go/grok-4.7-high
+arena cross-judge pool: opencode-go/glm-5.3-max, gpt-6.3-astra-xhigh
+swarm workers: gpt-6.3-astra-high
+interrogate reviewers: gpt-6.3-astra-high, gpt-6.2-sol-high, opencode-go/deepseek-v4.1-flash-max
+```
+<!-- pstack-models:end -->
+````
 
 ### 6. Confirm
 
-Tell the user the rule applies to new sessions and `$setup-pstack` can update it.
-
-### 7. Offer a verification skill (optional)
-
-Check whether the project has a way to drive the real app for proof (a `verify-*` skill, or an existing harness). If not, offer once: "want a project-local verification skill, so agents can drive the app the way a user does and prove changes work? I can generate one with $create-verification-skill." On yes, invoke `$create-verification-skill`. On no, move on without pushing.
-
-### 8. Offer a formal verification skill (optional)
-
-Check whether the project already has a formal verification skill (a project skill that runs a model checker, a proof, or another verifier against the code). If not, offer once: "want a formal verification skill, so agents can prove a key property of your code holds in every case in scope, not only the cases tests reach? I can generate one with $create-formal-verification-skill." On yes, invoke `$create-formal-verification-skill`. On no, move on without pushing.
-
-### 9. Tell Codex where to find skills
-
-Append the line `Find skills in ~/.codex/skills/$skill-name` to `~/.codex/AGENTS.md`.
+Read back the saved block and compare it with the confirmed proposal. Report any mismatch. Tell the user the settings apply to new sessions. Re-running this skill updates them.

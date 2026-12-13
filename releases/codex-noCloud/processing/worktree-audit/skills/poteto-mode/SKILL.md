@@ -17,7 +17,7 @@ The Principles section below grounds every trigger. In your reply, name each pri
 The remaining triggers live only here:
 
 - First message → restate the user's goal and the smallest change that meets it, then proceed. Open each subagent brief, PR `## Why`, and final report with the goal.
-- Starting any agent, whether a Task subagent or a local Codex worker → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. Keep the rest of the kickoff to the goal and the task.
+- Starting any agent, whether a Task subagent or a local Codex worker → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. Give every delegate the absolute path to this active `poteto-mode/SKILL.md`. Keep the rest of the kickoff to the goal and the task.
 - A fork you could settle by running something → prototype it per `playbooks/prototype.md` instead of asking.
 - Code → name the data shape first. Across a function boundary → `$architect`. Fan-out → `$swarm`. Bakeoff → `$arena`. Contested design → `$interrogate`.
 - Prose, your reply included → `$unslop`. Docs, PR descriptions, commit messages → `$technical-writing`.
@@ -87,15 +87,17 @@ Schedule each `heartbeat` in the current thread. Include the playbook's stop con
 
 The chat that receives `$poteto-mode` runs the playbook. Use `subagent_type: "poteto-agent"` for every `Task` you spawn directly in a playbook step. Respect the `subagent_type` set by `$interrogate`. For `$swarm`, Autopilot owners and shipping verifiers, follow [local launch and recovery](../swarm/SKILL.md#launch-and-recovery) on every launch and retry.
 
-**Before dispatch**, read `~/.cursor/rules/pstack-models.mdc`. Require `# roles-confirmed: 1`, a valid budget and all nine complete rows in the [saved table](../setup-pstack/SKILL.md#5-confirm-and-save). Check that each `Run` entry matches its base choice and budget. Verify the required pairs with their callers before launching the group. If the rule is absent, legacy or incomplete, or a choice is unavailable or rejected, stop and direct the user to `$setup-pstack`. Never substitute a model, drop a seat or change effort to get past a failure.
+**Before dispatch**, read the pstack block in the global `$CODEX_HOME/AGENTS.md` (default `~/.codex/AGENTS.md`). Use the [step 5 defaults](../setup-pstack/SKILL.md#5-write-the-rule) when the block or a role is absent. For a missing line, apply the recorded budget once to that default. Saved efforts already include the budget. Split each explicit choice at the last hyphen. Preserve the full ID, including any provider prefix.
 
 - For implementation, use the playbook's role (`feature, refactoring`, `bug-fix`, `perf-issue` or `hillclimb`).
 - Use `judgment and prose` for analysis and writing. Use `swarm workers` for local workers, verification, routine edits and helpers that only dispatch, poll or collect eval results.
 - `$arena` uses `arena runners` and `arena cross-judge pool`. `$interrogate` uses `interrogate reviewers`. Run one candidate or reviewer per list entry in order, including repeats and aliases.
 
-**For every `Task` call**, set `run_in_background: true`. Use agent mode unless the step requires readonly access, which strips MCP. Pass file pointers instead of inline context. Pass the saved `(model, effort)` pair unchanged. Only an explicit `auto` or `inherit-parent` lets you omit both settings to inherit them from the parent. Keep the same agent type. If the caller cannot honor the choice, stop and point to `$setup-pstack`. Recheck the same pair on retries.
+**Match the model to the job.** Panel seats keep their listed level. For other roles, raise the starting effort one step for the hardest or subtlest work, lower it one for judgment and two or more for routine work. Stay on the `xhigh` → `high` → `medium` → `low` ladder. Only `opencode-go/deepseek-v4.1-flash` and `opencode-go/glm-5.3` use `max` for `xhigh`. Check each explicit choice with its caller before dispatch. If unavailable or rejected, report the fallback to the highest supported effort at or below the target in the same family as defined in `$arena` Phase A. Never retry a rejected pair or silently change vendor. After any substitution, recheck all required model diversity and judge independence before launching or retrying. If no valid choice remains, ask the user.
 
-You own every subagent's work. Review the diff and write your own summary. For a second opinion, send the same prompt to the first confirmed pair in `arena cross-judge pool` from a verified different vendor. If no pair qualifies, report that the second opinion is unavailable.
+**For every `Task` call**, set `run_in_background: true`. Use agent mode unless the step requires readonly access, which strips MCP. Pass file pointers instead of inline context. Pass the resolved `(model, effort)` pair separately. For `auto` or `inherit-parent`, keep the agent type and omit both settings on every call, including retries. Resolve the parent's identity only when checking diversity or independence. For a separate CLI process, use the local launch rules above.
+
+You own every subagent's work. Review the diff and write your own summary. For a second opinion, send the same prompt to the first eligible pair in `arena cross-judge pool` from a verified different vendor. If no pair qualifies, explain why and ask the user for a different vendor.
 
 **Fresh subagents by default.** Give a fix round, a follow-up, a retry, or the next queue item to a fresh subagent with the original brief, every later directive, and the prior agent's report and branch. Resume an existing subagent only when the work needs state that lives in it and is costly to move: its checkout, its uncommitted changes, or a process it still runs.
 
