@@ -1,6 +1,6 @@
 # Explicit calls and first setup
 
-Users choose which skill runs. On first pstack setup they also choose a budget and the model for every role.
+Users choose which skill runs and review pstack's model settings.
 
 ## Sub-features
 
@@ -16,10 +16,10 @@ Open the selected skill's `SKILL.md` and `agents/openai.yaml`. In an isolated Co
 
 Preconditions: Run the [release drive](trees.md) for the selected suite. For live checks use a disposable profile with only the authorized candidate. Keep the Matt and pstack profiles separate.
 
-- **Metadata.** Run `Select-String -Path "$proof/*.txt" -Pattern 'Both invocation flags'`. From the explicit invocation stage onward, require `disable-model-invocation: true` in each header and `policy.allow_implicit_invocation: false` in each YAML file. Review call names and retained fields separately.
-- **Discovery.** In separate fresh sessions try a plain request, then `$poteto-help` for pstack or `$ask-matt` for Matt. Record actual skill loads. Give a delegate the absolute path to `worker.md` on the first line of its kickoff. Check that it can locate and read `$poteto-mode` by name.
-- **Setup.** In the isolated profile try `$setup-pstack` with no saved file and with a legacy table. Expect nine blank roles. Give only a budget, then cancel. Compare the file or its absence before and after. Confirm a full user-selected table, repeat the same budget and compare the saved efforts and list order. Test an unavailable role and require dispatch to stop.
+- **Metadata.** Run `Select-String -Path "$proof/*.txt" -Pattern 'Both invocation flags'`. Compare the flags, call names and retained fields with `stages/<suite>/codex-skill-invocation/verification.md` at the selected revision.
+- **Discovery.** In separate fresh sessions try a plain request, then `$poteto-help` for pstack or `$ask-matt` for Matt. Record actual skill loads. For pstack, use the same invocation criteria to check delegate lookup.
+- **Setup.** When testing `$setup-pstack`, follow the setup checks in `stages/pstack/role-models/verification.md` at the selected revision. Use an isolated profile. Record the conversation and compare files before and after each case.
 
 ## Gotchas
 
-Reading setup instructions gives no runtime evidence. Do not run an intermediate Cursor setup against a real home directory. If there is no authorized runnable candidate or no confirmed model table, mark the affected live paths blocked.
+Reading setup instructions gives no runtime evidence. Do not run an intermediate Cursor setup against a real home directory. If there is no authorized runnable candidate, mark the affected live paths blocked.
