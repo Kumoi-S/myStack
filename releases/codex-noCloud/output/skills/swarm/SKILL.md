@@ -40,11 +40,11 @@ Return one consolidated in-chat report with a result table, issue one-liners, ga
 
 ## Launch and recovery
 
-Apply the [dispatch checks](../poteto-mode/SKILL.md#subagents) before every launch, retry or replacement, including Autopilot owners and shipping verifiers. Read `swarm workers` from the confirmed table in `$CODEX_HOME/pstack-models.md` even for races. `$CODEX_HOME` defaults to `~/.codex`.
+Apply the [dispatch checks](../poteto-mode/SKILL.md#subagents) before every launch, retry or replacement, including Autopilot owners and shipping verifiers. Resolve `swarm workers` from the global pstack block or its default even for races.
 
-- Use the saved `Run` pair. Only an explicit `auto` or `inherit-parent` selects the caller's actual model and reasoning effort. Resolve both before starting the CLI.
+- Use the resolved model and effort. Only an explicit `auto` or `inherit-parent` selects the caller's actual model and reasoning effort. Resolve both before starting the CLI.
 - A model named for a race or comparison arm overrides the role's model for that arm alone. Use the arm's requested effort if given, otherwise keep the resolved effort. Never change the named model to fit an effort.
-- If the table is missing, unconfirmed or incomplete, the caller's required settings are unknown, or a choice is unavailable or rejected, stop before further launches. Report `BLOCKED` and direct the user to `$setup-pstack`. Never rely on CLI defaults.
+- If the required settings remain unknown, unavailable or rejected after the dispatch checks, stop before further launches. Report `BLOCKED` and direct the user to `$setup-pstack`. Never rely on CLI defaults.
 
 1. Check the CLI, access and each resolved `(model, effort)` against `codex debug models` before launching any worker. Report `BLOCKED` if a check fails. On retry or recovery, recheck the recorded pair and keep it unchanged.
 2. Read-only workers can share a clean checkout at the same SHA. Give each writer, build or service its own worktree, output directory and ports. Check out the requested commit in each worktree and confirm its SHA with `git rev-parse HEAD`.

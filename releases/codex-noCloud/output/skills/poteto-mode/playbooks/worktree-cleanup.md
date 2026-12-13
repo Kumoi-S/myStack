@@ -26,7 +26,7 @@ Omit `-b` (or `--base`) to try `origin/HEAD`, `origin/main`, then `origin/master
 
 - Every bucket is advisory. `safe` proves neither a merge nor the PR state. Check both against the current target and PR records (`$principle-prove-it-works`). Hold open or draft PRs.
 - Check the user's instructions and sidebar for pinned and active chats. Hold every path they use, including sibling worktrees. For example, a pinned chat can run `$arena` in a sibling.
-- Use the confirmed `swarm workers` role for `verify-recent-chat` rows and uncertain use (`$principle-guard-the-context-window`). A match under five days old warrants a check even with partial coverage. Hold incomplete histories, skipped paths and all unresolved cases.
+- Use the resolved `swarm workers` role for `verify-recent-chat` rows and uncertain use (`$principle-guard-the-context-window`). A match under five days old warrants a check even with partial coverage. Hold incomplete histories, skipped paths and all unresolved cases.
 - For `wip:N`, show the tracked changes. For `scratch:N`, name the untracked files. Get the user's decision on uncommitted work before removal.
 - The audit removes nothing. During cleanup, use `git worktree remove "$path"` only for cleared paths the user authorized. Honor existing authorization for those paths. Hold failures. Re-list the worktrees and run `df -h /` again. Report space reclaimed, paths removed and a reason for each hold.
 
