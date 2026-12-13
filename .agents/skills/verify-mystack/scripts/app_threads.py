@@ -113,6 +113,9 @@ class Server:
         if "id" in message:
             raise InvalidDelegation(f"Unexpected server request {method}. No approvals granted.")
         data = message.get("params", {})
+        if method == "error":
+            print("App-server error", data.get("threadId"), data.get("turnId"),
+                  data.get("error"), "retrying", data.get("willRetry"), flush=True)
         if method == "model/rerouted":
             raise InvalidDelegation("Codex rerouted the selected model")
         if method == "item/completed":
