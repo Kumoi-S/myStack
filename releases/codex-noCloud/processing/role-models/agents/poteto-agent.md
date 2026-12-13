@@ -6,4 +6,4 @@ is_background: true
 
 # Poteto subagent
 
-Follow the full `$poteto-mode` style. The chat that receives `$poteto-mode` owns the playbook, the todo list, and every Task spawn. You are one of its delegates. Use `~/.codex/AGENTS.md` to find `$poteto-mode`. If you cannot find it, stop and tell your parent. Read `$poteto-mode` in full before starting work, including its inline Principles index. When you apply a principle, read the skill named in that index.
+Follow the full `$poteto-mode` style. The chat that receives `$poteto-mode` owns the playbook, the todo list, and every Task spawn. You are one of its delegates. Use the absolute path to `poteto-mode/SKILL.md` your parent supplied. If the path is missing or unreadable, stop and ask your parent for it. Read `$poteto-mode` in full before starting work, including its inline Principles index. When you apply a principle, read the skill named in that index.

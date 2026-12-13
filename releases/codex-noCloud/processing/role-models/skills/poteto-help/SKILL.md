@@ -26,24 +26,24 @@ Infer the need from the message and the conversation. A named situation, such as
 
 Check the state that changes the answer, and mention it only when it does:
 
-- Check `~/.cursor/rules/pstack-models.mdc` for `# roles-confirmed: 1` and all nine roles. A missing, legacy or incomplete table or an unavailable choice blocks dispatch. Direct the user to `$setup-pstack`.
+- Read the pstack block in the global `$CODEX_HOME/AGENTS.md`. A missing block or role uses the [default](../setup-pstack/SKILL.md#5-write-the-rule).
 - No `verify-*` skill or other app harness in the project means agents have no scripted way to drive the app. Mention `$create-verification-skill` when the question is about proving a change works.
 - No formal verification skill in the project means no property is checked past what tests reach. Mention `$create-formal-verification-skill` when the question is about a race, an invariant, or another case tests rarely hit. When one exists and the code it covers changed after the commit it records as last in sync, mention `$maintain-formal-verification-skill` if the question touches that code.
 
-When role setup is needed and it matters, ask whether the user wants to pick a model for each role and a reasoning budget now. It matters when the user is new, the question is about setup or cost, or the answer depends on which models run. Ask at most once per chat. If the need is also unclear, ask both questions together. Offer two choices:
+When role setup is needed and it matters, ask whether the user wants to pick a model for each role and a reasoning budget now. It matters when the user is new, the question is about setup or cost, or the answer depends on which models run. Ask at most once per chat. If the need is unclear, ask about it first. Offer two choices:
 
 - Now: give them `$setup-pstack` to type, and answer their question too.
-- Later: answer their question, and add one line saying dispatch waits until they confirm valid choices in `$setup-pstack`.
+- Later: answer their question and explain that defaults cover any roles they have not set.
 
 ## Get set up
 
 1. Install with `/add-plugin pstack` in chat, or from Customize in the sidebar.
-2. Run `$setup-pstack`. First setup starts with nine empty roles. Choose a budget, then a model and base effort for each job. Supply ordered lists for runners, cross-judges and reviewers. Check the resulting pairs and confirm the table to save it for new chats. Rerun to change specific choices. Setup also offers to create any missing project verification and formal verification skills.
+2. Run `$setup-pstack` to customize the defaults. Choose a budget, check the nine roles and available models, then confirm the table. Setup updates only the global pstack block. New chats use those settings.
 3. Start a real task with `$poteto-mode`, a goal, and a check that can pass or fail.
 
 Installing changes nothing until the user invokes a skill. The [README](../../README.md) and [guide page 1](../../docs/guide/01-setup.md) have the details. Offer to word their first prompt with them, per [`references/prompting.md`](references/prompting.md).
 
-For lower costs, use `$setup-pstack` to reduce reasoning effort, choose cheaper models or shorten the runner and reviewer lists. Each entry starts one agent. The cross-judge pool supplies at most one judge from a different vendor than the parent. Only an explicit `auto` or `inherit-parent` uses the chat's model and effort. Neither can judge.
+For lower costs, use `$setup-pstack` to reduce reasoning effort, choose cheaper models or shorten the runner and reviewer lists. Each entry starts one agent. The cross-judge pool supplies at most one judge from a different vendor than the parent. Only an explicit `auto` or `inherit-parent` uses the chat's model and effort. Neither can judge. Save `$poteto-mode` for work that needs rigor.
 
 pstack is built for Cursor, and it also installs in Claude Code with `/plugin marketplace add cursor/plugins`, then `/plugin install pstack@cursor-plugins`. There, each command takes a `pstack:` prefix, such as `/pstack:poteto-mode`. The [Claude Code adapter](../../docs/harness/claude-code.md) maps the Cursor names, and a step that needs a Cursor-only feature, such as Bugbot or Automations, is skipped with a one-line note.
 
@@ -59,7 +59,7 @@ Whether `$poteto-mode` stays on depends on how the user starts it:
 - Option+Enter on Mac or Alt+Enter on Windows, or Use as Mode from the skill entry, makes it a Custom Mode. It stays in context every turn until the user exits the mode, and it stays out of casual turns.
 - Cursor's docs list Custom Modes in the Agents Window and the CLI. Elsewhere, start each new task with `$poteto-mode`.
 
-Link [Cursor's skills docs](https://cursor.com/docs/skills) when this comes up. Mid-chat, "new task" makes the mode match a fresh playbook. `$poteto-mode` already uses `poteto-agent` for the subagents its playbook steps spawn. For the same style, use `subagent_type: "poteto-agent"` and the confirmed choice for its job. Inheritance keeps the agent type.
+Link [Cursor's skills docs](https://cursor.com/docs/skills) when this comes up. Mid-chat, "new task" makes the mode match a fresh playbook. `$poteto-mode` already uses `poteto-agent` for the subagents its playbook steps spawn. For the same style, use `subagent_type: "poteto-agent"` and the resolved choice for its job. Inheritance keeps the agent type.
 
 ## Pick a skill
 
