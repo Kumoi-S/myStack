@@ -2,9 +2,9 @@
 
 Independent check passed on 2026-12-13.
 
-- Input `4b54958fd48fe161d9da25505f9fa4801c1a87a4`
-- Result `122a0623454c9fa85f1ffdfb87c4df3d2ef5e6ef`
+- Input `8d4ec8f1da28e46d1b0123723c0b3fb6617692f8`
+- Result `b957362be9ec7852e6689cdd786bb54b702d508c`
 
-The worker instructions now save records under `.agents/workers/`. The [path replay](cli.md#replay-with-the-new-work-directory) recovered the saved result from the new directory and rejected the missing report. The launch and recovery logic is unchanged. The seven launch and recovery links resolve. The 11 authoring and invocation changes passed through unchanged. All 586 paths and five executable marks match the input.
+Only the six files that dispatch or recover local workers changed. All 586 paths and five executable bits match the input. The active skill path passes through the kickoff. Setup and both invocation settings are unchanged. The minimal-change and single-source checks passed.
 
-The [rerun](cli.md#rerun-on-merged-main) used five fresh CLI sessions. An independent verifier matched their reports to the session records and checked the recovered commit. All eight negative cases blocked acceptance in the simulation.
+The launch and recovery commands are unchanged from the [previous run](cli.md#rerun-on-merged-main). The [new replay](cli.md#isolated-worker-replay-on-2026-12-13) checked concurrent sessions, recovery and two missing receipts. The independent verifier ran the same command on both commits. The PR decisions were simulated.

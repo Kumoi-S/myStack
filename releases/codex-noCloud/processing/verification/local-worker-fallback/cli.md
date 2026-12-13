@@ -75,3 +75,14 @@ codex exec -C reader --sandbox read-only --model gpt-6.3-astra -c 'model_reasoni
 On 2026-12-13 the coordinator copied the five recorded reports and their session records to `.agents/workers/` under a disposable coordinator directory. Only the result paths in the copies changed. It read all five reports there, matched the overlapping reader and writer sessions, and confirmed the original writer checkout was unavailable. The replacement commit, its parent and the receipt matched the saved record and a fresh run of the greeting.
 
 Withholding the owner's report blocked acceptance even though the recorded exit was 0. Restoring it allowed the same record to pass. This replay reused the five earlier sessions. It did not launch new model sessions.
+
+## Isolated worker replay on 2026-12-13
+
+Using the launch instructions from `961ed5f`, standalone Codex CLI 0.177.3 listed `gpt-6.3-astra` with `high` in `codex debug models`. Eight fresh sessions used stdin briefs with absolute worker and skill paths. The dispatcher filtered runtime pipes and GitHub tokens as in `app_threads.py`.
+
+`codex exec -C <clone> --ephemeral --sandbox <read-only|workspace-write> --model gpt-6.3-astra -c 'model_reasoning_effort="high"' --disable apps --disable plugins --disable multi_agent --disable multi_agent_v2 --json -`
+
+- **Live dispatch.** Reader and writer turns overlapped for 23.659 s at non-default `329cce9`. Only the writer created a receipt. The coordinator remained clean at `bb4c926`.
+- **Live pickup.** The writer receipt matched the prebuilt fixture snapshot `5afd1b4` byte for byte. With the writer clone offline, a fresh reader followed the handoff and verified both Git and checkout SHA-256 hashes. No work was lost. No worker commit was made.
+- **Live negative case.** Two fresh sessions at `329cce9` used identical briefs, model and effort. Both returned `turn.completed` and exit 0 without the required receipt. Acceptance stayed blocked after one retry.
+- **Simulated PR decisions.** Hold on owner evidence, green CI or both. Two independent runs withheld verdicts when Windows PowerShell denied script execution and when Git could not verify parent ownership. With command-local `git -c safe.directory=<clone> -C <clone> rev-parse HEAD`, an independent pwsh verifier ran `./greet.ps1 Ada` on both revisions. Parent `bb4c926` printed `Hello!` and head `329cce9` printed `Hello, Ada!`, both exit 0. Only this evidence passed the verification gate. This simulation did not contact GitHub.
