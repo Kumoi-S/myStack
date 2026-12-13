@@ -128,7 +128,7 @@ class Server:
         trail = self.owners.get(sender)
         if not trail:
             if method == "turn/completed":
-                raise Blocked("Unknown turn completion")
+                raise InvalidDelegation("Unknown turn completion")
             return
         if trail.thread in self.cancelled:
             return
@@ -136,14 +136,15 @@ class Server:
         if method == "item/completed":
             child = trail.tool(sender, data["turnId"], data["item"])
             if child:
-                require(child not in self.owners, "Reused a thread")
+                if child in self.owners:
+                    raise InvalidDelegation("Reused a thread")
                 self.owners[child] = trail
                 print("Delegate", trail.task, child, data["item"].get("model"),
                       data["item"].get("reasoningEffort"), flush=True)
             return
         turn = data["turn"]
         if turn["status"] != "completed" or turn.get("error"):
-            raise Blocked(f"{trail.task}: {sender} turn {turn['status']}: {turn.get('error')}")
+            raise InvalidDelegation(f"{trail.task}: {sender} turn {turn['status']}: {turn.get('error')}")
         if sender == trail.thread:
             require(turn["id"] == trail.turn and not trail.done,
                     "Wrong or repeated parent turn")
@@ -238,6 +239,8 @@ class Server:
                     print("Accepted", task, job["seconds"], "seconds", flush=True)
                     del pending[task]
                 elif trail.rejections > MAX_REPAIRS or time.monotonic() >= trail.deadline():
+                    if not trail.children:
+                        raise InvalidDelegation(f"{task}: timeout before any v1 delegation")
                     reason = "repair limit" if trail.rejections > MAX_REPAIRS else "time or idle limit"
                     failures.append(f"{task}: {reason}")
                     self.cancelled.add(trail.thread)

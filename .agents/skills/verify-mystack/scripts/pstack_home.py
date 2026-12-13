@@ -85,9 +85,8 @@ def launch(home):
     if os.name == "nt":
         env["PATH"] = os.pathsep.join(p for p in env["PATH"].split(os.pathsep)
                                       if p and not (Path(p) / "gh.exe").exists())
-    others = [{"path": str(p.resolve()), "enabled": False}
-              for p in (Path.home() / ".agents/skills").glob("*/SKILL.md")]
-    disabled = ",".join("{path=" + json.dumps(x["path"]) + ",enabled=false}" for x in others)
+    others = (Path.home() / ".agents/skills").glob("*/SKILL.md")
+    disabled = ",".join("{path=" + json.dumps(str(p.resolve())) + ",enabled=false}" for p in others)
     command = [exe, "app-server", "--stdio", "--enable", "multi_agent", "--disable", "multi_agent_v2",
                "--disable", "apps", "--disable", "plugins", "-c", 'web_search="disabled"',
                "-c", "agents.max_depth=1", "-c", "allow_login_shell=false",

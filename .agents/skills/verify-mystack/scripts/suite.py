@@ -15,6 +15,7 @@ from pathlib import Path
 
 import checkpoints
 import pstack_home
+import regressions
 import sandbox_pr
 from app_threads import Server, checkout_root
 from delegation import InvalidDelegation
@@ -218,7 +219,7 @@ def require_local(proof, commit, fingerprint):
 
 
 def dispatch(args, proof, account, commit, prompts, parent):
-    require(not (proof / "repo.json").exists() and not (proof / "candidates").exists(),
+    require(args.action == "doctor" or not ((proof / "repo.json").exists() or (proof / "candidates").exists()),
             "Use a fresh run ID")
     if args.redo:
         require(args.resume_from and set(args.redo) <= TASKS.keys(), "Select tasks from an earlier run")
@@ -259,9 +260,9 @@ def dispatch(args, proof, account, commit, prompts, parent):
 
 def check(args, commit):
     proof = Path(".agents/verify-mystack") / (args.run or "")
-    if args.action != "suite":
+    if args.action not in ("suite", "regressions"):
         account = sandbox_pr.preflight()
-    if args.action in ("suite", "pr", "cleanup"):
+    if args.action in ("suite", "pr", "regressions", "cleanup"):
         state = json.loads((proof / "repo.json").read_text(encoding="utf8"))
         require(state["revision"] == commit, "Wrong run revision")
         if args.action == "cleanup":
@@ -280,6 +281,9 @@ def check(args, commit):
     if args.action == "suite":
         require(args.reviewed == fingerprint, "Review the candidate files and specify --reviewed SHA256")
         exercise(parent, head, tests, jest)
+    elif args.action == "regressions":
+        require_local(proof, commit, fingerprint)
+        regressions.check(head, execute)
     elif args.action == "pr":
         require_local(proof, commit, fingerprint)
         sandbox_pr.identify(account, state)
@@ -293,7 +297,7 @@ def check(args, commit):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["doctor", "threads", "suite", "pr", "cleanup"])
+    parser.add_argument("action", choices=["doctor", "threads", "suite", "pr", "regressions", "cleanup"])
     parser.add_argument("--jest", type=Path, help="Path to Jest 29 bin/jest.js")
     parser.add_argument("--model", help="Confirmed app-server model ID")
     parser.add_argument("--effort", help="Confirmed reasoning effort")

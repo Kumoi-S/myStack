@@ -70,6 +70,7 @@ class Attempt:
             (repo / name).write_bytes(data)
         record = dict(task=task, job=job, origin=origin or dict(run=self.proof.name, **self.seed))
         write(target, "accepted.json", record)
+        print("Checkpoint", task, sha((target / "accepted.json").read_bytes()), flush=True)
         self.jobs[task] = record
 
     def restore(self, name, redo):
@@ -80,11 +81,14 @@ class Attempt:
         require(old["context"] == self.context and not (previous / "invalid").exists(),
                 "Prior attempt invalid or inputs changed. Start fresh.")
         validate(old["probe"])
+        lines = (previous / "threads.txt").read_text(encoding="utf8").splitlines()
         for task in self.tasks:
             path = previous / "candidates" / task
             if task in redo or not (path / "accepted.json").exists():
                 continue
             record = read(path, "accepted.json")
+            checksum = sha((path / "accepted.json").read_bytes())
+            require(f"Checkpoint {task} {checksum}" in lines, "Missing or altered checkpoint")
             require(record["task"] == task, "Wrong checkpoint")
             self.save(task, record["job"], path / "repo", record["origin"])
             print("Reused", task, "from", record["origin"]["run"], flush=True)
