@@ -1,6 +1,6 @@
 # Check setup
 
-Compare the input and rendered skill. Check the header, adapter, invocation settings and all nine role names. Compare every default and list position with [step 5](worksheet.md#5-confirm-and-save). Record the input and result IDs. Use a disposable profile for conversation tests.
+Compare the adapted skill with the upstream input. Check that each change follows the [adaptation requirements](requirements.md). Verify the header, adapter, invocation settings, file modes and unchanged upstream instructions. Compare every role, default and list position with the [role defaults](requirements.md#role-defaults). Record the input and result IDs. Use a disposable profile for conversation tests.
 
 | Case | Expected behavior |
 | --- | --- |
