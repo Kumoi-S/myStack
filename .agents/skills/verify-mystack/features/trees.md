@@ -12,6 +12,17 @@ A maintainer can trace a release from the pinned source through its recorded res
 
 Open `releases/matt-codex/orchestration.md` or `releases/codex-noCloud/orchestration.md`. Follow the build table and the records in `processing/verification/`.
 
+## Review stage rules
+
+Start with the stage's `requirements.md` and `verification.md`. Check both principles independently.
+
+- **Minimal changes.** Compare the requested adaptation with the author's original design and the stage input. For each change, ask what would break if the upstream text or behavior stayed intact. Flag unnecessary rewrites, lost behavior and unrelated edits. When a result exists, check the actual diff against the same requirements.
+- **One source of truth.** Can a reader understand the inputs, outputs and steps from `requirements.md`, and the checks, pass criteria and required evidence from `verification.md`? Flag duplicated rules and decisions hidden in scripts or templates. If one rule changed, could another copy still give conflicting instructions?
+
+Keep a separate reference only for material a specific step or check needs on demand. Check that the link says when to open it and what it supplies. Follow it only when that condition applies. Flag any required reading that belongs in the two stage documents.
+
+Record a verdict for each principle. For each finding, cite the file and section and explain the smallest correction. Withhold acceptance on unresolved findings. A review of the rules alone cannot establish that a release passed.
+
 ## Driving it with Git and uv
 
 Preconditions: The release doctor lists the build steps. The work is committed and both upstream checkouts match their pins.
