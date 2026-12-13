@@ -1,6 +1,7 @@
 """Keep immutable per-task evidence across attempts at the same release."""
 import json
 import re
+import shutil
 from pathlib import Path
 
 from delegation import request, sha, validate
@@ -16,6 +17,15 @@ def read(folder, name):
 def write(folder, name, data):
     with (folder / name).open("x", encoding="utf8") as out:
         json.dump(data, out, indent=2)
+
+
+def file_hash(path):
+    require(path.resolve() == path.absolute() and path.is_file(), "Missing or redirected evidence")
+    return sha(path.read_bytes())
+
+
+def raw(folder):
+    return {name: file_hash(folder / name) for name in ("request.json", "events.jsonl", "stderr.txt")}
 
 
 def script_hash():
@@ -68,7 +78,8 @@ class Attempt:
         repo.mkdir(parents=True)
         for name, data in sources(folder, task, self.parent)[1].items():
             (repo / name).write_bytes(data)
-        record = dict(task=task, job=job, origin=origin or dict(run=self.proof.name, **self.seed))
+        record = dict(task=task, job=job, logs=raw(self.proof / "raw" / task),
+                      origin=origin or dict(run=self.proof.name, **self.seed))
         write(target, "accepted.json", record)
         print("Checkpoint", task, sha((target / "accepted.json").read_bytes()), flush=True)
         self.jobs[task] = record
@@ -90,6 +101,12 @@ class Attempt:
             checksum = sha((path / "accepted.json").read_bytes())
             require(f"Checkpoint {task} {checksum}" in lines, "Missing or altered checkpoint")
             require(record["task"] == task, "Wrong checkpoint")
+            source = previous / "raw" / task
+            require(record["logs"] == raw(source), "Changed event evidence")
+            target = self.proof / "raw" / task
+            target.mkdir(parents=True)
+            for filename in record["logs"]:
+                shutil.copyfile(source / filename, target / filename)
             self.save(task, record["job"], path / "repo", record["origin"])
             print("Reused", task, "from", record["origin"]["run"], flush=True)
 
@@ -105,11 +122,13 @@ def replay(proof, state, commit, fingerprint, pin, tasks, prompts, parent):
             and context == settings(commit, pin, context["install"], context["cli"],
                                     context["model"], context["effort"], prompts, tasks, parent),
             "Stale or incomplete thread evidence")
+    require(file_hash(proof / "roles.md") == context["install"]["roles"], "Changed role table")
     ids = validate(attempt["probe"])
     for task in tasks:
         folder = proof / "candidates" / task
         record = read(folder, "accepted.json")
         require(record == data["tasks"][task] and record["task"] == task, "Changed task receipt")
+        require(record["logs"] == raw(proof / "raw" / task), "Changed event evidence")
         current = check_task(task, record["job"], folder / "repo", tasks, parent)
         require(not ids.intersection(current), "Reused thread or turn")
         ids.update(current)
