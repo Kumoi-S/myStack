@@ -17,7 +17,7 @@ import checkpoints
 import pstack_home
 import regressions
 import sandbox_pr
-from app_threads import Server, checkout_root
+from app_threads import Server, checkout_root, collect
 from delegation import InvalidDelegation
 from verify import Blocked, cli, files, git, oid, require, source
 
@@ -229,29 +229,30 @@ def dispatch(args, proof, account, commit, prompts, parent):
         with checkout_root() as tmp:
             install = pstack_home.profile(tmp, revision)
             print("Testing release", revision, install["tree"], flush=True)
-            with Server(tmp) as server:
+            evidence = proof / "raw" / "preflight" if args.action == "threads" else None
+            with Server(tmp, evidence) as server:
                 server.doctor(args.model, args.effort)
-                if args.action == "doctor":
-                    return
-                context = checkpoints.settings(commit, PIN, install, server.version, args.model,
-                                               args.effort, prompts, TASKS, parent)
-                state = sandbox_pr.create(proof, account, commit)
-                sandbox_pr.identify(account, state)
-                work = sandbox_pr.seed(proof, state, tmp, parent, TASKS)
-                attempt = checkpoints.Attempt(proof, context, state, server.probe_job, TASKS, parent)
-                if args.resume_from:
-                    attempt.restore(args.resume_from, args.redo)
-                pending = {t: folder for t, folder in work.items() if t not in attempt.jobs}
-                try:
-                    server.solve(pending, prompts, TASKS, args.model, args.effort,
-                                 lambda t, job: attempt.save(t, job, work[t]))
-                except InvalidDelegation:
-                    (proof / "invalid").touch()
-                    raise
+            if args.action == "doctor":
+                return
+            context = checkpoints.settings(commit, PIN, install, server.version, args.model,
+                                           args.effort, prompts, TASKS, parent)
+            shutil.copyfile(tmp / "home/AGENTS.md", proof / "roles.md")
+            state = sandbox_pr.create(proof, account, commit)
+            sandbox_pr.identify(account, state)
+            work = sandbox_pr.seed(proof, state, tmp, parent, TASKS)
+            attempt = checkpoints.Attempt(proof, context, state, server.probe_job, TASKS, parent)
+            if args.resume_from:
+                attempt.restore(args.resume_from, args.redo)
+            pending = {t: folder for t, folder in work.items() if t not in attempt.jobs}
+            try:
+                collect(pending, prompts, TASKS, context, attempt)
+            except InvalidDelegation:
+                (proof / "invalid").touch()
+                raise
             fingerprint = digest(candidates(proof / "candidates", parent))
             checkpoints.write(proof, "threads.json", dict(attempt=checkpoints.read(proof, "attempt.json"),
                                                          tasks=attempt.jobs, digest=fingerprint))
-            print("Review candidate SHA256", fingerprint)
+            print("Candidate SHA256", fingerprint)
     except BaseException:
         if state is not None:
             sandbox_pr.cleanup(account, state)

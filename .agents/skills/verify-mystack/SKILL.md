@@ -48,9 +48,11 @@ uv run --locked python "$v/verify.py" audit --ref $rev --run $id
 
 Follow the [seven-task procedure](features/pr.md). Only the coordinator uses GitHub. The `threads` command checks access and proves that Codex can write and independently review a file through **subagents v1** before it creates a repository.
 
-Require v1 for every implementation, repair and independent review. The parent must never edit task files. If delegation fails, stop and invalidate the whole run. Tell the user what failed and what help you need. Never switch to v2.
+Test the skill as written. Give it the original task, the requested outcome and the workspace limits. Leave the method to the skill. Have an independent reader [compare the recorded work with the release playbook](features/pr.md#check-how-pstack-solved-each-task) before running candidate code.
 
-Require `PASS threads`, `PASS suite`, `PASS pr` and `PASS regressions`. Report first attempts, repairs and reused results separately. A local pass alone cannot establish end-to-end coverage.
+Stop and invalidate the run if v1 is unavailable or a task lacks delegated work or independent inspection. Never switch to v2. Tell the user immediately when you need help. Give the failed action, what it prevented and the specific help needed.
+
+Require all four drives and the independent review to pass. Explain what the implementer changed, what another agent checked on that version, what failed and how it recovered. Separate first attempts, repairs and reused answers. State what the evidence cannot establish.
 
 ## Evidence
 

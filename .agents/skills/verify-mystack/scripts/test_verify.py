@@ -14,7 +14,7 @@ from types import SimpleNamespace
 import checkpoints
 import pstack_home
 import regressions
-from delegation import IDLE_SECONDS, TASK_SECONDS, InvalidDelegation, Trail, request, sha, validate
+from delegation import InvalidDelegation, request, sha, summarize, validate
 import sandbox_pr
 import suite
 import verify
@@ -143,16 +143,12 @@ class VerificationTests(unittest.TestCase):
         with self.assertRaises(verify.Blocked):
             fresh_thread(result, Path.cwd(), "other", "medium")
 
-    def test_worker_cleanup_and_desktop_runtime_failure(self):
+    def test_worker_cleanup_and_terminal_access_failure(self):
         with checkout_root() as root:
-            folder = root / "fixture"
-            sandbox_pr.checkout(folder, "example/test")
-            sandbox_pr.commit_files(folder, {"task/a": b"before"}, "initial")
             server = Server(root)
-            server.events.put(json.dumps(dict(method="item/completed", params=dict(
-                threadId="job", item=dict(type="commandExecution", status="failed",
-                aggregatedOutput="app runtime provisioning service is unavailable")))))
-            with self.assertRaisesRegex(verify.Blocked, "standalone"):
+            server.events.put(json.dumps(dict(method="error", params=dict(
+                error=dict(codexErrorInfo="unauthorized", message="Sign in")))))
+            with self.assertRaisesRegex(InvalidDelegation, "Sign in"):
                 server.receive(0)
         self.assertFalse(root.exists())
 
@@ -167,8 +163,10 @@ class VerificationTests(unittest.TestCase):
             self.assertIn('windows.sandbox="mxc"', command)
             self.assertNotIn("elevated", " ".join(command))
         text = request(b"original problem", ["a"])
-        self.assertIn("$poteto-mode", text)
-        self.assertTrue(text.endswith("\n\noriginal problem"))
+        self.assertEqual(text, (
+            "Use $poteto-mode for this task. Include an independent review of the final solution.\n"
+            "Keep the final diff to a. Stay in this checkout. Leave Git, GitHub and official tests "
+            "to the external verifier. No network or other projects.\n\noriginal problem"))
         for leak in ("spawn_agent", "worker.md", "swarm workers", "xhigh", "regression"):
             self.assertNotIn(leak, text)
 
@@ -183,145 +181,88 @@ class VerificationTests(unittest.TestCase):
                 suite.dispatch(args, Path(tmp), "account", "rev", {}, {})
             create.assert_not_called()
 
-    def test_failed_wait_records_the_call(self):
-        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()) as log:
-            root = Path(tmp)
-            trail = Trail("task", "parent", root, [])
-            trail.turn = "turn"
-            for status in ("completed", "failed"):
-                item = dict(type="collabAgentToolCall", tool="wait", id="call-id", status=status,
-                            senderThreadId="parent", receiverThreadIds=["child"],
-                            agentsStates={"child": {"status": "errored", "message": "error detail"}})
-                with self.assertRaises(InvalidDelegation):
-                    trail.tool("parent", "turn", item)
-            self.assertIn("call-id", log.getvalue())
-            self.assertIn("error detail", log.getvalue())
+    @staticmethod
+    def events(name):
+        def item(sender, **fields):
+            return dict(method="item/completed", params=dict(threadId=sender, turnId=sender + "-turn",
+                                                            item=fields))
 
-    def test_turn_identity_and_parent_only_answers(self):
+        def done(sender):
+            return dict(method="turn/completed", params=dict(threadId=sender,
+                        turn=dict(id=sender + "-turn", status="completed")))
+
+        for role in ("writer", "reviewer"):
+            child = name + "-" + role
+            yield item(name, type="collabAgentToolCall", tool="spawnAgent", senderThreadId=name,
+                       receiverThreadIds=[child], status="completed")
+            yield item(child, type="fileChange" if role == "writer" else "commandExecution",
+                       status="completed", exitCode=0)
+            yield item(child, type="agentMessage", phase="final_answer", text="reading instructions")
+            yield item(child, type="agentMessage", phase="final_answer", text="done")
+            yield done(child)
+        yield done(name)
+
+    def test_wait_ignores_worker_events_and_checks_only_the_requested_parent_turn(self):
         with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            (root / "a").write_text("starter")
-            server = Server(root)
-            trail = Trail("task", "parent", root, ["a"])
-            trail.turn = "turn"
-            server.owners[trail.thread] = trail
-            turn = dict(id="turn", status="completed")
-            with self.assertRaises(verify.Blocked):
-                server.observe("turn/completed", dict(threadId="unrelated", turn=turn))
-            with self.assertRaises(ValueError):
-                server.observe("turn/completed", dict(threadId="parent", turn=turn | {"id": "wrong"}))
-            server.observe("turn/completed", dict(threadId="parent", turn=turn))
-            with self.assertRaises(InvalidDelegation):
-                trail.finish()
-            with self.assertRaises(ValueError):
-                server.observe("turn/completed", dict(threadId="parent", turn=turn))
-            self.assertEqual(trail.deadline(), trail.progress + IDLE_SECONDS)
-            trail.progress += TASK_SECONDS
-            self.assertEqual(trail.deadline(), trail.start + TASK_SECONDS)
+            server = Server(Path(tmp))
+            for action in ("wait", "resumeAgent", "sendInput"):
+                server.events.put(json.dumps(dict(method="item/completed", params=dict(
+                    threadId="top", turnId="top-turn", item=dict(type="collabAgentToolCall",
+                    tool=action, status="failed" if action == "wait" else "completed")))))
+            server.events.put(json.dumps(dict(method="item/completed", params=dict(
+                threadId="top", turnId="top-turn", item=dict(type="fileChange", status="completed")))))
+            for event in self.events("top"):
+                server.events.put(json.dumps(event))
+            server.wait("top", "top-turn")
+            self.assertTrue(server.events.empty())
+            with patch("app_threads.time.monotonic", side_effect=[1, 1900]), patch.object(server, "send"):
+                with self.assertRaisesRegex(verify.Blocked, "limit"):
+                    server.wait("top", "other-turn")
+
+    def test_incomplete_turns_and_parent_only_answers_do_not_count(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "log"
+            events = list(self.events("test"))
+            for missing in (0, 1, 4, 5, 6, 9, 10):
+                path.write_text("\n".join(json.dumps(e) for i, e in enumerate(events) if i != missing))
+                with self.subTest(missing=missing), self.assertRaises((InvalidDelegation, ValueError)):
+                    records = summarize(path, "test", "test-turn")
+                    validate(dict(thread="test", turn="test-turn", status="completed", delegates=records))
 
     @staticmethod
-    def job(name, repairs=0, file_count=1):
-        before = [sha(b"starter")] * file_count
-        job = dict(thread=name, turn=name + "-turn", status="completed", initial=before, delegates=[])
-        for index in range(repairs + 1):
-            after = [sha(f"edit-{index}".encode())] * file_count
-            tag = "ACCEPT" if index == repairs else "REJECT"
-            for role in ("writer", "reviewer"):
-                writer = role == "writer"
-                child = f"{name}-{index}-{role}"
-                job["delegates"].append(dict(thread=child, turn=child + "-turn", completed=True,
-                    parent=name, parentTurn=job["turn"], reportTurn=child + "-turn", worked=True,
-                    edited=writer, checked=not writer, before=before if writer else after,
-                    after=after, verdict="" if writer else tag, report="done" if writer else tag))
-            before = after
-        job["final"] = after
-        return job
+    def job(name, file_count=1):
+        children = [dict(thread=name + "-" + role, turn=name + "-" + role + "-turn",
+                         model=None, effort=None, commands=[7] if role == "reviewer" else [],
+                         patches=[2] if role == "writer" else [], report="done",
+                         reportLine=4 if role == "writer" else 9) for role in ("writer", "reviewer")]
+        return dict(thread=name, turn=name + "-turn", status="completed",
+                    initial=[sha(b"starter")] * file_count, final=[sha(b"edit-0")] * file_count,
+                    delegates=children)
 
-    def test_independent_review_must_follow_the_last_edit(self):
-        validate(self.job("ok", 2))
-        for change in (dict(checked=False), dict(edited=True), dict(reportTurn='wrong'),
-                       dict(verdict="REJECT"), dict(turn="ok-turn"), dict(parentTurn="wrong"),
-                       dict(completed=False), dict(parent="other"), dict(report="")):
-            job = self.job("ok")
-            job["delegates"][-1].update(change)
-            with self.subTest(change=change), self.assertRaises(ValueError):
-                validate(job)
-        for index in (0, 2, 3):
-            job = self.job("ok", 1)
-            del job["delegates"][index]
-            with self.assertRaises(ValueError):
-                validate(job)
+    def test_probe_requires_an_independent_result_after_the_copy(self):
+        job = self.job("test") | {"probe": True}
         with self.assertRaises(ValueError):
-            validate(self.job("too-many", 3))
+            validate(job)
+        job["delegates"][1]["report"] = "Same contents.\nACCEPT"
+        validate(job)
+        job["delegates"][1]["commands"] = [1]
+        with self.assertRaises(ValueError):
+            validate(job)
 
-    def test_parent_command_must_leave_the_answer_unchanged(self):
+    def test_raw_logs_cannot_change_before_reuse(self):
         with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp).resolve()
-            source = root / "answer"
-            source.write_text("starter")
-            server = Server(root)
-            server.owners["top"] = Trail("case", "top", root, ["answer"])
-            data = dict(threadId="top", turnId="turn",
-                        item=dict(type="commandExecution", id="shell", status="completed"))
-            server.observe("item/started", data)
-            server.observe("item/completed", data)
-            server.observe("item/started", data)
-            source.write_text("parent edit")
-            with self.assertRaises(InvalidDelegation):
-                server.observe("item/completed", data)
-            with self.assertRaises(InvalidDelegation):
-                server.observe("item/completed", data)
-
-    def test_v1_events_bind_each_report_to_its_own_task(self):
-        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
             root = Path(tmp)
-            target = root / "a"
-            target.write_text("starter")
-            server = Server(root)
-            trail = Trail("task", "parent", root, ["a"])
-            trail.turn = "turn"
-            server.owners["parent"] = trail
-
-            def tool(sender, kind, **kwargs):
-                server.observe("item/completed", dict(threadId=sender, turnId="turn",
-                               item=dict(type=kind, status="completed", **kwargs)))
-
-            def collab(action, receiver, **kwargs):
-                tool("parent", "collabAgentToolCall", tool=action, senderThreadId="parent",
-                     receiverThreadIds=[receiver], **kwargs)
-
-            for child, report in (("writer", "done"), ("review", "looks good\nACCEPT")):
-                collab("spawnAgent", child)
-                if child == "writer":
-                    target.write_text("fix")
-                    tool(child, "fileChange")
-                else:
-                    tool(child, "commandExecution", exitCode=0)
-                with self.assertRaises(InvalidDelegation):
-                    trail.finish()
-                server.observe("item/completed", dict(threadId=child, turnId=child + "-turn",
-                               item=dict(type="agentMessage", phase="final_answer", text=report)))
-                server.observe("turn/completed", dict(threadId=child,
-                               turn=dict(id=child + "-turn", status="completed")))
-                if child == "writer":
-                    collab("wait", child, agentsStates={child: dict(status="completed", message=report)})
-            server.observe("turn/completed", dict(threadId="parent", turn=dict(id="turn", status="completed")))
-            job = trail.finish()
-            self.assertEqual(job["delegates"][-1]["verdict"], "ACCEPT")
-            self.assertFalse(job["delegates"][-1]["waited"])
-            with self.assertRaises(InvalidDelegation):
-                collab("wait", "review", agentsStates={"review": dict(status="completed", message="REJECT")})
-            target.write_text("unreviewed")
-            with self.assertRaises(ValueError):
-                trail.finish()
-            with self.assertRaises(InvalidDelegation):
-                tool("parent", "fileChange")
+            self.raw(root, "case")
+            folder = root / "raw/case"
+            prior = checkpoints.raw(folder)
+            (folder / "events.jsonl").write_text("")
+            self.assertNotEqual(checkpoints.raw(folder), prior)
 
     def test_resume_requires_matching_inputs_and_intact_receipts(self):
         tasks = {"one": (("a",), {}), "two": (("b",), {})}
         parent = {"one/a": b"starter", "two/b": b"starter"}
         prompts = dict(one=b"first", two=b"second")
-        context = checkpoints.settings("rev", "pin", {"tree": "release"}, "cli",
+        context = checkpoints.settings("rev", "pin", {"tree": "release", "roles": sha(b"roles")}, "cli",
                                        "sol", "high", prompts, tasks, parent)
         state = dict(revision="rev", id=1, refs={"main": "seed"})
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
@@ -330,6 +271,7 @@ class VerificationTests(unittest.TestCase):
             def start(name, context=context):
                 path = root / name
                 path.mkdir()
+                (path / "roles.md").write_bytes(b"roles")
                 return checkpoints.Attempt(path, context, state, self.job(name), tasks, parent)
 
             def save(attempt, task, filename):
@@ -337,6 +279,7 @@ class VerificationTests(unittest.TestCase):
                 folder.mkdir()
                 (folder / filename).write_bytes(b"edit-0")
                 with (attempt.proof / "threads.txt").open("a") as log, contextlib.redirect_stdout(log):
+                    self.raw(attempt.proof, task)
                     attempt.save(task, self.job(task), folder)
 
             old = start("old")
@@ -372,6 +315,16 @@ class VerificationTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 checkpoints.replay(path, state, *args)
 
+    @staticmethod
+    def raw(proof, task):
+        folder = proof / "raw" / task
+        folder.mkdir(parents=True)
+        (folder / "request.json").write_text("{}")
+        (folder / "stderr.txt").write_text("")
+        with (folder / "events.jsonl").open("w") as out:
+            for event in VerificationTests.events(task):
+                print(json.dumps(event), file=out)
+
     def test_seven_task_dispatch_and_pr_gates_with_simulated_services(self):
         tasks = suite.TASKS
         parent = {f"{t}/{n}": b"starter" for t, (names, _) in tasks.items() for n in names}
@@ -387,16 +340,21 @@ class VerificationTests(unittest.TestCase):
                 folder.mkdir()
             return work
 
-        def solve(work, prompts, tasks, model, effort, save):
-            for task, folder in reversed(list(work.items())):
-                job = self.job(task, file_count=len(tasks[task][0]))
-                for name in tasks[task][0]:
-                    (folder / name).write_bytes(b"edit-0")
-                save(task, job)
+        def profile(root, revision):
+            (root / "home").mkdir()
+            (root / "home/AGENTS.md").write_bytes(b"roles")
+            return dict(tree="tree", roles=sha(b"roles"), release=revision)
+
+        def solve(task, folder, original, names, model, effort):
+            for name in names:
+                (folder / name).write_bytes(b"edit-0")
+            self.raw(Path(".agents/verify-mystack/simulated"), task)
+            return self.job(task, file_count=len(names))
 
         with tempfile.TemporaryDirectory() as tmp, contextlib.chdir(tmp), \
                 contextlib.redirect_stdout(io.StringIO()), patch("suite.Server") as server, \
-                patch("suite.oid"), patch("suite.pstack_home.profile", return_value={"tree": "tree"}), \
+                patch("suite.oid", return_value="rev"), patch("suite.pstack_home.profile", side_effect=profile), \
+                patch("app_threads.profile", side_effect=profile), patch("app_threads.Server") as worker, \
                 patch("suite.inputs", return_value=(prompts, parent, {})), patch("suite.tools"), \
                 patch("suite.shutil.which", return_value="codex"), patch("sandbox_pr.preflight"), \
                 patch("sandbox_pr.create", return_value=state), patch("sandbox_pr.identify"), \
@@ -407,10 +365,17 @@ class VerificationTests(unittest.TestCase):
             proof.mkdir(parents=True)
             runner = server.return_value.__enter__.return_value
             runner.probe_job, runner.version = self.job("probe"), "version"
-            runner.solve.side_effect = solve
+            worker.return_value.__enter__.return_value.version = "version"
+            worker.return_value.__enter__.return_value.solve.side_effect = solve
             suite.check(args, "rev")
+            self.assertEqual(worker.call_count, 7)
+            self.assertEqual(len({call.args[1] for call in worker.call_args_list}), 7)
             (proof / "threads.txt").write_text("PASS threads\n")
             args.action = "suite"
+            args.reviewed = "wrong"
+            with self.assertRaises(ValueError):
+                suite.check(args, "rev")
+            exercise.assert_not_called()
             args.reviewed = checkpoints.read(proof, "threads.json")["digest"]
             suite.check(args, "rev")
             exercise.assert_called_once()

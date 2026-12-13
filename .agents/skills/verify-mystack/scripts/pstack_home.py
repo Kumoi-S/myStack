@@ -63,7 +63,7 @@ def profile(root, revision):
     if os.name == "nt":
         text += '\n[windows]\nsandbox = "mxc"\n'
     (home / "config.toml").write_text(text, encoding="utf8")
-    (home / "AGENTS.md").write_text(table, encoding="utf8")
+    (home / "AGENTS.md").write_bytes(table.encode())
     tree = install(home, revision)
     if (source / "auth.json").is_file():
         try:
