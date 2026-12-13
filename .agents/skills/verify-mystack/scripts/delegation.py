@@ -118,8 +118,14 @@ class Trail:
             return
         if sender != self.thread or item["senderThreadId"] != sender or turn != self.turn:
             raise InvalidDelegation("Unexpected delegation outside the active parent turn")
-        if item["status"] != "completed":
-            raise InvalidDelegation(f"{self.task}: v1 {item['tool']} failed. Check model and subagent access.")
+        states = item.get("agentsStates") or {}
+        if item["status"] != "completed" or any(
+                state["status"] in ("errored", "notFound", "shutdown", "interrupted")
+                for state in states.values()):
+            print("Failed v1 call", self.task, sender, turn, item.get("id"), item["tool"],
+                  item["status"], item.get("receiverThreadIds"), states, flush=True)
+            raise InvalidDelegation(f"{self.task}: v1 {item['tool']} failed. "
+                                    "Stop and report the failed call. See threads.txt for details.")
         if item["tool"] == "spawnAgent":
             if len(item["receiverThreadIds"]) != 1:
                 raise InvalidDelegation("Missing or ambiguous delegate")
@@ -134,7 +140,7 @@ class Trail:
         if item["tool"] in ("sendInput", "resumeAgent"):
             raise InvalidDelegation(f"{self.task}: expected fresh delegates")
         if item["tool"] == "wait":
-            for key, state in item["agentsStates"].items():
+            for key, state in states.items():
                 require(key in self.children, "Unrelated delegate")
                 if state["status"] != "completed":
                     continue

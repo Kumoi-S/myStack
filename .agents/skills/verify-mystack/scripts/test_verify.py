@@ -183,6 +183,20 @@ class VerificationTests(unittest.TestCase):
                 suite.dispatch(args, Path(tmp), "account", "rev", {}, {})
             create.assert_not_called()
 
+    def test_failed_wait_records_the_call(self):
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()) as log:
+            root = Path(tmp)
+            trail = Trail("task", "parent", root, [])
+            trail.turn = "turn"
+            for status in ("completed", "failed"):
+                item = dict(type="collabAgentToolCall", tool="wait", id="call-id", status=status,
+                            senderThreadId="parent", receiverThreadIds=["child"],
+                            agentsStates={"child": {"status": "errored", "message": "error detail"}})
+                with self.assertRaises(InvalidDelegation):
+                    trail.tool("parent", "turn", item)
+            self.assertIn("call-id", log.getvalue())
+            self.assertIn("error detail", log.getvalue())
+
     def test_turn_identity_and_parent_only_answers(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -206,11 +220,11 @@ class VerificationTests(unittest.TestCase):
             self.assertEqual(trail.deadline(), trail.start + TASK_SECONDS)
 
     @staticmethod
-    def job(name, repairs=0):
-        before = [sha(b"starter")]
+    def job(name, repairs=0, file_count=1):
+        before = [sha(b"starter")] * file_count
         job = dict(thread=name, turn=name + "-turn", status="completed", initial=before, delegates=[])
         for index in range(repairs + 1):
-            after = [sha(f"edit-{index}".encode())]
+            after = [sha(f"edit-{index}".encode())] * file_count
             tag = "ACCEPT" if index == repairs else "REJECT"
             for role in ("writer", "reviewer"):
                 writer = role == "writer"
@@ -357,6 +371,58 @@ class VerificationTests(unittest.TestCase):
                 start("tampered").restore("fresh", [])
             with self.assertRaises(ValueError):
                 checkpoints.replay(path, state, *args)
+
+    def test_seven_task_dispatch_and_pr_gates_with_simulated_services(self):
+        tasks = suite.TASKS
+        parent = {f"{t}/{n}": b"starter" for t, (names, _) in tasks.items() for n in names}
+        prompts = {t: b"original" for t in tasks}
+        state = dict(revision="rev", id=3, refs={"main": "base"})
+        args = SimpleNamespace(action="threads", run="simulated", model="sol", effort="high",
+                               release_ref=None, redo=[], resume_from=None, jest="jest")
+
+        def seed(proof, state, root, parent, tasks):
+            checkpoints.write(proof, "repo.json", state)
+            work = {t: root / t for t in tasks}
+            for folder in work.values():
+                folder.mkdir()
+            return work
+
+        def solve(work, prompts, tasks, model, effort, save):
+            for task, folder in reversed(list(work.items())):
+                job = self.job(task, file_count=len(tasks[task][0]))
+                for name in tasks[task][0]:
+                    (folder / name).write_bytes(b"edit-0")
+                save(task, job)
+
+        with tempfile.TemporaryDirectory() as tmp, contextlib.chdir(tmp), \
+                contextlib.redirect_stdout(io.StringIO()), patch("suite.Server") as server, \
+                patch("suite.oid"), patch("suite.pstack_home.profile", return_value={"tree": "tree"}), \
+                patch("suite.inputs", return_value=(prompts, parent, {})), patch("suite.tools"), \
+                patch("suite.shutil.which", return_value="codex"), patch("sandbox_pr.preflight"), \
+                patch("sandbox_pr.create", return_value=state), patch("sandbox_pr.identify"), \
+                patch("sandbox_pr.seed", side_effect=seed), patch("sandbox_pr.cleanup") as cleanup, \
+                patch("suite.exercise") as exercise, patch("suite.require_local") as local, \
+                patch("sandbox_pr.private_pr") as pr:
+            proof = Path(".agents/verify-mystack") / args.run
+            proof.mkdir(parents=True)
+            runner = server.return_value.__enter__.return_value
+            runner.probe_job, runner.version = self.job("probe"), "version"
+            runner.solve.side_effect = solve
+            suite.check(args, "rev")
+            (proof / "threads.txt").write_text("PASS threads\n")
+            args.action = "suite"
+            args.reviewed = checkpoints.read(proof, "threads.json")["digest"]
+            suite.check(args, "rev")
+            exercise.assert_called_once()
+            args.action = "pr"
+            suite.check(args, "rev")
+            local.assert_called_once_with(proof, "rev", args.reviewed)
+            pr.assert_called_once()
+            cleanup.assert_called_once()
+            (proof / "invalid").touch()
+            with self.assertRaises(ValueError):
+                suite.check(args, "rev")
+            pr.assert_called_once()
 
     def test_extra_checks_require_both_success_markers(self):
         head = {"04-python-feature-pagination/store.py": b"", "05-typescript-scratch-task-queue/task_queue.js": b""}
