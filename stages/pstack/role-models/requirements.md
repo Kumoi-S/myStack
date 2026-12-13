@@ -1,10 +1,10 @@
 # Set pstack models by role
 
-Start from the tree with local workers. Keep the author's role names, budget rules and per-role overrides. Use the nine defaults in [setup step 5](../setup-worksheet/worksheet.md#5-confirm-and-save) throughout pstack.
+Start from the tree with local workers. Keep the author's role names, budget rules and per-role overrides. Use the nine [role defaults](../setup-worksheet/requirements.md#role-defaults) throughout pstack.
 
 ## Setup
 
-Run the [setup worksheet](../setup-worksheet/requirements.md) on `skills/setup-pstack/` as part of this stage. Put the verified skill in the working tree. The worksheet translates the always-applied rule into a pstack block in the user's `$CODEX_HOME/AGENTS.md`. Only setup can edit that block, and only after the user confirms it.
+Apply the [setup changes](../setup-worksheet/requirements.md) to the upstream `skills/setup-pstack/` before adapting callers. Only setup can edit the pstack block in the user's `$CODEX_HOME/AGENTS.md`, and only after the user confirms it.
 
 ## Dispatch
 
