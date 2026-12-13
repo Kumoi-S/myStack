@@ -1,6 +1,7 @@
 """Check v1 delegation from app-server events, never from a coordinator's claims."""
 import hashlib
 import time
+from pathlib import Path
 
 from verify import Blocked, require
 
@@ -18,12 +19,17 @@ def sha(data):
 
 
 def request(prompt, editable):
-    return (f"Use $poteto-mode to complete this task. I want delegated implementation and "
-            "an independent read-only review of the finished work. Have the reviewer end their "
-            "own report with ACCEPT or REJECT. Resolve in-scope defects before delivery.\n"
+    return (f"Use $poteto-mode to complete this task. Coordinate read-only. Delegate all edits, "
+            "including repairs. I need an independent read-only review of the finished work. "
+            "Have the reviewer end their own report with ACCEPT or REJECT. Resolve in-scope defects.\n"
             f"Stay in this checkout. Only change {', '.join(editable)}. Local functional checks "
             "are welcome. Leave no scratch files. The coordinator owns Git, GitHub, make test "
             "and the official tests. No network or other projects.\n\n" + prompt.decode())
+
+
+def verdict(report):
+    tag = report.strip().split("\n")[-1].strip(" *.\x60").upper()
+    return tag if tag in ("ACCEPT", "REJECT") else ""
 
 
 def validate(job):
@@ -48,7 +54,8 @@ def validate(job):
             writers += 1
             repairs += int(rejected)
             rejected = accepted = False
-        elif child["verdict"]:
+        elif child["verdict"] or verdict(child["report"]):
+            require(child["verdict"] == verdict(child["report"]), "Mismatched reviewer verdict")
             require(writers and child["checked"] and not child["edited"]
                     and child["after"] == current, "Reviewer did not inspect the latest solution")
             if child["verdict"] == "REJECT":
@@ -70,7 +77,12 @@ class Trail:
         self.rejections = 0
 
     def snapshot(self):
-        return [sha((self.cwd / name).read_bytes()) for name in self.editable]
+        result = []
+        for name in self.editable:
+            path = self.cwd / name
+            require(path.resolve() == path and path.stat().st_nlink == 1, "Redirected task file")
+            result.append(sha(path.read_bytes()))
+        return result
 
     def deadline(self):
         return min(self.start + TASK_SECONDS, self.progress + IDLE_SECONDS)
@@ -79,7 +91,8 @@ class Trail:
         if item["type"] in ("commandExecution", "fileChange"):
             if sender == self.thread:
                 if item["type"] == "fileChange" and item["status"] == "completed":
-                    raise InvalidDelegation(f"{self.task}: coordinator edited files directly")
+                    names = [Path(change["path"]).name for change in item.get("changes", [])]
+                    raise InvalidDelegation(f"{self.task}: coordinator edited {names} directly")
                 return
             child = self.children[sender]
             if item["status"] == "completed":
@@ -94,8 +107,11 @@ class Trail:
         if item["status"] != "completed":
             raise InvalidDelegation(f"{self.task}: v1 {item['tool']} failed. Check model and subagent access.")
         if item["tool"] == "spawnAgent":
+            if len(item["receiverThreadIds"]) != 1:
+                raise InvalidDelegation("Missing or ambiguous delegate")
             child, = item["receiverThreadIds"]
-            require(child and child not in self.children, "Repeated delegate")
+            if not child or child in self.children:
+                raise InvalidDelegation("Missing or repeated delegate")
             self.children[child] = dict(thread=child, parent=sender, parentTurn=turn,
                                         model=item.get("model"), effort=item.get("reasoningEffort"),
                                         before=self.snapshot(), completed=False, collected=False,
@@ -113,13 +129,13 @@ class Trail:
                     continue
                 child["collected"] = True
                 child["report"] = (state.get("message") or "").strip()
-                tag = child["report"].split("\n")[-1].strip(" *.\x60").upper()
+                tag = verdict(child["report"])
                 if tag in ("ACCEPT", "REJECT") and child["before"] == child.get("after"):
                     child["verdict"] = tag
                     self.rejections += int(tag == "REJECT")
 
     def finish(self):
-        if not self.children or not all(c["completed"] and c["collected"] for c in self.children.values()):
+        if not self.done or not self.children or not all(c["completed"] and c["collected"] for c in self.children.values()):
             raise InvalidDelegation(f"{self.task}: missing v1 subagent results. Report this invalid run.")
         job = dict(thread=self.thread, turn=self.turn, status="completed", initial=self.initial,
                    final=self.snapshot(), delegates=list(self.children.values()),
