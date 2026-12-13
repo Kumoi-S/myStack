@@ -1,18 +1,16 @@
-# Check the setup worksheet
+# Check setup
 
-Compare the input and generated skill. Confirm both invocation settings and the input's model lookup, role file and save format. Follow the link from `poteto-mode` to `#5-confirm-and-save`. Check all nine role names against the caller. Only the body of `SKILL.md` may change. Record the input and result IDs and the cases checked.
-
-Use a disposable profile for conversation tests. Keep real model choices and transcripts out of the release.
+Compare the input and rendered skill. Check the header, adapter, invocation settings, optional offers and all nine role names. Compare every default and list position with [step 5](worksheet.md#5-confirm-and-save). Record the input and result IDs. Use a disposable profile for conversation tests.
 
 | Case | Expected behavior |
 | --- | --- |
-| First run or legacy rule | One reply contains a blank budget, nine blank choices, jobs, list sizes and an available-model table with `auto`. No separate poll, coded choices or presets. |
-| Different catalogs | Exact model IDs stay distinct. Show which efforts the service and caller support. Restrict local workers to pairs the CLI also supports. |
-| Partial answer | Keep the completed cells. Ask for all remaining corrections together. Do not save. |
-| Budget change | A base of `xhigh` with `medium` gives `high` twice in a row. Reject an unsupported result. A supported `max` stays unchanged with `large` and needs a new choice for a reduction. |
-| Panel choices | Require two runners, two reviewers and one explicit judge. Repeating a model can fill seats. It cannot satisfy a distinct-model requirement. A route change cannot make a judge independent. |
-| No eligible judge | Explain the ordinary arena skip and the blind evaluation block. Reject parent aliases in the judge pool. |
-| Confirm, edit, cancel | Confirm the complete table before saving. Preserve ordered entries and explicit aliases. Read the file back. An edit needs fresh confirmation. Cancellation leaves prior bytes intact. |
-| New session | Trace the first lookup to the saved role file and the selected Run values. Setup never edits global instructions or hooks. Optional verification offers come after saving. |
+| First setup | Ask for the budget in chat and end the turn. After the reply, show the proposed jobs, models and available choices including `auto`. Ask one question and wait. No question tool or shorthand. |
+| Budget change | At large, medium and small, Astra starts at xhigh, high and medium for a feature. The swarm starts at high, medium and low. Repeating a budget keeps the same choices. |
+| Service levels | DeepSeek Flash and GLM use max for the top step, high one step down and low when medium is missing. Reject max for Astra. No level above xhigh appears on the budget ladder. |
+| Edits | Preserve list order, aliases and unaffected roles. Show any same-family adjustment. Ask for one unresolved choice at a time. Never probe inheritance. |
+| Existing choices | Retain overrides from the block. A deleted line uses its default. Offer a confirmed legacy table only if the block is absent. Leave the old file intact. |
+| Save | Confirm the entire proposal. Create or replace one marked block. Repeat and compare bytes outside the block, including RTK. Never append a skill search rule. |
+| Stop | Cancellation, silence, malformed markers or a changed proposal without fresh confirmation leave all files untouched. |
+| New session | Check the saved lines against the caller rules. Offer each missing verification skill separately after a successful save. |
 
-Report a preview or source inspection as such. It cannot establish live behavior or authorize a release.
+Report a preview as a preview. It does not establish live behavior or authorize a release.
