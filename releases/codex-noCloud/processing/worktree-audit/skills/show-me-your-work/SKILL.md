@@ -66,7 +66,7 @@ Correct the log, not the story. The audit never edits or removes a row, even an 
 
 ## Cross-model review of the trail
 
-Before handing back, apply the [dispatch checks](../poteto-mode/SKILL.md#subagents). Use the first confirmed pair in `arena cross-judge pool` whose vendor you can verify differs from the vendor of the model that did the work. If none qualifies, pause for a choice in `$setup-pstack`. Never substitute self-review. Give the reviewer the audit trail and transcript. Ask it to flag risks for the user without redoing the work.
+Before handing back, apply the [dispatch checks](../poteto-mode/SKILL.md#subagents). Use the first eligible pair in `arena cross-judge pool` whose vendor you can verify differs from the vendor of the model that did the work. If none qualifies, pause for a choice in `$setup-pstack`. Never substitute self-review. Give the reviewer the audit trail and transcript. Ask it to flag risks for the user without redoing the work.
 
 - Decisions logged with weak or absent evidence.
 - Verification steps skipped or claimed without proof in the transcript.
