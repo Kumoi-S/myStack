@@ -119,7 +119,7 @@ class Server:
             item = data["item"]
             if "runtime provisioning service is unavailable" in (item.get("aggregatedOutput") or ""):
                 raise Blocked("Use standalone Codex CLI on PATH")
-        if method in ("turn/completed", "item/completed"):
+        if method in ("turn/completed", "item/started", "item/completed"):
             self.observe(method, data)
         return None
 
@@ -131,6 +131,11 @@ class Server:
                 raise InvalidDelegation("Unknown turn completion")
             return
         if trail.thread in self.cancelled:
+            return
+        if method == "item/started":
+            item = data["item"]
+            if sender == trail.thread and item["type"] == "commandExecution":
+                trail.commands[item["id"]] = trail.snapshot()
             return
         trail.progress = time.monotonic()
         if method == "item/completed":
@@ -150,9 +155,7 @@ class Server:
                     "Wrong or repeated parent turn")
             trail.done = True
         else:
-            child = trail.children[sender]
-            require(not child["completed"], "Repeated child turn")
-            child.update(turn=turn["id"], completed=True, after=trail.snapshot())
+            trail.complete_child(sender, turn["id"])
 
     def call(self, method, **params):
         self.serial += 1
@@ -216,9 +219,15 @@ class Server:
             self.owners[thread] = pending[task] = trail
         for task, trail in pending.items():
             prompt = request(prompts[task], tasks[task][0])
-            result = self.call("turn/start", threadId=trail.thread, model=model, effort=effort,
-                               input=[{"type": "text", "text": prompt},
-                                      {"type": "skill", "name": "poteto-mode", "path": str(self.skill)}])
+            if task == "preflight":
+                prompt = ("This is a sandbox probe. Use exactly one writer and one independent "
+                          "read-only reviewer. Stay read-only yourself. The reviewer must run a "
+                          "command and end their own report with ACCEPT or REJECT. Collect both "
+                          "reports before returning. " + prompts[task].decode())
+            inputs = [{"type": "text", "text": prompt}]
+            if task != "preflight":
+                inputs.append({"type": "skill", "name": "poteto-mode", "path": str(self.skill)})
+            result = self.call("turn/start", threadId=trail.thread, model=model, effort=effort, input=inputs)
             trail.turn = result["turn"]["id"]
             require(trail.turn, "Missing turn ID")
             print("Started", task, trail.thread, trail.turn, flush=True)
