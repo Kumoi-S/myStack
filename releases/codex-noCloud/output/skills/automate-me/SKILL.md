@@ -14,7 +14,7 @@ Look for patterns in recent conversations (step 1). Use `$create-skill` to draft
 
 ### 0. Check for an existing skill
 
-Look recursively for `.agents/skills/**/*-mode/SKILL.md` and `~/.agents/skills/*-mode/SKILL.md` matching the user's handle. Mode skills can live in a personal category directory (`.agents/skills/<handle>/`), not only at the top level. If one exists and the user has not already asked for an update, confirm their intent with `request_user_input_async`. If it is unavailable, ask in chat.
+Look recursively for `.agents/skills/**/*-mode/SKILL.md` and `~/.agents/skills/*-mode/SKILL.md` matching the user's handle. Mode skills can live in a personal category directory (`.agents/skills/<handle>/`), not only at the top level. If one exists, confirm intent with `request_user_input_async` (unless they already said "update my skill" or similar):
 
 - Update the existing skill (default for repeat runs)
 - Start fresh (rare, ask why before doing it)
@@ -26,13 +26,9 @@ Update mode changes the rest of the flow:
 
 ### 1. Mine their history
 
-Page through `list_threads` with `mode: "history"` separately for active threads (`archived: false`) and archived threads (`archived: true`). Pass each `nextCursor` as `cursor` until no pages remain. Filter by the active workspace and date range before reading any threads or assigning work.
+Use `list_threads` with `mode: "history"` for active (`archived: false`) and archived (`archived: true`) threads separately. Before dispatching readers, filter the thread IDs by the active workspace and date range.
 
-Split recent history into slices, for example three slices over the last 2–4 weeks. Apply the [dispatch checks](../poteto-mode/SKILL.md#subagents). Launch one subagent per slice in parallel with the confirmed `judgment and prose` choice. Give each reader only the filtered thread IDs for its slice.
-
-Tell each reader to call `read_thread` for every assigned `threadId`. Set `includeOutputs: true` and `maxOutputCharsPerItem: 20000` on every `read_thread` call. On each turn page, pass each `nextItemCursor` as `itemCursor` until you have all items. Use `nextCursor` as `cursor` to read every turn page. Treat any item that remains truncated as incomplete evidence.
-
-Ask each reader for a short, structured list of patterns with evidence pointers. Look for these signals.
+Survey recent agent conversations within that scope for recurring patterns. Run multiple parallel subagents across slices of history (e.g. last 2-4 weeks, split into 3 slices so each has enough material). Apply the [dispatch checks](../poteto-mode/SKILL.md#subagents) and use the resolved `judgment and prose` choice for each analysis. Each subagent reads transcripts with `read_thread` using the filtered thread IDs the parent supplies for its slice. Pass each assigned `threadId`. Set `includeOutputs: true` and `maxOutputCharsPerItem: 20000`. Use `cursor` for turn pages and `itemCursor` for item pages. Treat truncated output as incomplete evidence. Ask each reader to look for the signals below and return a short structured list of patterns with evidence pointers. Default signals worth hunting:
 
 - Response preferences (length, tone, format, "dumb it down" corrections)
 - Delegation habits (subagents, models, specialized workflows, parallelism)
@@ -45,9 +41,9 @@ Cross-check across slices before elevating a signal. Patterns seen in 2+ slices 
 
 ### 2. Ask the user directly
 
-Mining misses preferences the user hasn't expressed yet. Run the category survey in chat. Ask one or two questions with 4–6 options each. Let the user select multiple answers.
+Mining misses intent that hasn't come up yet. Ask one or two category questions in chat. Let the user select multiple answers from 4–6 options per question.
 
-Start broad ("Which areas matter most?"), then follow up on the selected areas with specific options. End with one open question about anything the options missed.
+Start broad ("Which areas matter most?"), then follow up on selected areas with specific options. After the structured rounds, one free-form chat question catches anything the options missed.
 
 Don't dump 20 questions.
 
@@ -106,3 +102,4 @@ Ask the user whether the draft reflects how they work and what it misses. Revise
 
 - For a task-specific skill, use `$create-skill` directly. Skip transcript mining.
 - User wants to capture one narrow workflow (e.g. "how I write commit messages"). That's a regular skill, not a mode skill.
+

@@ -12,7 +12,7 @@ If the scope is ambiguous, state your interpretation and explore. The user can r
 
 ## 1. Explain
 
-Apply the [dispatch checks](../poteto-mode/SKILL.md#subagents) and use the confirmed `judgment and prose` choice. Dispatch to one read-only `generalPurpose` subagent to explore and explain in one pass. Use the default subagent for `generalPurpose`. Give it the user's question and this brief:
+Apply the [dispatch checks](../poteto-mode/SKILL.md#subagents) and use the resolved `judgment and prose` choice. Dispatch to one read-only `generalPurpose` subagent to explore and explain in one pass. Use the default subagent for `generalPurpose`. Give it the user's question and this brief:
 
 > You are writing an architectural explanation for a senior engineer. Explore the codebase and write an explanation that a senior engineer unfamiliar with this area could read and walk away with a solid mental model. They should understand the architecture well enough to start working in it confidently. You have read-only access to the codebase.
 

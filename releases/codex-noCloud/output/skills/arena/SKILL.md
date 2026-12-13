@@ -14,20 +14,20 @@ Every candidate gets the same prompt, so the prompt is the contract.
 
 1. State the artifact each candidate is producing.
 2. Derive the rubric, 3-6 concrete gradeable criteria for what success looks like on *this* task. It is the picker's tool in Phase D. Candidates only see the task.
-3. At the first role lookup each session, read `$CODEX_HOME/pstack-models.md`. `$CODEX_HOME` defaults to `~/.codex`. Get `arena runners` and `arena cross-judge pool` from that file. Apply the [dispatch checks](../poteto-mode/SKILL.md#subagents) to both lists before fan-out. If either list is missing, unconfirmed or unavailable, stop and point to `$setup-pstack`. Keep one runner per entry in order, at least two. Repeated choices and explicit parent aliases each count as a seat.
+3. Resolve `arena runners` and `arena cross-judge pool` from the global pstack block or their defaults. Apply the [dispatch checks](../poteto-mode/SKILL.md#subagents) to both lists before fan-out. Keep one runner per entry in order, at least two. Repeated choices and parent aliases each count as a seat. Use more seats for different design directions. Repeat a model for generation-heavy work. Identify the family by the longest known model prefix after removing the routing prefix for comparison only. Otherwise use the text before the first hyphen. Keep the full ID for dispatch.
 4. Give each candidate its own output location (a git worktree where possible, otherwise `<os.tmpdir>/arena-<slug>/candidate-<n>/` under the operating system's temporary directory), per `$principle-separate-before-serializing-shared-state`.
 
 ## Phase B: Fan out
 
-Launch all N runners in one message. Pass each confirmed `Run` pair unchanged to `spawn_agent`. For an explicit `auto` or `inherit-parent`, keep the agent type. Leave the model and effort unset only if the runner will inherit both from the parent. Otherwise pass the parent's actual pair. Stop if you cannot verify or use that pair. Give each runner the task, the path to the shared grounding and its own output path. Ask for the artifact and a short rationale naming the alternatives it considered and rejected.
+Use `spawn_agent` to launch all N runners in one message. Keep each seat's own effort. For `auto` or `inherit-parent`, keep the agent type and omit model and effort, including on retries. Give each runner the task, the path to the shared grounding and its own output path. Ask for the artifact and a short rationale naming the alternatives it considered and rejected.
 
-If a launched candidate produces no output, proceed with N-1 and note the dropout. A rejected model or effort is a setup error. Stop and point to `$setup-pstack`.
+If a launched candidate produces no output, proceed with N-1 and note the dropout. If a caller rejects a pair, follow the dispatch checks before retrying.
 
 ## Phase C: Cross-judge
 
-After Phase B, check the confirmed `arena cross-judge pool` in order. Compare the actual model vendors with the parent's vendor. Use the first pair you can verify is from another vendor. Never use a parent alias or a same-vendor judge. If the pool is valid but you cannot establish an independent vendor, skip the judge and say why. A missing or rejected choice blocks dispatch and requires `$setup-pstack`.
+After Phase B, check the `arena cross-judge pool` in order. Compare model vendors, not routing services. Use the first eligible judge from a different vendor than the parent. Never use a parent alias. If no judge qualifies, explain why and ask the user for another choice. Skip the judge only if the user explicitly waives this optional second opinion.
 
-Use `spawn_agent` to launch one read-only judge with that pair unchanged. While you read in Phase D, the judge scores each candidate by path label against each rubric criterion and recommends a base.
+Use `spawn_agent` to launch one read-only judge with that pair. While you read in Phase D, the judge scores each candidate by path label against each rubric criterion and recommends a base.
 
 ## Phase D: Pick a base
 
