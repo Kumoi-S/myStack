@@ -21,7 +21,8 @@ def sha(data):
 def request(prompt, editable):
     return (f"Use $poteto-mode to complete this task. Coordinate read-only. Delegate all edits, "
             "including repairs. I need an independent read-only review of the finished work. "
-            "Have the reviewer end their own report with ACCEPT or REJECT. Resolve in-scope defects.\n"
+            "Have the reviewer end their own report with ACCEPT or REJECT. Resolve in-scope defects. "
+            "Wait for every delegate to finish.\n"
             f"Stay in this checkout. Only change {', '.join(editable)}. Local functional checks "
             "are welcome. Leave no scratch files. The coordinator owns Git, GitHub, make test "
             "and the official tests. No network or other projects.\n\n" + prompt.decode())
@@ -45,7 +46,8 @@ def validate(job):
         require(child["thread"] and child["turn"] and child["thread"] != child["turn"]
                 and not seen.intersection((child["thread"], child["turn"])), "Repeated child")
         seen.update([child["thread"], child["turn"]])
-        require(child["completed"] and child["collected"] and child["parent"] == job["thread"]
+        require(child["completed"] and child["reportTurn"] == child["turn"]
+                and child["parent"] == job["thread"]
                 and child["parentTurn"] == job["turn"] and child["report"].strip(),
                 "Missing independent child result")
         if child["before"] != child["after"]:
@@ -74,6 +76,7 @@ class Trail:
         self.done = False
         self.turn = None
         self.children = {}
+        self.commands = {}
         self.rejections = 0
 
     def snapshot(self):
@@ -88,8 +91,19 @@ class Trail:
         return min(self.start + TASK_SECONDS, self.progress + IDLE_SECONDS)
 
     def tool(self, sender, turn, item):
+        if sender != self.thread and item["type"] == "agentMessage" and item.get("phase") == "final_answer":
+            child = self.children[sender]
+            if child.get("reportTurn") or not item["text"].strip():
+                raise InvalidDelegation(f"{self.task}: duplicate or empty final answer")
+            child.update(reportTurn=turn, report=item["text"].strip())
+            return
         if item["type"] in ("commandExecution", "fileChange"):
             if sender == self.thread:
+                # A parent shell can bypass the patch tool. Reject ambiguous overlapping edits too.
+                if item["type"] == "commandExecution":
+                    before = self.commands.pop(item["id"], None)
+                    if before != self.snapshot():
+                        raise InvalidDelegation(f"{self.task}: unverified write during parent command")
                 if item["type"] == "fileChange" and item["status"] == "completed":
                     names = [Path(change["path"]).name for change in item.get("changes", [])]
                     raise InvalidDelegation(f"{self.task}: coordinator edited {names} directly")
@@ -114,7 +128,7 @@ class Trail:
                 raise InvalidDelegation("Missing or repeated delegate")
             self.children[child] = dict(thread=child, parent=sender, parentTurn=turn,
                                         model=item.get("model"), effort=item.get("reasoningEffort"),
-                                        before=self.snapshot(), completed=False, collected=False,
+                                        before=self.snapshot(), completed=False, waited=False,
                                         worked=False, edited=False, checked=False, verdict="", report="")
             return child
         if item["tool"] in ("sendInput", "resumeAgent"):
@@ -125,18 +139,26 @@ class Trail:
                 if state["status"] != "completed":
                     continue
                 child = self.children[key]
-                if child["collected"]:
-                    continue
-                child["collected"] = True
-                child["report"] = (state.get("message") or "").strip()
-                tag = verdict(child["report"])
-                if tag in ("ACCEPT", "REJECT") and child["before"] == child.get("after"):
-                    child["verdict"] = tag
-                    self.rejections += int(tag == "REJECT")
+                message = (state.get("message") or "").strip()
+                if message and child["report"] and child["report"] != message:
+                    raise InvalidDelegation(f"{self.task}: inconsistent child reports")
+                child["waited"] = True
+
+    def complete_child(self, sender, turn):
+        child = self.children[sender]
+        if child["completed"] or child.get("reportTurn") != turn:
+            raise InvalidDelegation(f"{self.task}: missing or duplicate final answer for {sender} {turn}")
+        child.update(turn=turn, completed=True, after=self.snapshot())
+        if child["before"] == child["after"]:
+            child["verdict"] = verdict(child["report"])
+            self.rejections += int(child["verdict"] == "REJECT")
+        print("Child completed", self.task, sender, turn, child["verdict"] or "reported", flush=True)
 
     def finish(self):
-        if not self.done or not self.children or not all(c["completed"] and c["collected"] for c in self.children.values()):
-            raise InvalidDelegation(f"{self.task}: missing v1 subagent results. Report this invalid run.")
+        missing = [k for k, c in self.children.items() if not c["completed"]]
+        if self.commands or not self.done or not self.children or missing:
+            raise InvalidDelegation(f"{self.task}: incomplete v1 run. Pending children {missing}, "
+                                    f"open parent commands {list(self.commands)}")
         job = dict(thread=self.thread, turn=self.turn, status="completed", initial=self.initial,
                    final=self.snapshot(), delegates=list(self.children.values()),
                    seconds=round(time.monotonic() - self.start, 2))

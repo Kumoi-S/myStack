@@ -216,7 +216,7 @@ class VerificationTests(unittest.TestCase):
                 writer = role == "writer"
                 child = f"{name}-{index}-{role}"
                 job["delegates"].append(dict(thread=child, turn=child + "-turn", completed=True,
-                    parent=name, parentTurn=job["turn"], collected=True, worked=True,
+                    parent=name, parentTurn=job["turn"], reportTurn=child + "-turn", worked=True,
                     edited=writer, checked=not writer, before=before if writer else after,
                     after=after, verdict="" if writer else tag, report="done" if writer else tag))
             before = after
@@ -225,7 +225,7 @@ class VerificationTests(unittest.TestCase):
 
     def test_independent_review_must_follow_the_last_edit(self):
         validate(self.job("ok", 2))
-        for change in (dict(checked=False), dict(edited=True), dict(collected=False),
+        for change in (dict(checked=False), dict(edited=True), dict(reportTurn='wrong'),
                        dict(verdict="REJECT"), dict(turn="ok-turn"), dict(parentTurn="wrong"),
                        dict(completed=False), dict(parent="other"), dict(report="")):
             job = self.job("ok")
@@ -239,6 +239,24 @@ class VerificationTests(unittest.TestCase):
                 validate(job)
         with self.assertRaises(ValueError):
             validate(self.job("too-many", 3))
+
+    def test_parent_command_must_leave_the_answer_unchanged(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            source = root / "answer"
+            source.write_text("starter")
+            server = Server(root)
+            server.owners["top"] = Trail("case", "top", root, ["answer"])
+            data = dict(threadId="top", turnId="turn",
+                        item=dict(type="commandExecution", id="shell", status="completed"))
+            server.observe("item/started", data)
+            server.observe("item/completed", data)
+            server.observe("item/started", data)
+            source.write_text("parent edit")
+            with self.assertRaises(InvalidDelegation):
+                server.observe("item/completed", data)
+            with self.assertRaises(InvalidDelegation):
+                server.observe("item/completed", data)
 
     def test_v1_events_bind_each_report_to_its_own_task(self):
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
@@ -267,12 +285,18 @@ class VerificationTests(unittest.TestCase):
                     tool(child, "commandExecution", exitCode=0)
                 with self.assertRaises(InvalidDelegation):
                     trail.finish()
+                server.observe("item/completed", dict(threadId=child, turnId=child + "-turn",
+                               item=dict(type="agentMessage", phase="final_answer", text=report)))
                 server.observe("turn/completed", dict(threadId=child,
                                turn=dict(id=child + "-turn", status="completed")))
-                collab("wait", child, agentsStates={child: dict(status="completed", message=report)})
+                if child == "writer":
+                    collab("wait", child, agentsStates={child: dict(status="completed", message=report)})
             server.observe("turn/completed", dict(threadId="parent", turn=dict(id="turn", status="completed")))
             job = trail.finish()
             self.assertEqual(job["delegates"][-1]["verdict"], "ACCEPT")
+            self.assertFalse(job["delegates"][-1]["waited"])
+            with self.assertRaises(InvalidDelegation):
+                collab("wait", "review", agentsStates={"review": dict(status="completed", message="REJECT")})
             target.write_text("unreviewed")
             with self.assertRaises(ValueError):
                 trail.finish()
