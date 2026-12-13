@@ -1,65 +1,75 @@
-# Set up pstack
+## Steps
 
-Give the user one worksheet and a list of available models in the same message. Use the user's language for the explanations and job names. Keep model IDs, effort names and aliases literal. Wait for a free-text reply. Do not send a budget poll, a sequence of questions or a menu of presets.
+Ask one question per turn in ordinary chat, in the user's language. End the turn and wait for the answer. Do not use a question tool, a poll or a code for a choice. Write model IDs and effort names in full. If the user already answered a question, use the answer.
 
-### 1. Read the saved choices
+### 1. Detect available models
 
-{{read}}
+Collect the models and efforts available to `{{caller}}`. For Magpie routes, use the URL from `magpie status --json` to read `id` and `reasoning_levels` from `/v1/models`. Check local workers against `codex debug models`. Keep native IDs separate from routed IDs. Offer only combinations supported by the relevant caller and service. If you cannot get the list, ask the user to paste it.
 
-Start with an empty budget and nine empty choices if the file is absent or lacks the confirmation marker. Ignore legacy values. For a confirmed file, fill the worksheet with the saved budget and **Base** choices. Preserve order, repeats and aliases. Flag any missing or unavailable choices.
+`auto` and `inherit-parent` always mean the parent model. For a subagent, omit both model and effort. Keep the agent type. Do not test inheritance or look up the aliases in a catalog.
 
-### 2. Show one worksheet
+### 2. Load current state
 
-Tell the user to copy the table, fill the last column and send it back. They can also reply in ordinary language or name several jobs that share a choice. Keep all nine rows separate. A blank never means `auto`.
+Read the pstack block in `$CODEX_HOME/AGENTS.md`. The default home is `~/.codex`. Start with the defaults in step 5. A saved line overrides its role. A deleted line restores that role's default. Keep the user's models, list order, repeats and aliases. Report retired roles before removing them. Treat the old `unlimited` budget as `large`.
 
-Show this table in a copyable block. Translate the visible labels. When saving, use the exact role names below. Budget is a separate setting.
+If there is no block, start with step 5 even if a previous setup left `$CODEX_HOME/pstack-models.md`. If that file has `# roles-confirmed: 1`, mention that the user can bring those choices over. Only use its budget and Base values if requested. Leave the old file alone.
 
-| Role | Job | Your choice |
-| --- | --- | --- |
-| Budget | Choose large, medium or small | |
-| feature, refactoring | Build a feature or change how code is organized | |
-| bug-fix | Find and fix a defect | |
-| perf-issue | Improve performance | |
-| hillclimb | Try changes against a measured goal | |
-| judgment and prose | Weigh evidence and write | |
-| arena runners | Propose competing solutions, at least two entries | |
-| arena cross-judge pool | Score solutions, at least one explicit model | |
-| swarm workers | Run local tasks, verify work and collect results | |
-| interrogate reviewers | Challenge a change and reproduce problems, at least two entries | |
+### 3. Budget, map and confirm
 
-Keep the instructions next to the table short. Explain how to fill it in and which choices need different models.
+**Ask for a budget.** Name the saved budget if there is one. For a first run, ask the following question in the user's language. End the turn here.
 
-- Enter `auto` to use the calling chat's model and effort where supported. Otherwise paste the full model ID followed by a space and a base effort. Put multiple entries in preference order, separated by commas. Only the three rows with minimum counts take lists.
-- `large` keeps the chosen effort. `medium` lowers it one step and `small` lowers it two along `xhigh → high → medium → low`. Stop at `low`. Other supported levels can stay unchanged with `large`. They have no defined reduction. The budget leaves inherited choices alone.
-- Each runner and reviewer entry starts one agent. For different perspectives, choose different models, preferably from different vendors. A multi-model review needs two distinct models. Changing the effort or the service that routes a model does not make it a different model.
-- At most one judge runs. Put a model from a different vendor than the calling chat first. Include another vendor as a backup if the chat model may change. Neither parent alias can judge. Blind evaluations also need distinct candidates and a judge from a different model family than every candidate.
+> Which reasoning budget should pstack use?
+>
+> - `large` (default) keeps each role's effort. Most roles start at `xhigh`.
+> - `medium` lowers each effort one step, from `xhigh` to `high` for most roles.
+> - `small` lowers each effort two steps, from `xhigh` to `medium` for most roles.
 
-### 3. Show available models
+**Apply it.** Use the four steps `xhigh → high → medium → low`. Stop at `low`. The ceiling is `xhigh`. For `opencode-go/deepseek-v4.1-flash` and `opencode-go/glm-5.3` only, pstack maps its `xhigh` step to `max` on the service. This adds no step. Offer only these four steps. Leave aliases alone.
 
-{{catalog}} Check local workers against `codex debug models`. For Magpie routes, get the service URL from `magpie status --json` and read `id` and `reasoning_levels` from its `/v1/models` list. Keep only combinations supported by the caller and the selected service. For local workers, also require CLI support. If a required catalog is unavailable, identify the gap and stop before saving.
+Calculate each default seat from its own starting effort in step 5. If the target is unavailable, use the highest available effort in the same family at or below the target. Show any adjustment. If no option fits, ask for a replacement.
 
-In the same reply, put **Available models** below the worksheet. Show one row per exact ID. Include the model vendor, service, supported base efforts and any limits on local workers. Mark unknown identities. Distinguish the model's maker from its routing service. Include `auto` as its own row and explain that `inherit-parent` means the same thing. Allow either only when the caller can use both parent settings. Local workers must support them in the CLI too.
+On a repeat run, keep saved efforts when the budget stays the same. When it changes, keep the chosen model and recompute from step 5 for that role and seat. For an extra seat or a custom effort, ask for its new effort if unclear. Never lower an already adjusted value a second time.
 
-Show which judges can serve the current chat when the vendor is known. Use full names throughout. Never encode choices as row numbers, letters or effort abbreviations. Do not preselect a model, service or budget.
+**Show the choices.** Show one table with each role, its job and the proposed models in order. Below it, list the available model IDs, vendors, supported efforts and local worker limits. Include `auto` and explain its alias. Give the user the full names they can copy.
 
-### 4. Check the reply
+- Each runner and reviewer entry starts one agent, including repeats and aliases. Each list needs at least two entries. Prefer different vendors for independent views. A multi-model review needs two distinct models.
+- The judge pool needs at least one explicit model. Only the first judge from a different vendor than the parent runs. Compare model makers, regardless of routing service. Neither alias can judge. With no eligible judge, an ordinary arena skips scoring. A blind evaluation must wait for distinct candidates and an eligible judge from a different family than every candidate.
+- `swarm workers` supplies the local worker model unless a race names a model for an arm.
 
-Keep the draft in memory. Apply shared choices only to the jobs the user names. On edits, keep every other choice. Ask about all incomplete, ambiguous or unsupported cells together. Name the affected job, the problem and the valid options. Never substitute another service, round an effort or drop a seat.
+### 4. Validate
 
-Compute every **Run** value from **Base** and the budget, including list entries. Check both efforts against the exact model and caller. Keep aliases unchanged. Resolve them when checking model identity. Count repeats as seats but only once per model for diversity.
+Check each explicit model and effort against the available options. If a choice is missing, ambiguous or unavailable, explain one problem and ask one question about it. Keep the rest of the draft. Accept edits to several roles in one reply. Recheck after edits.
 
-Report any limits before confirmation. The first verified judge from a different vendor than the parent runs in an ordinary arena. If none qualifies, the arena skips judging. A blind evaluation must wait for an eligible judge and distinct candidates. A multi-model review must wait for two distinct reviewers. Check eligibility again at dispatch because the parent may change.
+Include the resolved destination with the table in step 3. When all rows are valid, ask whether to save the table and end the turn. If the user requests changes, show the revised table before asking again. Without explicit confirmation, write nothing.
 
 ### 5. Confirm and save
 
-Show the selected budget, the resolved file path and all nine rows with **Base** and **Run** side by side. Ask once for confirmation of that table. After an edit, recheck and show the revised table for confirmation. On cancellation, silence or incomplete input, leave the file untouched.
+Save only the block below in `$CODEX_HOME/AGENTS.md`. Use the confirmed values and the matching budget label, `large (xhigh)`, `medium (high)` or `small (medium)`. Each explicit value ends in a hyphen and the effort. Keep the rest of the ID intact. These are the defaults.
 
-{{save}}
+````markdown
+<!-- pstack-models:begin -->
+Use these model choices for pstack roles only.
 
-Read the file back and compare the saved budget and rows to the confirmed choices. Report any mismatch. On success, link the file. Explain that the pstack skill that launches agents reads the file at its first role lookup in each new session and passes the selected settings to the agents. Use `$setup-pstack` to change the table.
+```text
+# pstack model configuration. One line per role. Delete a line to fall back to the skill default.
+# `inherit-parent` or `auto` uses the parent chat model. Each alias in a panel list counts as one seat.
+# defaults: 3
+# budget: large (xhigh)
+feature, refactoring: gpt-6.3-astra-xhigh
+bug-fix: gpt-6.3-astra-xhigh
+perf-issue: gpt-6.3-astra-xhigh
+hillclimb: gpt-6.3-astra-xhigh
+judgment and prose: gpt-6.3-astra-xhigh
+arena runners: gpt-6.2-sol-high, opencode-go/deepseek-v4.1-flash-max, opencode-go/grok-4.7-high
+arena cross-judge pool: opencode-go/glm-5.3-max, gpt-6.3-astra-xhigh
+swarm workers: gpt-6.3-astra-high
+interrogate reviewers: gpt-6.3-astra-high, gpt-6.2-sol-high, opencode-go/deepseek-v4.1-flash-max
+```
+<!-- pstack-models:end -->
+````
 
-Locate sibling skills relative to this skill or use their listed paths. Leave `AGENTS.md`, hooks and other settings untouched. Setup saves only the role table.
+Create the file if absent. Append the block if missing. Otherwise replace just the marked block. Preserve all other content, including any RTK reference. Stop without writing if the markers are incomplete, repeated or out of order. If the file changed during setup, reread it and ask again before saving a changed proposal.
 
-### 6. Optional follow-up
+### 6. Confirm
 
-After saving, offer each missing capability once, separately from configuration. Check the project for an existing harness or skill first. Offer `$create-verification-skill` to exercise the real app and `$create-formal-verification-skill` to prove a property over a defined scope. Run either only if the user asks.
+Read back the block and compare it with the confirmed choices. Link the file and tell the user that the settings apply to new sessions. Run `$setup-pstack` again to change them.

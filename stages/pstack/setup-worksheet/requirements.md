@@ -1,15 +1,9 @@
-# Let users fill in one pstack worksheet
+# Adapt setup for Codex
 
-Replace the setup interview with one editable table and the available models. Keep the role format that existing callers read.
+Use this step inside [role-models](../role-models/requirements.md). The input is `skills/setup-pstack/` from the tree with local workers. The result replaces that skill in the role-models tree.
 
-## Input and result
+1. From the repository root, run `uv run --locked python stages/pstack/setup-worksheet/render.py <input-skill> <new-skill>`. Use a new destination. The renderer keeps the header, adapter, invocation policy and optional offers. It uses [the setup instructions](worksheet.md) for steps 1 through 6.
+2. Compare both directories. Check the nine defaults, the one-question turns and the marked block in the user's global `AGENTS.md`. Keep the original caller name for the naming stage. Do not add a skill search path.
+3. Have an independent verifier apply [the setup checks](verification.md). Replace the working copy only after it passes. Preserve Git modes. Return to the caller updates in role-models.
 
-Take the `skills/setup-pstack/` directory from a tree that has passed `role-models`. Use the release's working directory for the result. This stage produces a replacement for that skill only. Keep the rest of the tree and all Git modes unchanged.
-
-## Build
-
-1. Run `uv run --locked python stages/pstack/setup-worksheet/render.py <input-skill> <new-skill>` from the repository root. Both paths name a `setup-pstack` directory. Use a new destination. The renderer takes the role file, model lookup and save format from the input. The [worksheet](worksheet.md) supplies the conversation and validation rules.
-2. Compare both skill directories. Preserve the input header, explicit invocation policy, role names and save format. Stop if any other file needs migration. The new instructions supersede the old budget interview and the global skill lookup edit. Resolve sibling skills by path.
-3. Hand the replacement and the input to an independent verifier. Once accepted, substitute the two files in a copy of the input tree before `codex-naming-map`. Give the naming reviewers that tree. The mapping still owns tool and path names.
-
-For a local preview, use the setup directory of an existing Codex package as input. Keep this preview outside the release. A preview does not change the package or the user's settings.
+For a preview, render an existing Codex package into a separate directory outside the release. The renderer never runs setup or writes user settings.

@@ -1,22 +1,17 @@
-# Let the user choose each role's model
+# Set pstack models by role
+
+Start from the tree with local workers. Keep the author's role names, budget rules and per-role overrides. Use the nine defaults in [setup step 5](../setup-worksheet/worksheet.md#5-confirm-and-save) throughout pstack.
 
 ## Setup
 
-In `skills/setup-pstack/SKILL.md`, keep the nine role labels. Replace the preset table and automatic upgrades with a blank first setup.
-
-1. List the models and reasoning levels available to each role. Check local worker options against `codex debug models`.
-2. Ask the user for a budget and a model for each role. Show the job each role does. Collect ordered lists for runners, cross-judges and reviewers. Start every role empty, even if a legacy file contains values. A user can explicitly assign the same choice to several roles.
-3. Keep the three budget levels and their effort adjustments. Show the resulting model and effort for each role or list entry. Allow `auto` and `inherit-parent` only by explicit choice where the role permits inheritance.
-4. Ask for any missing or unsupported choice. Save the whole table only after the user confirms it. Distinguish this file from legacy defaults. On later runs, show the saved choices and change only what the user requests. Keep the previous file on cancellation.
-
-Keep the optional verification skills and the skill lookup instruction.
+Run the [setup worksheet](../setup-worksheet/requirements.md) on `skills/setup-pstack/` as part of this stage. Put the verified skill in the working tree. The worksheet translates the always-applied rule into a pstack block in the user's `$CODEX_HOME/AGENTS.md`. Only setup can edit that block, and only after the user confirms it.
 
 ## Dispatch
 
-Remove the fixed `model` field from `agents/poteto-agent.md`. It sets a model for the agent itself. Each caller must now supply the user's choice for the job.
+1. Remove the fixed `model` from `agents/poteto-agent.md`. Keep the parent's path to the active `poteto-mode/SKILL.md`. Preserve the upstream division of work between the parent and delegates.
+2. In `poteto-mode`, its playbooks, `arena`, `interrogate`, `swarm` and other callers, take each role from the pstack block in the global instructions. Use the step 5 default for an absent block or missing line. Treat a saved effort as already budgeted. Keep the author's job adjustments for non-panel roles and the `xhigh` ceiling. Keep each panel seat's own effort. Use the same two service spellings as setup.
+3. Split an explicit choice at the last hyphen. Pass the ID and effort separately. For `auto` or `inherit-parent`, omit both arguments on subagent calls, including retries. Do not probe inheritance or change the agent type. For a separate CLI worker, keep the local launch rules and named race overrides. Resolve inherited settings for that process before launch.
+4. Keep at least two runners and two reviewers. Count each alias as a seat. Resolve identity only for diversity or independence checks. Use the first eligible judge from another vendor. Keep the blind evaluation and multi-model review requirements. Keep the author's same-family fallback within the effort limit. Report any fallback. If no valid choice remains, ask the user.
+5. Align `poteto-help` and any examples with setup. Remove rules specific to retired upstream models. Do not restore the separate model file, confirmation marker or inheritance probes during naming. Leave tool names for the naming stage.
 
-Use the confirmed role table in `poteto-mode`, its playbooks and the skills that delegate work. Update `poteto-help` to match. With no confirmed table, a missing role or an unavailable choice, stop before dispatch and direct the user to `$setup-pstack`. Only an explicit inheritance choice uses the parent model.
-
-Keep the worker's named race override and local launch rules. Require at least two runners and two reviewers. Count distinct models after resolving aliases. If a multi-model review or blind evaluation lacks the required models or judge, ask the user to revise the list.
-
-Remove model names from examples, exceptions and fallbacks. Keep the current tool and path names for the naming stage.
+Preserve unrelated files and Git modes. Hand the tree and the setup check to the independent verifier.

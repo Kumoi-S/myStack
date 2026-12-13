@@ -1,7 +1,9 @@
-# Role selection criteria
+# Check role selection
 
-- First setup starts with nine empty roles, including the three lists. A legacy table, a budget alone, an incomplete selection or cancellation cannot supply a model or overwrite a file.
-- A confirmed table preserves the user's choices, list order and budget. A repeat run with the same budget keeps the same efforts. Each explicit model and effort is available to its caller.
-- A missing or unavailable role blocks dispatch. Only an explicit alias selects the parent. A named race arm keeps its requested model. The cross-judge comes from a different vendor. A blind evaluation still requires distinct candidate models and an independent judge.
-- A review panel has at least two seats. A multi-model review uses at least two distinct models after resolving aliases. Changing the reasoning level alone does not change model identity.
-- The agent definition, playbooks and help contain no preset model or fallback. The optional setup steps, unrelated files and Git modes match the input.
+Compare the tree with its input and the [setup checks](../setup-worksheet/verification.md). Record the input and result tree IDs and the files checked.
+
+- Trace a code task, a review, an arena and a local worker from the global pstack block to dispatch. Check an absent block, one deleted role and a saved override. The first two use the corresponding step 5 defaults. A saved budget is never applied twice.
+- Check the author's job adjustments and panel efforts against the four-step ladder. Split the last suffix only. Preserve provider prefixes, model versions and the two specified `max` entries wherever they occur.
+- Both aliases omit model and effort on the first subagent call and on retry. No inheritance probe, explicit parent pair or forced agent switch appears there. A separate CLI process still receives its model and effort. Check the race override.
+- A repeated alias counts as a seat but cannot supply a second distinct model. The judge differs from the parent by vendor. Blind evaluation also checks candidate identity and judge family. An unavailable model cannot silently change vendor.
+- The delegate has no fixed model and receives the active skill path. Help and callers agree with setup. Only setup may consult a previous role file for migration. Check unrelated files and Git modes against the input.
