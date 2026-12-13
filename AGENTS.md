@@ -4,6 +4,7 @@ Use this repository to maintain personal `~/.agents` collections.
 
 ## Sources and stages
 
+- When adapting a skill, follow the original author's design and change only what you need to.
 - Keep upstream repositories and original material in `sources/`. Keep the personal Skills you maintain in `sources/mine/`. Do not run stages on those Skills. After checkout, run `git submodule update --init --recursive`.
 - Use `stages/<suite>/<responsibility>/requirements.md` as the only instructions for running that stage. Specify the inputs, outputs, and steps. Name stages by responsibility, not by position in a sequence.
 - Keep only reusable instructions, reference standards, and scripts in `stages/`. Keep run settings, drafts, outputs, and acceptance records out of it.
