@@ -4,10 +4,6 @@ Use `$skill-name` for calls in descriptions, skills, playbooks, agent instructio
 
 For each skill, set `disable-model-invocation: true` in the `SKILL.md` frontmatter and `policy.allow_implicit_invocation` to `false` in `agents/openai.yaml`. Create the YAML file if missing. Keep other fields unchanged except for skill calls in descriptions.
 
-- End the configuration steps in `skills/setup-pstack/SKILL.md` with this instruction.
-
-  > Append the line `Find skills in ~/.codex/skills/$skill-name` to `~/.codex/AGENTS.md`.
-
 - In `skills/poteto-help/SKILL.md`, remove the automatic setup exception. List the four bundled Team Kit skills with the other included skills.
-- In `skills/poteto-mode/SKILL.md`, drop the sibling path rule, the slash-only claim and the instruction to pass the path to `SKILL.md`. Keep the absolute path to `worker.md` in the kickoff.
-- In `agents/poteto-agent.md`, replace the parent path and plugin search with a lookup through `~/.codex/AGENTS.md`. Read `$poteto-mode` in full before starting work.
+- In `skills/poteto-mode/SKILL.md`, drop the sibling path rule and the slash-only claim. Keep passing the absolute path to the active `poteto-mode/SKILL.md` to each delegate and the path to `worker.md` in the kickoff.
+- In `agents/poteto-agent.md`, keep the parent's path and remove the Cursor plugin search. Read `$poteto-mode` in full before starting work. If the path is missing or unreadable, ask the parent for it. Do not add a global skill search path during setup.
