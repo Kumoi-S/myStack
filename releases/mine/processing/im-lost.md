@@ -1,1 +1,3 @@
-独立复核通过。与源目录相比，只有 `SKILL.md` 第 13 行增加了 Codex 括注。产物与 `2b98182:sources/mine/im-lost` 相同，包含 `SKILL.md`（`954ca6f`）和 `agents/openai.yaml`（`5b1f887`）。`PICK.md` 指向该目录
+手写版与通用版仅相差 `read_thread` 的括注，`PICK.md` 指向 `mine/output/im-lost/`
+
+实测时，旁观者在空白上下文中收到 Skill 全文、线程 ID 和用户提示，未读取本地文件就完成了复盘。未测试安装后的调用
