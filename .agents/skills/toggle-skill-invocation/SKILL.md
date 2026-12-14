@@ -1,13 +1,13 @@
 ---
 name: toggle-skill-invocation
-description: 当用户要求开启或关闭指定技能的自动调用/模型发现时使用。
+description: Use when the user asks to turn automatic invocation or model discovery on or off for a specific skill.
 ---
 
-关闭自动调用/模型发现时，在目标技能的 `SKILL.md` frontmatter 中设置 `disable-model-invocation: true`，并在该技能的 `agents/openai.yaml` 中合并以下配置（文件缺失时创建）：
+To disable automatic invocation and model discovery, set `disable-model-invocation: true` in the target skill's `SKILL.md` frontmatter. Merge the following setting into the skill's `agents/openai.yaml`, creating the file if needed.
 
 ```yaml
 policy:
   allow_implicit_invocation: false
 ```
 
-重新开启时，将上述两个值分别改为 `false` 和 `true`。
+To re-enable automatic invocation and model discovery, set `disable-model-invocation` to `false` and `policy.allow_implicit_invocation` to `true`.
