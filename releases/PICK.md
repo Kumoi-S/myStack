@@ -5,7 +5,7 @@
 - [x] All skills in [codex-noCloud/output/skills/](codex-noCloud/output/skills/)
 - [x] [sources/mine/align-from-first-principles](../sources/mine/align-from-first-principles/)
 - [x] [sources/mine/grilling](../sources/mine/grilling/)
-- [x] [sources/mine/im-lost](../sources/mine/im-lost/)
+- [x] [mine/output/im-lost](mine/output/im-lost/)
 - [x] [sources/mine/session-review](../sources/mine/session-review/)
 - [x] [sources/mine/show-me](../sources/mine/show-me/)
 - [x] [sources/etc/drawio](../sources/etc/drawio/)
