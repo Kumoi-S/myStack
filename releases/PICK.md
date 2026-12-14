@@ -14,4 +14,4 @@
 
 ## `~/.agents/skills/`
 
-- [x] `dbx`（本机保留，关闭自动调用）
+- [x] `dbx`（macbook保留，关闭自动调用）
