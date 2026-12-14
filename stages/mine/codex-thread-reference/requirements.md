@@ -1,0 +1,1 @@
+In the release copy of `im-lost/SKILL.md`, replace `a read-only reference to the exchange` with ``a read-only reference to the exchange (in Codex, the thread ID for `read_thread`)``. Leave everything else unchanged.
