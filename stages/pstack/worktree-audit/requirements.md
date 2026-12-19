@@ -1,6 +1,6 @@
 # Check for worktree use before cleanup
 
-In the release's working copy, follow the cleanup playbook's command to the audit script. Change only that playbook and script. The Desktop agent checks Codex activity. The script reports cleanup candidates. Running this stage never removes a worktree.
+Start with the verified tree from the release. Copy it with its Git modes. Change only `skills/poteto-mode/playbooks/worktree-cleanup.md` and `skills/poteto-mode/scripts/worktree-audit.sh`. The Desktop agent checks Codex activity. The script reports cleanup candidates. Running this stage never removes a worktree.
 
 ## Collect activity in the playbook
 

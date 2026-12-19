@@ -1,6 +1,6 @@
 # Run pstack workers locally
 
-Trace all cloud worker launches, handoffs and recovery instructions in the release's working copy. Use a separate Codex CLI session for each worker. Put the launch and recovery instructions in `skills/swarm/SKILL.md`. Refer to them from the other workflows.
+Use a separate Codex CLI session for each worker. Put the launch and recovery instructions in `skills/swarm/SKILL.md`. Refer to them from the other workflows.
 
 ## Launch and recovery
 
@@ -13,12 +13,14 @@ Trace all cloud worker launches, handoffs and recovery instructions in the relea
 - Require the result named in the brief. A session can emit `turn.completed` and exit 0 even if every command failed.
 - In Autopilot, replace a stuck owner immediately on a separate branch and worktree. Wait for the old writer to stop before reusing its branch.
 
-## Preserve each caller's purpose
+## Calls to change
 
-- Replace cloud base-branch selection with the requested starting SHA. Preserve slice boundaries, race rules, retries and handling of missing results.
-- Give each autonomous owner a separate PR branch. Preserve the decision trail, independent proof, CI and merge gates.
-- Use an independent local verifier for each PR. Run the user path on parent and head. Missing UI or CLI access blocks the verdict.
-- Use the project's worker record for session pickup. Keep transcript and branch recovery available. When a workflow requires evidence from a worker's transcript, restrict access to the relevant project and sessions. Report missing evidence.
-- Align help with local sessions and worktrees. Keep guidance on when to use a swarm and how to avoid conflicting writes.
+| File under `skills/` | Replace | Keep |
+| --- | --- | --- |
+| `swarm/SKILL.md` | Cloud dispatch and `cloud_base_branch` with parallel local sessions at the requested SHA | Slices, race rules, model selection, retries and missing results |
+| `poteto-mode/playbooks/autopilot-full.md` | Each cloud owner with a local owner on a separate PR branch | Decision trail, independent proof, CI and merge gates |
+| `poteto-mode/playbooks/shipping.md` | Each cloud verifier with an independent local verifier for that PR | Run the user path on parent and head. Missing UI or CLI access blocks the verdict. |
+| `poteto-mode/playbooks/session-pickup.md` | Cloud session URL with the project's worker record | Transcript and branch pickup |
+| `poteto-help/SKILL.md` | Cloud workers and machines with local sessions and worktrees | When to use a swarm and how to avoid conflicting writes |
 
-Record each distinct dispatch or recovery purpose and its local equivalent. Stop if the purpose is unclear.
+For any other cloud dispatch or recovery call, record its purpose and local equivalent. Stop if the purpose is unclear.

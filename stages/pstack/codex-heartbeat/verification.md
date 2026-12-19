@@ -1,5 +1,5 @@
-# Verify scheduled follow-ups
+# Heartbeat criteria
 
-- Trace scheduled waits from the input through their callers, help and examples. Compare intervals, scope, conditions and cleanup. For shipping, preserve the status watcher, PR list and `COMPLETE` condition. For hillclimb, change only the timer.
-- Exercise a scheduled turn in Codex Desktop. Record evidence that it runs in the original thread, reads a change made after scheduling and removes the heartbeat when the stop condition holds.
-- Check that no event wake mechanism or reference to the excluded skill remains. Ordinary in-turn waits, unrelated content and Git executable bits must match the input.
+- A scheduled turn in Codex Desktop runs in the original thread, reads a state change made after scheduling and removes the heartbeat when the stop condition holds.
+- The playbooks keep their intervals, in-turn waits and stop rules. Shipping keeps the same watcher, PR list and `COMPLETE` condition. Hillclimb inherits only the timer.
+- The output has no event watcher or `make-bot-ui` entry. Other content and executable bits match the input.

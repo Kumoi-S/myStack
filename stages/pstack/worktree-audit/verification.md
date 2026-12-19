@@ -2,7 +2,7 @@
 
 Compare the submitted input and result trees. Only the cleanup playbook and audit script may differ. Run [`check-authority`](../../../.agents/skills/check-authority/SKILL.md) on both IDs. Check that the script remains executable.
 
-Run `bash -n` on the candidate script. With Bash, Git and jq on PATH, exercise the candidate script in isolated fixtures derived from the cases below. Check the expected results against the stage rules independently of the test code. Do not prune worktrees or read private chats.
+Run `bash -n` on the candidate script. With Bash, Git and jq on PATH, run `bash stages/pstack/worktree-audit/test.sh <candidate-script>` from the repository root. Use isolated fixtures. Do not prune worktrees or read private chats.
 
 - Check the report skips the main worktree and warns about a path with a tab. Paths with spaces and similar names must keep separate histories. Compare known dates, no match, and unknown history. Include a partial recent match and the boundary between four and five whole days.
 - Check absent, malformed, duplicate and unmatched input cannot yield `safe` for the affected path. Include a fractional second beyond floating-point precision, an extra field and a malformed row after a recent match.
