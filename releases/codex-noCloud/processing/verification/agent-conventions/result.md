@@ -1,8 +1,8 @@
 # pstack paths
 
-Independent verification for the current run.
+Independent verification passed on 2026-12-19.
 
-- Input `24f5c5d5c4c607ff7c6743ee6e173fdce2be7d75`
-- Result `1c68a391336a052f59e4f1b82f7bf12603a873bb`
+- Input `41abc112cc9eec19b8d104d8434006febfc49524`
+- Result `a9cb5015d034c6e9204602e47eab162d82d2b8fc`
 
 The declared `.agents/`, temporary-directory and proof-directory rules were applied. The fresh source additions remain present.

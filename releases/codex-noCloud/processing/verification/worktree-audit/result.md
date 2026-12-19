@@ -1,8 +1,8 @@
 # Worktree activity before cleanup
 
-Independent verification for the current run.
+Independent verification passed on 2026-12-19.
 
-- Input `a0ad325ac0b437201889623d4b3cb10515f8e8c2`
-- Result `7495a8711f57f997c35eb5ccb7ad706d00494cec`
+- Input `e364731a0184dd2fedbdafb72edd971da1aea19c`
+- Result `e30897e8f3bfdb51e8e75eab62d8372cc072c7fd`
 
 The cleanup playbook and audit script preserve the activity input rules. `bash -n` and `stages/pstack/worktree-audit/test.sh` passed with the current script.

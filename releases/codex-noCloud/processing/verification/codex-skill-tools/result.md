@@ -1,8 +1,8 @@
 # Cursor skill authoring and Codex charts
 
-Independent verification for the current run.
+Independent verification passed on 2026-12-19.
 
-- Input `4ed6368725d476c1f636271e45d39cc6b6c0179e`
-- Result `068179907f2833ab3904acaef08cd4ecdb2dae01`
+- Input `fa64bcd43fb04e7542a05782e4bf423ecd444cc8`
+- Result `f29fdae3b4d1aa0ce76a62ccd18355bedb88c666`
 
 The bundled authoring skill and chart calls use the Codex names and both generated-skill invocation settings.

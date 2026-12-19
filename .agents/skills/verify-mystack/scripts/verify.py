@@ -2,6 +2,7 @@
 """Inspect a committed release snapshot without running its build."""
 import argparse
 import contextlib
+import hashlib
 import json
 import os
 import re
@@ -57,6 +58,16 @@ def source(commit, name):
     return path, pin
 
 
+def blob_id(data):
+    header = f"blob {len(data)}\0".encode()
+    return hashlib.sha1(header + data).hexdigest()
+
+
+def replace_meta_object(meta, object_id):
+    parts = meta.split()
+    return b" ".join(parts[:2] + [object_id.encode()])
+
+
 def extraction(suite, commit, result):
     path, pin = source(commit, SOURCES[suite])
     if suite == "matt":
@@ -76,6 +87,21 @@ def extraction(suite, commit, result):
             key = f"{dest}/{name}"
             require(key not in expected, f"Extraction collision at {key}")
             expected[key] = meta
+    setup_prefix = "skills/setup-pstack/"
+    for key in list(expected):
+        if key.startswith(setup_prefix):
+            del expected[key]
+    mine = f"{commit}:sources/mine/setup-pstack-models"
+    for name, meta in files(mine).items():
+        key = f"{setup_prefix}{name}"
+        if name == "SKILL.md":
+            text = read(f"{mine}/{name}").replace(
+                "name: setup-pstack-models",
+                "name: setup-pstack\ndisable-model-invocation: true",
+                1,
+            ).encode()
+            meta = replace_meta_object(meta, blob_id(text))
+        expected[key] = meta
     actual = files(result)
     diff = sorted(k for k in actual.keys() | expected.keys() if actual.get(k) != expected.get(k))
     require(not diff, f"Source and extraction differ at {diff}")

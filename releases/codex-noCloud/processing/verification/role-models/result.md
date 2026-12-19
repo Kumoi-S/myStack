@@ -1,8 +1,8 @@
 # Role selection in Codex
 
-Independent verification for the current run.
+Independent verification passed on 2026-12-19.
 
-- Input `8b7b59fe9f6975d57cb10a6ca3182ce66be227ff`
-- Result `a0ad325ac0b437201889623d4b3cb10515f8e8c2`
+- Input `97662182bdd84bdc69f6c7711708ced61bc569f1`
+- Result `e364731a0184dd2fedbdafb72edd971da1aea19c`
 
 The delegate has no fixed model. Role dispatch reads the global block and keeps the upstream deterministic-evaluation path that can skip a judge. The new upstream skill files remain present.
