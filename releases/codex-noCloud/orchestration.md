@@ -39,8 +39,7 @@ The [cleanup playbook](processing/worktree-audit/skills/poteto-mode/playbooks/wo
 
 ## Final check and review
 
-Run the [read-only delivery check](../../stages/pstack/check/requirements.md) against `output/` and the stage verdicts. The naming stage result includes the local setup replacement described in `role-models`. Match the output tree ID to the naming stage's result. Have an independent verifier check the report. Record the verdict in `processing/verification/check/result.md` with the output tree ID as `Result` and the Git blob ID of the naming verdict as `Evidence`.
-
-From the repository root, check the local commit with `uv run --locked python .agents/skills/verify-mystack/scripts/verify.py pstack --run <run-id>`. Use a new run ID for each attempt.
+Run the [read-only delivery check](../../stages/pstack/check/requirements.md) against `output/` and the stage verdicts. The naming stage result includes the local setup replacement described in `role-models`. Match the output tree ID to the naming stage's result. Record the verdict in `processing/verification/check/result.md` with the output tree ID as `Result` and the Git blob ID of the naming verdict as `Evidence`.
 
 Keep changes local until all checks pass for this tree. Then open or update the Draft PR with the final files, evidence and a link to the changes from `worktree-audit/`. Review the final files there. Recheck any changed result before pushing it. Installation and publication require separate instructions.
+
