@@ -1,11 +1,13 @@
 # pstack delivery check
 
+Independent check passed on 2026-12-19.
+
 Read-only final check for the current run.
 
-- Result `5a689a6508377c8e952231e3cdbc9155fcab5576`
-- Evidence `92cd68aaa5d100830b2bce7a20fc3b4f7089ab93`
+- Result `a1389f5ed4c6971714f0ea4109a22df979ed3acb`
+- Evidence `93c0ba8e83f67089cfbf406869af817a3d8df40e`
 
-The output contains 65 skills and two TOML agents. It includes the current source additions, including `no-prose` and the expanded Lean 4 statechart files. Stage trees and their current verdicts are recorded under `processing/verification/`. The final output tree is the executed mapping result from the verified worktree-audit input.
+The output contains 65 skills and two TOML agents. It includes the current source additions, including `no-prose` and the expanded Lean 4 statechart files. `setup-pstack` was selected from `sources/mine/setup-pstack-models/` during extraction and propagated through the stages.
 
 The repository path checks, gitkeep checks, YAML checks, worktree-audit Bash syntax and fixture tests passed. The final check does not install or publish the package.
 

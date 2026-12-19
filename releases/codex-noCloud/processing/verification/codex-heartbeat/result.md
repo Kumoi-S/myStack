@@ -1,8 +1,8 @@
 # Timed waits
 
-Independent verification for the current run.
+Independent verification passed on 2026-12-19.
 
-- Input `796ba20236c90f93b891b5272773a99dd802e553`
-- Result `4ed6368725d476c1f636271e45d39cc6b6c0179e`
+- Input `0c32af82e39478c09fd2ba92c343f10d89242dd4`
+- Result `fa64bcd43fb04e7542a05782e4bf423ecd444cc8`
 
 Scheduled waits use `heartbeat`, keep their intervals and stop predicates, and exclude `make-bot-ui`. The current source additions remain in the tree.

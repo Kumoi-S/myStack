@@ -1,8 +1,8 @@
 # pstack extraction
 
-Independent verification for the current source pin.
+Independent verification passed on 2026-12-19.
 
 - Source `sources/cursor-plugins` commit `37a77f767cd0a409a746e00bff005f6a9166d218`
-- Result `24f5c5d5c4c607ff7c6743ee6e173fdce2be7d75`
+- Result `41abc112cc9eec19b8d104d8434006febfc49524`
 
-The extraction contains 65 skill directories and two agent definitions from the pinned pstack and Team Kit inputs. The source commit matches the repository gitlink.
+The extraction selects the local `sources/mine/setup-pstack-models/` skill into `skills/setup-pstack/` and contains 64 skill directories and two agent definitions. The source commit matches the repository gitlink. No later setup replacement is required.
