@@ -28,4 +28,4 @@ v1.3.2 与当前检出的插件清单一致。各技能的入口为对应目录�
 - [mattpocock-skills/skills/productivity/](mattpocock-skills/skills/productivity/)（7 个）
   - `grill-me`、`grilling`、`handoff`、`teach`、`to-questionnaire`、`wait-what`、`writing-for-agents`
 
-当前检出共有 39 个可发现的技能，含 `mattpocock-skills/skills/in-progress/` 的 8 个开发中技能和 `mattpocock-skills/skills/misc/` 的 4 个冻结技能。
+当前检出共有 39 个可发现的技能，含 `mattpocock-skills/skills/in-progress/` 的 9 个开发中技能和 `mattpocock-skills/skills/misc/` 的 3 个冻结技能
