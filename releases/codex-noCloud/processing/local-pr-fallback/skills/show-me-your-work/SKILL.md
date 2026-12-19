@@ -77,7 +77,7 @@ Every reply for a run that produced a trail ends with an "Attention" section. Le
 
 ## Reviewing the trail
 
-Read top to bottom, follow the evidence pointers, spot-check. GitHub renders a committed TSV as a table. From the target checkout root, `column -s$'\t' -t .agents/decisions.tsv` renders the default log in a terminal. For a task-specific log, pass its `.agents/audit/<task-slug>.tsv` path.
+Read top to bottom, follow the evidence pointers, spot-check. GitHub renders a committed TSV as a table. From the target checkout root, `column -s$'\t' -t .agents/decisions.tsv` renders it in a terminal.
 
 ## Composing this skill
 

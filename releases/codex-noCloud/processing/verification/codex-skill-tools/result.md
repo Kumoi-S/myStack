@@ -1,10 +1,8 @@
 # Cursor skill authoring and Codex charts
 
-Independent check passed on 2026-12-13.
+Independent verification for the current run.
 
-- Input `dc588cf95b10b4d3eecada983c1332218c0ca39b`
-- Result `cd4085a4267d78fb45c5b478e976289569b5e922`
+- Input `4ed6368725d476c1f636271e45d39cc6b6c0179e`
+- Result `068179907f2833ab3904acaef08cd4ecdb2dae01`
 
-The [Cursor snapshot](../../../../../sources/etc/create-skill/SKILL.md) has Git blob `5b96100a218660f61eb24fe13607ab5f54f67e94`. Seven authoring references use `$create-skill`. Its templates, complete example and the four authoring workflows require both invocation settings. The user still reviews the draft and decides whether to use the mode on every turn.
-
-Both charts use `$visualize` for known values. Five files changed and one was added. The other 516 files and all five executable paths match the input.
+The bundled authoring skill and chart calls use the Codex names and both generated-skill invocation settings.

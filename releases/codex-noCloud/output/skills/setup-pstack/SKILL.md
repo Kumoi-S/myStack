@@ -6,19 +6,20 @@ disable-model-invocation: true
 
 # Setup pstack
 
+
 Set the pstack roles in the global instructions at `$CODEX_HOME/AGENTS.md`. If `CODEX_HOME` is unset, use `~/.codex`. Work in memory until the user confirms the whole proposal.
 
 ## Steps
 
 ### 1. Detect available models
 
-List the model IDs and reasoning levels that `spawn_agent` supports in this session. For Magpie routes, get the service URL from `magpie status --json`. Read only `id` and `reasoning_levels` from its `/v1/models` catalog. Keep native and routed IDs distinct. Check the exact ID and level against the caller. For local workers also check `codex debug models`. If detection fails, ask for the available IDs and levels after the budget question.
+List the model IDs and reasoning levels available to a `spawn_agent` subagent in this session. For Magpie routes, get the service URL from `magpie status --json`. Read only `id` and `reasoning_levels` from its `/v1/models` catalog. Keep native and routed IDs distinct. Check the exact ID and level against the caller. For local workers also check `codex debug models`. If detection fails, ask for the available IDs and levels after the budget question.
 
 `inherit-parent` and `auto` are always valid aliases. Keep the subagent type and omit model and effort. Do not test inheritance. A separate CLI process needs the actual model and effort before launch.
 
 ### 2. Load current state
 
-Read the global file. Stop if the markers shown in step 5 are malformed or repeated. Keep everything outside the block, including RTK. Start with the step 5 defaults for an absent block or a missing role. Keep existing overrides, aliases and list order. Drop retired roles from the proposal and tell the user which ones.
+Read the global file. Stop if the markers shown in step 5 are malformed or repeated. Keep everything outside the block, including RTK. Start with the defaults table in `setup-pstack`, located by its purpose with the current step number as a cross-check for an absent block or a missing role. Keep existing overrides, aliases and list order. Drop retired roles from the proposal and tell the user which ones.
 
 Only if the block is absent, check for `# roles-confirmed: 1` in `$CODEX_HOME/pstack-models.md`. If present, offer to import its budget and Base choices when asking about the budget. Import only on request. Leave that file intact.
 

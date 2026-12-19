@@ -6,9 +6,10 @@ disable-model-invocation: true
 
 # Swarm
 
+
 ## Start
 
-Open a checklist in chat with one entry per phase before launching anything.
+Open a todolist with one entry per phase before launching anything.
 
 1. Frame
 2. Fan out

@@ -10,12 +10,12 @@ Running breadth-first search Model-Checking with fp 0 and seed -2883124739129181
 @!@!@STARTMSG 2220:0 @!@!@
 Starting SANY...
 @!@!@ENDMSG 2220 @!@!@
-Parsing file /tmp/statechart-W0urkD/statechart-JFA1HD/ChartRun.tla
-Parsing file /agent/repos/plugins/pstack/skills/statechart/scripts/test/corpus/PickWorker/PickWorker.tla
-Parsing file /tmp/statechart-W0urkD/statechart-JFA1HD/tmp-ChartRun/TLC.tla
-Parsing file /tmp/statechart-W0urkD/statechart-JFA1HD/tmp-ChartRun/Naturals.tla
-Parsing file /tmp/statechart-W0urkD/statechart-JFA1HD/tmp-ChartRun/Sequences.tla
-Parsing file /tmp/statechart-W0urkD/statechart-JFA1HD/tmp-ChartRun/FiniteSets.tla
+Parsing file /tmp$statechart-W0urkD$statechart-JFA1HD/ChartRun.tla
+Parsing file /agent/repos/plugins/pstack/skills$statechart/scripts/test/corpus/PickWorker/PickWorker.tla
+Parsing file /tmp$statechart-W0urkD$statechart-JFA1HD/tmp-ChartRun/TLC.tla
+Parsing file /tmp$statechart-W0urkD$statechart-JFA1HD/tmp-ChartRun/Naturals.tla
+Parsing file /tmp$statechart-W0urkD$statechart-JFA1HD/tmp-ChartRun/Sequences.tla
+Parsing file /tmp$statechart-W0urkD$statechart-JFA1HD/tmp-ChartRun/FiniteSets.tla
 Semantic processing of module Naturals
 Semantic processing of module Sequences
 Semantic processing of module FiniteSets

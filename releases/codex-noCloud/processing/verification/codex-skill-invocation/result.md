@@ -1,12 +1,8 @@
 # Explicit pstack calls
 
-Independent check passed on 2026-12-13.
+Independent verification for the current run.
 
-- Input `cd4085a4267d78fb45c5b478e976289569b5e922`
-- Result `8d4ec8f1da28e46d1b0123723c0b3fb6617692f8`
+- Input `068179907f2833ab3904acaef08cd4ecdb2dae01`
+- Result `a44d4199db811d28f4dd337592e3b21dcfbbbf11`
 
-All 64 skills have both invocation settings. All 416 bundled references resolve. Other YAML fields, supporting links, built-in commands and five executable paths match the input.
-
-The parent gives each delegate the absolute path to its active skill and opens the kickoff with the path to `worker.md`. The delegate asks for a missing or unreadable path. Setup adds no search rule. Help lists all four Team Kit skills.
-
-The minimal-change and single-source checks passed. This check covered files and Git modes. It did not start a session.
+All 65 skills have explicit invocation settings and a policy file. The active skill path and worker kickoff path are retained.

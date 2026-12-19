@@ -1,8 +1,8 @@
 # pstack extraction
 
-Independent check passed on 2026-12-12.
+Independent verification for the current source pin.
 
-- Input `ca782ed8b3c2c521cead8e1720d55c3a5dbf2347`
-- Result `085025999616b2ce1b6800ae48ff1d7f6c444350`
+- Source `sources/cursor-plugins` commit `37a77f767cd0a409a746e00bff005f6a9166d218`
+- Result `24f5c5d5c4c607ff7c6743ee6e173fdce2be7d75`
 
-The two agents, 59 pstack skills and four Team Kit skills match the pinned source. All 64 exact subtree comparisons passed. The 522 files include five executables. No other Team Kit skill was copied.
+The extraction contains 65 skill directories and two agent definitions from the pinned pstack and Team Kit inputs. The source commit matches the repository gitlink.
