@@ -1,6 +1,6 @@
 # Adapt setup for Codex
 
-As part of [role-models](../role-models/requirements.md), adapt the model setup skill in the supplied working copy. Preserve the header, adapter, invocation policy, file modes and all upstream instructions outside the changes below. Leave tool names for the naming stage.
+As part of [role-models](../role-models/requirements.md), edit `skills/setup-pstack/SKILL.md` in the working copy of the local worker stage's result. Preserve the header, adapter, invocation policy, file modes and all upstream instructions outside the changes below. Leave tool names for the naming stage.
 
 ## Changes to upstream setup
 
@@ -10,11 +10,11 @@ As part of [role-models](../role-models/requirements.md), adapt the model setup 
 - **Budget.** Keep the upstream four levels and same-family fallback. Replace Cursor's `-fast` rules and model examples with the defaults below. Only the two listed DeepSeek and GLM models use `max` for the `xhigh` step. Apply the budget to each seat's starting effort once. Keep saved efforts on a repeat run with the same budget. Show adjustments and resolve unclear choices one at a time.
 - **Save.** Show the destination and the complete, validated table. Write only after explicit confirmation. Ask again after any edits. Read back the saved block and report any mismatch. Do not add a skill search path.
 
-End setup after confirming the saved model settings. Omit offers to create project verification skills.
+Omit upstream steps 7 and 8 because setup configures models globally, while verification skills belong to individual projects.
 
 ## Global block
 
-When saving settings, replace the standalone rule and its frontmatter with a block in `$CODEX_HOME/AGENTS.md` (default `~/.codex/AGENTS.md`). Use `<!-- pstack-models:begin -->` and `<!-- pstack-models:end -->` around the pstack-only instructions and fenced role lines. Keep `# defaults: 3`, the budget label and the fallback for a deleted line.
+In step 5, replace the standalone rule and its frontmatter with a block in `$CODEX_HOME/AGENTS.md` (default `~/.codex/AGENTS.md`). Use `<!-- pstack-models:begin -->` and `<!-- pstack-models:end -->` around the pstack-only instructions and fenced role lines. Keep `# defaults: 3`, the budget label and the fallback for a deleted line.
 
 Create the file or append the block if absent. Replace only a single well-formed block. Preserve all other content, including RTK. Stop on malformed or duplicate markers. Recheck concurrent edits before writing and confirm any changed proposal again.
 

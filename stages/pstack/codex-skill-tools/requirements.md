@@ -1,9 +1,20 @@
 # Author skills and draw charts
 
-In the release's working copy, bundle the supplied authoring snapshot as `skills/create-skill/SKILL.md`. Keep the author's guidance and examples. Remove Cursor branding and the internal-directory warning. Ask when the user will call the skill.
+Bundle Cursor's [create-skill](../../../sources/etc/create-skill/SKILL.md) as `skills/create-skill/SKILL.md`. The Codex Visualize plugin supplies `$visualize`.
 
-Trace all instructions that create skills, including personal modes, verification skills and formal verification skills. Route calls to the bundled authoring skill through `$create-skill`. Preserve link validation. Show both settings from the [explicit invocation standard](../../shared/explicit-invocation.md) in generated layouts, templates and complete examples.
+| File under `skills/` | Current call | Codex call |
+| --- | --- | --- |
+| `poteto-mode/playbooks/authoring-a-skill.md` | Use the **create-skill** skill (Cursor's built-in for authoring SKILL.md files). | Use `$create-skill`. |
+| `automate-me/SKILL.md` | `create-skill` | `$create-skill` |
+| `ketchup/SKILL.md` | `/visualize` | `$visualize` |
 
-For personal modes, align the description, authoring steps and shortcuts. Remove Cursor attribution and the benchmark comparison. Keep user review of the draft. Only when the user requests a mode on every turn, add an explicit call to the applicable `AGENTS.md` and keep both settings.
+In `create-skill`, keep the author's guidance and examples. Remove the Cursor branding and the warning about its internal directory. Ask when the user will call the skill. Show both settings below in the file layout, templates and complete example.
 
-For charts drawn from known conversation values, call the Codex Visualize plugin's `$visualize`. Keep Mermaid for relationships and preserve the distinction between diagrams and captured screens.
+- Set `disable-model-invocation: true` in the generated `SKILL.md` frontmatter.
+- Set `allow_implicit_invocation: false` under `policy` in the generated `agents/openai.yaml`. Preserve existing fields.
+
+Apply the same settings to skills written by the authoring playbook, `automate-me`, `create-verification-skill` and `create-formal-verification-skill`. If the user asks for a personal mode on every turn, keep both settings and add an explicit call to the applicable `AGENTS.md`.
+
+In `automate-me`, update the description, authoring steps and task-specific shortcut. Drop the Cursor attribution and the benchmark comparison. Keep the user's review of the draft.
+
+In `ketchup`, keep Mermaid for relationships. Use `$visualize` for charts drawn from known values in the conversation.

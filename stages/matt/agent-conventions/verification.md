@@ -1,7 +1,5 @@
-# Verify Matt work paths
+# Normalize Matt skill work paths：验收
 
-Identify the writers and readers in the actual input. Trace each applicable default in the candidate, including examples and cross-skill references. Record the paths checked and any defaults that already matched.
+Verify changed readers, writers and pointers against the actual input and keep unrelated files unchanged. If an output is missing or a changed reference cannot be verified, stop.
 
-Follow a new tracker from setup through routing to a ticket. Repeat with an existing configured tracker. Check both glossary layouts, decision links, worker access and both prototype cases.
-
-Fail on a missing or inconsistent reference, an unverified change or an unrelated edit. Run [check-authority](../../../.agents/skills/check-authority/SKILL.md) on the input and candidate trees. No executable changes are allowed.
+调用 [`check-authority`](../../../.agents/skills/check-authority/SKILL.md)。以 release 交付的实际输入树和本阶段候选输出树比较执行位。只使用阶段明确批准的例外；本阶段未声明可执行入口变更。
