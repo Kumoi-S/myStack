@@ -1,20 +1,14 @@
-# Pstack delivery check
+# pstack delivery check
 
-Independent verification passed on 2026-12-13.
+Read-only final check for the current run.
 
-- Result `babce6bc261dce8bd847a6fcb964c637826373df`
-- Evidence `8894912c03fe19e40405c19d13d425970cfb2bde`
+- Result `5a689a6508377c8e952231e3cdbc9155fcab5576`
+- Evidence `92cd68aaa5d100830b2bce7a20fc3b4f7089ab93`
 
-The [output](../../../output/) matches the [naming verdict](../codex-naming-map/result.md). The ten records in the [release plan](../../../orchestration.md) connect the pinned source to 586 files. The package contains 64 explicitly invoked skills and two agent definitions. All five executable paths remain intact.
+The output contains 65 skills and two TOML agents. It includes the current source additions, including `no-prose` and the expanded Lean 4 statechart files. Stage trees and their current verdicts are recorded under `processing/verification/`. The final output tree is the executed mapping result from the verified worktree-audit input.
 
-## Evidence
+The repository path checks, gitkeep checks, YAML checks, worktree-audit Bash syntax and fixture tests passed. The final check does not install or publish the package.
 
-- The reviewer checked the original [extraction](../extract/result.md), [paths](../agent-conventions/result.md), [local PR handling](../local-pr-fallback/result.md), [heartbeat](../codex-heartbeat/result.md) and [skill tools](../codex-skill-tools/result.md) against the pins. The existing [Desktop test](../codex-heartbeat/desktop.md) covers same-thread wake, a fresh read and timer removal.
-- [Invocation](../codex-skill-invocation/result.md) passes the active skill path to delegates. The [worker replay](../local-worker-fallback/cli.md#isolated-worker-replay-on-2026-12-13) exercised parallel CLI sessions, a saved receipt and a missing result.
-- [Setup and dispatch](../role-models/result.md) cover the nine defaults, budget changes and global instructions. The [audit](../worktree-audit/result.md) holds uncertain worktrees. [Both map reviews](../../codex-naming-map/review_comments_20261213_173353/02-裁定.md) cover the input used for the final files.
+Known limits are the same as the release declaration. Event wake and `make-bot-ui` remain excluded. Live multi-vendor dispatch and live Desktop history visibility are not established by this local run.
 
-No required deliverable, capability or stage verdict is missing. The check found no open delivery gaps.
-
-## Limits
-
-The release excludes event wake and `make-bot-ui`. It requires Codex CLI, Visualize, Bash and jq for the corresponding workflows. Audit activity and merge decisions used simulations. The checks do not establish full visibility into private history or a live shipping queue. This read-only review did not install or publish the package.
+Verdict: PASS for the declared release output.

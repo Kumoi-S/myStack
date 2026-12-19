@@ -1,4 +1,40 @@
 ---
+| A skill didn't load on its own | Only `$setup-pstack` loads from the user's words. The others load when the user types them or when `$poteto-mode` runs them, and it doesn't run every skill. |
+| Audit agent-facing prose, replace enforceable rules with code and checks, and prune the rest by blinded ablation | [`$no-prose`](../no-prose/SKILL.md) |
+| Stop agents from repeating the same mistakes in this repo | [`$correct`](../correct/SKILL.md) |
+| Turn what a finished task taught into skill edits | [`$reflect`](../reflect/SKILL.md) |
+| Turn their own working habits into a personal mode skill | [`$automate-me`](../automate-me/SKILL.md) |
+| Pick a model for each role and a reasoning budget | [`$setup-pstack`](../setup-pstack/SKILL.md) |
+| Keep a decision log during a run, and review it afterward | [`$show-me-your-work`](../show-me-your-work/SKILL.md) |
+| Run a large or cross-cutting change, or one to review after stepping away | [`$figure-it-out`](../figure-it-out/SKILL.md) |
+| Vet a performance number before reporting or acting on it | [`$benchmark-checklist`](../benchmark-checklist/SKILL.md) |
+| Show a TLA+ model or a Lean 4 proof as Mermaid charts, with the shortest path to each rule break or unproven gap | [`$statechart`](../statechart/SKILL.md) |
+| Bring a formal verification back in line after the code it covers changed, and learn whether a failure is drift or a bug | [`$maintain-formal-verification-skill`](../maintain-formal-verification-skill/SKILL.md) |
+| Formally verify a race, invariant, or other property that tests rarely reach | [`$create-formal-verification-skill`](../create-formal-verification-skill/SKILL.md) |
+| Bring a verification skill and its feature map back in line with the app | [`$maintain-verification-skill`](../maintain-verification-skill/SKILL.md) |
+| Give agents a scripted way to drive the app and prove behavior | [`$create-verification-skill`](../create-verification-skill/SKILL.md) |
+| Hear the last reply again in plain words | [`$bro`](../bro/SKILL.md) |
+| Write docs, an RFC, a README, a PR description, or a commit message to a standard | [`$technical-writing`](../technical-writing/SKILL.md) |
+| Clean AI tells out of prose | [`$unslop`](../unslop/SKILL.md) |
+| Strip comments before review, using a reviewer that didn't write them | [`$no-comments`](../no-comments/SKILL.md) |
+| Apply TypeScript rules to `.ts` or `.tsx` work | [`$typescript-best-practices`](../typescript-best-practices/SKILL.md) |
+| Fix a bug test-first when a cheap local test exists | [`$tdd`](../tdd/SKILL.md) |
+| Have different models review a diff and try to break it | [`$interrogate`](../interrogate/SKILL.md) |
+| Open a PR | [`$open-a-pr`](../open-a-pr/SKILL.md) |
+| Run parallel checks over slices, or race workers, as cloud agents | [`$swarm`](../swarm/SKILL.md) |
+| Get several attempts at one brief, merged into the best one | [`$arena`](../arena/SKILL.md) |
+| Settle types and module shape before code that crosses a function boundary | [`$architect`](../architect/SKILL.md) |
+| Know what a small diff could break outside itself | [`$blast-radius`](../blast-radius/SKILL.md) |
+| Catch up like `$ketchup`, in a short subtitled video of slides, with the waiting calls as text under it | [`$ketchup-video`](../ketchup-video/SKILL.md) |
+| Catch up on what changed in this chat since their last message, in plain words and small visuals, with every item waiting on them listed and decidable from the reply alone | [`$ketchup`](../ketchup/SKILL.md) |
+| Catch up on their own recent work on a topic | [`$recall`](../recall/SKILL.md) |
+| Understand a change or subsystem, explained plainly | [`$teach`](../teach/SKILL.md) |
+| Know why code is shaped this way, or where a number came from | [`$why`](../why/SKILL.md) |
+| Know how code works now, or where new code should live | [`$how`](../how/SKILL.md) |
+| Learn the expert words for what they're building, including words borrowed from neighboring fields, with every cited source checked, and get their description rewritten with them | [`$reframe`](../reframe/SKILL.md) |
+| Get a prompt rewritten deeper, not bigger, before sending it: what a top professional would add, their raw material and methods, and an outside check. It returns the prompt and doesn't do the task | [`$sharpen`](../sharpen/SKILL.md) |
+| Check that the agent understood their goal and the problem before it starts | [`$in-your-own-words`](../in-your-own-words/SKILL.md) |
+| Do any non-trivial task with rigor | [`$poteto-mode`](../poteto-mode/SKILL.md) |
 name: poteto-help
 description: Guides users through pstack setup, $poteto-mode, and picking the skill, playbook, or principle for a task. Type $poteto-help with a question.
 disable-model-invocation: true

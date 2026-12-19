@@ -6,7 +6,8 @@ disable-model-invocation: true
 
 # Arena
 
-Open a checklist in chat with one entry per phase (Frame, Fan out, Cross-judge, Pick, Graft, Verify) before launching anything.
+
+Open a todolist with one entry per phase (Frame, Fan out, Cross-judge, Pick, Graft, Verify) before launching anything.
 
 ## Phase A: Frame
 
@@ -15,19 +16,19 @@ Every candidate gets the same prompt, so the prompt is the contract.
 1. State the artifact each candidate is producing.
 2. Derive the rubric, 3-6 concrete gradeable criteria for what success looks like on *this* task. It is the picker's tool in Phase D. Candidates only see the task.
 3. Resolve `arena runners` and `arena cross-judge pool` from the global pstack block or their defaults. Apply the [dispatch checks](../poteto-mode/SKILL.md#subagents) to both lists before fan-out. Keep one runner per entry in order, at least two. Repeated choices and parent aliases each count as a seat. Use more seats for different design directions. Repeat a model for generation-heavy work. Identify the family by the longest known model prefix after removing the routing prefix for comparison only. Otherwise use the text before the first hyphen. Keep the full ID for dispatch.
-4. Give each candidate its own output location (a git worktree where possible, otherwise `<os.tmpdir>/arena-<slug>/candidate-<n>/` under the operating system's temporary directory), per `$principle-separate-before-serializing-shared-state`.
+4. Give each candidate its own output location (a git worktree where possible, otherwise `<os.tmpdir>$arena-<slug>/candidate-<n>/` under the operating system's temporary directory), per `$principle-separate-before-serializing-shared-state`.
 
 ## Phase B: Fan out
 
-Use `spawn_agent` to launch all N runners in one message. Keep each seat's own effort. For `auto` or `inherit-parent`, keep the agent type and omit model and effort, including on retries. Give each runner the task, the path to the shared grounding and its own output path. Ask for the artifact and a short rationale naming the alternatives it considered and rejected.
+Spawn all N `spawn_agent` subagents in one message. Keep each seat's own effort. For `auto` or `inherit-parent`, keep the agent type and omit model and effort, including on retries. Give each runner the task, the path to the shared grounding and its own output path. Ask for the artifact and a short rationale naming the alternatives it considered and rejected.
 
 If a launched candidate produces no output, proceed with N-1 and note the dropout. If a caller rejects a pair, follow the dispatch checks before retrying.
 
 ## Phase C: Cross-judge
 
-After Phase B, check the `arena cross-judge pool` in order. Compare model vendors, not routing services. Use the first eligible judge from a different vendor than the parent. Never use a parent alias. If no judge qualifies, explain why and ask the user for another choice. Skip the judge only if the user explicitly waives this optional second opinion.
+After Phase B, check the `arena cross-judge pool` in order. Compare model vendors, not routing services. Use the first eligible judge from a different vendor than the parent. Never use a parent alias. If no judge qualifies, explain why and ask the user for another choice. Skip the judge when deterministic checks decide the evaluation, and record that it was skipped. When a judge is required, use the first eligible judge from another vendor than the parent.
 
-Use `spawn_agent` to launch one read-only judge with that pair. While you read in Phase D, the judge scores each candidate by path label against each rubric criterion and recommends a base.
+Spawn one readonly `spawn_agent` judge with that pair. While you read in Phase D, the judge scores each candidate by path label against each rubric criterion and recommends a base.
 
 ## Phase D: Pick a base
 

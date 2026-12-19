@@ -6,6 +6,7 @@ disable-model-invocation: true
 
 # Technical writing
 
+
 Write so a tired engineer understands on the first read.
 
 - Cut every word that does no work.

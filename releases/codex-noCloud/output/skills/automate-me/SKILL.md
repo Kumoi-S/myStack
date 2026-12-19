@@ -6,6 +6,7 @@ disable-model-invocation: true
 
 # Automate me
 
+
 A guided flow for turning the user's working conventions into a skill agents will follow. The output is one `-mode` skill tailored to them (e.g. `jay-mode`, `priya-mode`).
 
 Look for patterns in recent conversations (step 1). Use `$create-skill` to draft the skill and `$unslop` to refine the prose.
@@ -26,9 +27,9 @@ Update mode changes the rest of the flow:
 
 ### 1. Mine their history
 
-Use `list_threads` with `mode: "history"` for active (`archived: false`) and archived (`archived: true`) threads separately. Before dispatching readers, filter the thread IDs by the active workspace and date range.
+Locate the active workspace's transcripts before fanning out. The system prompt names the workspace's `agent-transcripts/` directory. Use only that path. Don't glob across `workspace history returned by `list_threads`*/`. That crosses workspace boundaries and reads private chats from unrelated projects.
 
-Survey recent agent conversations within that scope for recurring patterns. Run multiple parallel subagents across slices of history (e.g. last 2-4 weeks, split into 3 slices so each has enough material). Apply the [dispatch checks](../poteto-mode/SKILL.md#subagents) and use the resolved `judgment and prose` choice for each analysis. Each subagent reads transcripts with `read_thread` using the filtered thread IDs the parent supplies for its slice. Pass each assigned `threadId`. Set `includeOutputs: true` and `maxOutputCharsPerItem: 20000`. Use `cursor` for turn pages and `itemCursor` for item pages. Treat truncated output as incomplete evidence. Ask each reader to look for the signals below and return a short structured list of patterns with evidence pointers. Default signals worth hunting:
+Survey recent agent conversations within that scope for recurring patterns. Run multiple parallel subagents across slices of history (e.g. last 2-4 weeks, split into 3 slices so each has enough material). Apply the [dispatch checks](../poteto-mode/SKILL.md#subagents) and use the resolved `judgment and prose` choice for each analysis. Each slice mining subagent reads transcripts from the workspace-scoped path the parent provides, looks for the signals below, and returns a short structured list of patterns it saw with evidence pointers. Default signals worth hunting:
 
 - Response preferences (length, tone, format, "dumb it down" corrections)
 - Delegation habits (subagents, models, specialized workflows, parallelism)
@@ -41,9 +42,9 @@ Cross-check across slices before elevating a signal. Patterns seen in 2+ slices 
 
 ### 2. Ask the user directly
 
-Mining misses intent that hasn't come up yet. Ask one or two category questions in chat. Let the user select multiple answers from 4–6 options per question.
+Mining misses intent that hasn't come up yet. Use the `request_user_input_async` tool (structured multi-choice) rather than asking the user to type from scratch.
 
-Start broad ("Which areas matter most?"), then follow up on selected areas with specific options. After the structured rounds, one free-form chat question catches anything the options missed.
+Shape: one or two questions with 4-6 options each, `allow_multiple: true` for category questions. Start broad ("Which areas matter most?"), then follow up on selected areas with specific options. After the structured rounds, one free-form chat question catches anything the options missed.
 
 Don't dump 20 questions.
 

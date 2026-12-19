@@ -20,7 +20,7 @@ List the model IDs and reasoning levels available to a `Task` subagent in this s
 
 ### 2. Load current state
 
-Read the global file. Stop if the markers shown in step 5 are malformed or repeated. Keep everything outside the block, including RTK. Start with the step 5 defaults for an absent block or a missing role. Keep existing overrides, aliases and list order. Drop retired roles from the proposal and tell the user which ones.
+Read the global file. Stop if the markers shown in step 5 are malformed or repeated. Keep everything outside the block, including RTK. Start with the defaults table in `setup-pstack`, located by its purpose with the current step number as a cross-check for an absent block or a missing role. Keep existing overrides, aliases and list order. Drop retired roles from the proposal and tell the user which ones.
 
 Only if the block is absent, check for `# roles-confirmed: 1` in `$CODEX_HOME/pstack-models.md`. If present, offer to import its budget and Base choices when asking about the budget. Import only on request. Leave that file intact.
 
