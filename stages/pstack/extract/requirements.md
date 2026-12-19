@@ -1,5 +1,5 @@
 # Extract pstack agents and skills
 
-Copy `agents/` and `skills/` from `sources/cursor-plugins/harness/pstack/claude-code/`. Add `deslop`, `control-ui`, `control-cli`, and `verify-this` from `sources/cursor-plugins/cursor-team-kit/skills/` to the extracted `skills/` directory.
+From the pinned distribution named by the release, copy the entire `agents/` and `skills/` directories. Add each Team Kit skill selected by the release under `skills/` with its original directory name.
 
-From the repository root, run `uv run stages/pstack/extract/extract.py --output <destination>`. A missing input or a name collision leaves the previous output unchanged.
+Check that both roots and every selected skill directory exist. Require a `SKILL.md` for each selected skill. Stop on a missing input or a name collision. Build a fresh tree with all files and Git modes. Replace the release's extraction destination only after the complete copy succeeds.

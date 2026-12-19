@@ -1,7 +1,7 @@
-# Extract Matt Pocock skills
+# Extract Matt skills
 
-From the local `sources/mattpocock-skills/` checkout, select every skill listed in `.claude-plugin/plugin.json` and three from `skills/in-progress/`: `writing-beats`, `writing-fragments`, and `writing-shape`. If a writing skill has been published, use its manifest path once.
+Read the release's manifest and extra selections at the pinned commit. Resolve every published skill from the manifest. For each extra skill, prefer its published entry and use the release's fallback location only when unpublished.
 
-Replace the intermediate output directory specified by the release with the complete selected directories, each under its skill name.
+Check that each selection resolves to one complete skill directory with a `SKILL.md`. Count the same published selection once. Stop on a missing directory, an ambiguous name or a destination collision.
 
-From the repository root, run `uv run stages/matt/extract/extract.py --output <destination>` with that directory. This replaces the entire destination tree. Keep drafts and verification records outside it.
+Build a fresh tree with one directory per selected skill, named after the skill. Copy all files and Git modes. Replace the release's extraction destination only after the complete copy succeeds.

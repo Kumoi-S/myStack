@@ -1,12 +1,8 @@
-# Extract the PR procedure and add the local fallback
+# Make the PR procedure available as a skill
 
-Use the convention-adjusted agent and skill tree specified by the release as input and write the intermediate output to the destination specified by the release.
+Locate the shared PR-opening procedure and its callers in the release's working copy. Preserve the upstream procedure for repositories with a configured Git remote.
 
-1. Move the Opening a PR procedure from `skills/poteto-mode/playbooks/opening-a-pr.md` to `skills/open-a-pr/SKILL.md`. Carry over the procedure from that input tree.
-2. Set `name: open-a-pr`, a short `description`, and `disable-model-invocation: true` in the skill frontmatter.
-3. Update existing calls to use pstack's named-skill wording, such as `Run the **open-a-pr** skill.`
-4. Remove `Opening a PR` from the Playbooks section in `skills/poteto-mode/SKILL.md`. Omit `Invoked at the end of every other playbook.` from the extracted skill. Update documentation links to point to the new skill.
-
-Append the following fallback to the skill.
-
-> If the repository has no configured Git remote, merge the work branch into the intended local base branch with `git merge` and report the result.
+1. Give the procedure one home in `skills/open-a-pr/SKILL.md`. Reuse an equivalent skill if present. Stop on an unrelated name collision.
+2. Set `name: open-a-pr`, a short description and `disable-model-invocation: true` in the frontmatter. Remove the old playbook entry and any claim that this runs after every playbook.
+3. Redirect all existing callers and documentation links to the skill. Keep the caller's conditions for opening a PR.
+4. For a repository with no configured Git remote, direct the skill to merge the work branch into the intended local base branch with `git merge` and report the result.

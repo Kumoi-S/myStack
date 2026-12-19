@@ -1,5 +1,7 @@
-# Normalize pstack agent work paths：验收
+# Verify pstack work paths
 
-Verify each changed reader, writer and pointer together against the release input. Keep unrelated content unchanged. Stop if a declared path is inconsistent or unverified.
+Identify the writers and readers in the actual input. Trace each applicable default in the candidate, including examples and cross-skill references. Record the paths checked and any defaults that already matched.
 
-调用 [`check-authority`](../../../.agents/skills/check-authority/SKILL.md)。以 release 交付的实际输入树和本阶段候选输出树比较执行位。只使用阶段明确批准的例外；本阶段未声明可执行入口变更。
+Follow a log through pickup and a proof through teardown. Trace each rendering mode with its default and any supported explicit destination. Check where tool setup writes as well as where the final result lands.
+
+Fail on a missing or inconsistent reference, an unverified change or an unrelated edit. Run [check-authority](../../../.agents/skills/check-authority/SKILL.md) on the input and candidate trees. No executable changes are allowed.
