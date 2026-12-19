@@ -16,12 +16,12 @@ git submodule update --init --recursive -- sources/cursor-plugins
 - 安装与使用说明　`cursor-plugins/pstack/README.md`
 - 插件元数据与许可证　`cursor-plugins/pstack/plugin.json`、`cursor-plugins/pstack/LICENSE`
 
-[cursor-plugins/pstack/skills/](cursor-plugins/pstack/skills/) 下共有 59 个技能目录
+[cursor-plugins/pstack/skills/](cursor-plugins/pstack/skills/) 下共有 60 个技能目录
 
-**指令技能（35 个）**
+**指令技能（36 个）**
 - `architect`、`arena`、`automate-me`、`benchmark-checklist`、`blast-radius`、`bro`、`correct`
 - `create-formal-verification-skill`、`create-verification-skill`、`figure-it-out`、`how`、`in-your-own-words`、`interrogate`、`ketchup`、`ketchup-video`
-- `maintain-formal-verification-skill`、`maintain-verification-skill`、`make-bot-ui`、`no-comments`、`poteto-help`、`poteto-mode`
+- `maintain-formal-verification-skill`、`maintain-verification-skill`、`make-bot-ui`、`no-comments`、`no-prose`、`poteto-help`、`poteto-mode`
 - `recall`、`reflect`、`reframe`、`setup-pstack`、`sharpen`、`show-me-your-work`、`statechart`、`swarm`、`tdd`、`teach`、`technical-writing`、`typescript-best-practices`、`unslop`、`why`
 
 **Principles（24 个）**
