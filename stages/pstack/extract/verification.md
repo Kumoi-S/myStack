@@ -1,4 +1,5 @@
-# Extract pstack agents and skills：验收
+# Verify pstack extraction
 
-- `agents/` 与上游一致；`skills/` 是 pstack 原有 Skill 和 `deslop`、`control-ui`、`control-cli`、`verify-this` 的完整目录，不含其他 Team Kit 文件
-- 文件内容和执行位与上游一致
+List the agents and skills from the pinned distribution. Add only the release's Team Kit selections to the expected skills. Check the full destination inventory for omissions, extra entries and collisions.
+
+Run [check-authority](../../../.agents/skills/check-authority/SKILL.md) with `--exact` for the agents tree and each selected skill directory against its own source. Compare any files at the skills root by Git object ID and mode. Record the source paths and the result of each comparison.
