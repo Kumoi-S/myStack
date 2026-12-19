@@ -87,7 +87,7 @@ Schedule each `heartbeat` in the current thread. Include the playbook's stop con
 
 The chat that receives `$poteto-mode` runs the playbook. Use `subagent_type: "poteto-agent"` for every `Task` you spawn directly in a playbook step. Respect the `subagent_type` set by `$interrogate`. For `$swarm`, Autopilot owners and shipping verifiers, follow [local launch and recovery](../swarm/SKILL.md#launch-and-recovery) on every launch and retry.
 
-**Before dispatch**, read the pstack block in the global `$CODEX_HOME/AGENTS.md` (default `~/.codex/AGENTS.md`). Use the [step 5 defaults](../setup-pstack/SKILL.md#5-write-the-rule) when the block or a role is absent. For a missing line, apply the recorded budget once to that default. Saved efforts already include the budget. Split each explicit choice at the last hyphen. Preserve the full ID, including any provider prefix.
+**Before dispatch**, read the pstack block in the global `$CODEX_HOME/AGENTS.md` (default `~/.codex/AGENTS.md`). Use the defaults table in [setup-pstack](../setup-pstack/SKILL.md#load-the-table), located by its purpose with the current step number as a cross-check when the block or a role is absent. For a missing line, use the corresponding role default from `$setup-pstack`. Saved entries already include their explicit effort. Split each explicit choice at the last hyphen. Preserve the full ID, including any provider prefix.
 
 - For implementation, use the playbook's role (`feature, refactoring`, `bug-fix`, `perf-issue` or `hillclimb`).
 - Use `judgment and prose` for analysis and writing. Use `swarm workers` for local workers, verification, routine edits and helpers that only dispatch, poll or collect eval results.
@@ -97,7 +97,7 @@ The chat that receives `$poteto-mode` runs the playbook. Use `subagent_type: "po
 
 **For every `Task` call**, set `run_in_background: true`. Use agent mode unless the step requires readonly access, which strips MCP. Pass file pointers instead of inline context. Pass the resolved `(model, effort)` pair separately. For `auto` or `inherit-parent`, keep the agent type and omit both settings on every call, including retries. Resolve the parent's identity only when checking diversity or independence. For a separate CLI process, use the local launch rules above.
 
-You own every subagent's work. Review the diff and write your own summary. For a second opinion, send the same prompt to the first eligible pair in `arena cross-judge pool` from a verified different vendor. If no pair qualifies, explain why and ask the user for a different vendor.
+You own every subagent's work. Review the diff and write your own summary. When a judge is required, send the same prompt to the first eligible choice in `arena cross-judge pool` from a verified different vendor. If no pair qualifies, explain why and ask the user for a different vendor.
 
 **Fresh subagents by default.** Give a fix round, a follow-up, a retry, or the next queue item to a fresh subagent with the original brief, every later directive, and the prior agent's report and branch. Resume an existing subagent only when the work needs state that lives in it and is costly to move: its checkout, its uncommitted changes, or a process it still runs.
 

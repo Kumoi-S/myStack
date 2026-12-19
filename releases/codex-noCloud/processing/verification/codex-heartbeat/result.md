@@ -1,8 +1,8 @@
 # Timed waits
 
-Independent check passed on 2026-12-13.
+Independent verification passed on 2026-12-19.
 
-- Input `4ca83502793847f712737314a11382960b09bae1`
-- Result `dc588cf95b10b4d3eecada983c1332218c0ca39b`
+- Input `0c32af82e39478c09fd2ba92c343f10d89242dd4`
+- Result `fa64bcd43fb04e7542a05782e4bf423ecd444cc8`
 
-The 10 edited files match the specified replacements. Only the webhook skill was removed. Shipping still uses the queued stack watcher, the original PR list and `COMPLETE`. Hillclimb inherits only the timer. All five executables retain their modes. The [desktop test](desktop.md) confirmed a new turn, a fresh read and deletion.
+Scheduled waits use `heartbeat`, keep their intervals and stop predicates, and exclude `make-bot-ui`. The current source additions remain in the tree.

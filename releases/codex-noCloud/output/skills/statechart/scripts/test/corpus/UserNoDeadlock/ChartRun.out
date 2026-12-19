@@ -10,12 +10,12 @@ Running breadth-first search Model-Checking with fp 0 and seed 33481859059065301
 @!@!@STARTMSG 2220:0 @!@!@
 Starting SANY...
 @!@!@ENDMSG 2220 @!@!@
-Parsing file /tmp/statechart-3IxLdg/statechart-lzDBY8/ChartRun.tla
-Parsing file /agent/repos/plugins/pstack/skills/statechart/scripts/test/corpus/UserNoDeadlock/UserNoDeadlock.tla
-Parsing file /tmp/statechart-3IxLdg/statechart-lzDBY8/tmp-ChartRun/Naturals.tla
-Parsing file /tmp/statechart-3IxLdg/statechart-lzDBY8/tmp-ChartRun/TLC.tla
-Parsing file /tmp/statechart-3IxLdg/statechart-lzDBY8/tmp-ChartRun/Sequences.tla
-Parsing file /tmp/statechart-3IxLdg/statechart-lzDBY8/tmp-ChartRun/FiniteSets.tla
+Parsing file /tmp$statechart-3IxLdg$statechart-lzDBY8/ChartRun.tla
+Parsing file /agent/repos/plugins/pstack/skills$statechart/scripts/test/corpus/UserNoDeadlock/UserNoDeadlock.tla
+Parsing file /tmp$statechart-3IxLdg$statechart-lzDBY8/tmp-ChartRun/Naturals.tla
+Parsing file /tmp$statechart-3IxLdg$statechart-lzDBY8/tmp-ChartRun/TLC.tla
+Parsing file /tmp$statechart-3IxLdg$statechart-lzDBY8/tmp-ChartRun/Sequences.tla
+Parsing file /tmp$statechart-3IxLdg$statechart-lzDBY8/tmp-ChartRun/FiniteSets.tla
 Semantic processing of module Naturals
 Semantic processing of module UserNoDeadlock
 Semantic processing of module Sequences

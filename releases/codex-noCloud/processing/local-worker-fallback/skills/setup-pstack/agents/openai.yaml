@@ -1,2 +1,5 @@
+interface:
+  display_name: "Setup pstack models"
+  short_description: "Edit pstack role models directly"
 policy:
   allow_implicit_invocation: false

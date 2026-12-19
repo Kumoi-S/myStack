@@ -4,9 +4,8 @@ This directory is the maintained source for verifying the user-facing behavior o
 
 ## Baseline preconditions
 
-- Choose a fresh `RUN_ID`. Set `NOTES_DATA_DIR` to `<os.tmpdir>/notes-verify-$RUN_ID`, resolving `<os.tmpdir>` to the operating system's temporary directory.
-- Set `PROOF_DIR` to the absolute path of `.agents/verify-notes/$RUN_ID` under the target checkout root. Create its `create-note/` and `search/` subdirectories before capturing proof.
-- Launch Notes at `http://127.0.0.1:4173` with `NOTES_DATA_DIR` as its disposable data directory.
+- Launch Notes at `http://127.0.0.1:4173` with a disposable data directory.
+- Set `NOTES_DATA_DIR=<os.tmpdir>/notes-verify-$RUN_ID` so concurrent runs do not share state.
 - Seed notes titled `Quarterly plan` and `Grocery list`.
 - Put `control-notes` and the `notes` CLI on `PATH`.
 - Run `control-notes doctor` and require the expected URL, data directory, and build revision.
@@ -17,7 +16,7 @@ This directory is the maintained source for verifying the user-facing behavior o
 - Start every recipe from the baseline state unless its preconditions say otherwise.
 - Prefer ARIA roles and accessible names over CSS selectors or DOM position.
 - Treat every command as literal. Keep quoted names and flags unchanged.
-- Run browser actions through `control-notes browser`.
+- Run $browser actions through `control-notes browser`.
 - Run terminal actions through `control-notes cli -- <command>`.
 - Restore seeded data after a mutation. Keep run notes and proof in `PROOF_DIR` through cleanup.
 

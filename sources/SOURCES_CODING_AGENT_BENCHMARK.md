@@ -2,7 +2,7 @@
 
 在仓库根目录运行 `git submodule update --init --recursive -- sources/coding-agent-benchmark`，检出 [Coding Agent Benchmark 的固定版本](https://github.com/usamadar/coding-agent-benchmark/tree/6f46d7c3712164276caef3102ddc07a1310e6276/tasks)
 
-调用 [`$verify-mystack`](../.agents/skills/verify-mystack/SKILL.md)，按[验收步骤](../.agents/skills/verify-mystack/features/pr.md)检查 GitHub CLI 权限、创建临时私有仓库并为每题启动独立的 Codex 线程。单跑 00 只能检查冒烟用例
+按 [`releases/codex-noCloud/orchestration.md`](../releases/codex-noCloud/orchestration.md) 的 stage verification 和 final check 执行验收。端到端 benchmark 还需要单独的临时仓库与独立线程，不能由 release final check 代替。单跑 00 只能检查冒烟用例
 
 ## 必测任务
 

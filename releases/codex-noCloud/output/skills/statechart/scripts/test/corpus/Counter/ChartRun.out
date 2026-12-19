@@ -10,12 +10,12 @@ Running breadth-first search Model-Checking with fp 0 and seed -4958394996082473
 @!@!@STARTMSG 2220:0 @!@!@
 Starting SANY...
 @!@!@ENDMSG 2220 @!@!@
-Parsing file /tmp/statechart-BUHfTS/statechart-nSpcGM/ChartRun.tla
-Parsing file /agent/repos/plugins/pstack/skills/statechart/scripts/test/corpus/Counter/Counter.tla
-Parsing file /tmp/statechart-BUHfTS/statechart-nSpcGM/tmp-ChartRun/Naturals.tla
-Parsing file /tmp/statechart-BUHfTS/statechart-nSpcGM/tmp-ChartRun/TLC.tla
-Parsing file /tmp/statechart-BUHfTS/statechart-nSpcGM/tmp-ChartRun/Sequences.tla
-Parsing file /tmp/statechart-BUHfTS/statechart-nSpcGM/tmp-ChartRun/FiniteSets.tla
+Parsing file /tmp$statechart-BUHfTS$statechart-nSpcGM/ChartRun.tla
+Parsing file /agent/repos/plugins/pstack/skills$statechart/scripts/test/corpus/Counter/Counter.tla
+Parsing file /tmp$statechart-BUHfTS$statechart-nSpcGM/tmp-ChartRun/Naturals.tla
+Parsing file /tmp$statechart-BUHfTS$statechart-nSpcGM/tmp-ChartRun/TLC.tla
+Parsing file /tmp$statechart-BUHfTS$statechart-nSpcGM/tmp-ChartRun/Sequences.tla
+Parsing file /tmp$statechart-BUHfTS$statechart-nSpcGM/tmp-ChartRun/FiniteSets.tla
 Semantic processing of module Naturals
 Semantic processing of module Counter
 Semantic processing of module Sequences

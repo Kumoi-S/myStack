@@ -6,11 +6,12 @@ disable-model-invocation: true
 
 # Poteto help
 
+
 Answer the user's question about pstack, hand them a prompt they can send, and link the file the answer came from. For a help question, don't start the work. The user asked how, and a pstack run spends real tokens, so let them send the prompt.
 
 A message that asks for work, such as "use pstack to fix this bug", is not a help question. Read `$poteto-mode` and do the work under it. Remind the user once to start each new task with `$poteto-mode`.
 
-This file maps questions to the skills and guide pages that hold the answers. Those files own the details. Read the file you route to before you quote it, and trust it when it disagrees with this map. Link to the installed copy of a bundled file or the public URL of an upstream document.
+This file maps questions to the skills and guide pages that hold the answers. Those files own the details. Read the file you route to before you quote it, and trust it when it disagrees with this map. The links here point into the installed plugin, which the user may not be able to open, so give the user the file's public copy: `https://github.com/cursor/plugins/blob/main/pstack/` followed by its path.
 
 ## Find out what they need
 
@@ -24,36 +25,36 @@ Infer the need from the message and the conversation. A named situation, such as
 
 Check the state that changes the answer, and mention it only when it does:
 
-- Read the pstack block in the global `$CODEX_HOME/AGENTS.md`. A missing block or role uses the [default](../setup-pstack/SKILL.md#5-write-the-rule).
+- Read the pstack block in the global `$CODEX_HOME/AGENTS.md`. A missing block or role uses the [default](../setup-pstack/SKILL.md#load-the-table).
 - No `verify-*` skill or other app harness in the project means agents have no scripted way to drive the app. Mention `$create-verification-skill` when the question is about proving a change works.
 - No formal verification skill in the project means no property is checked past what tests reach. Mention `$create-formal-verification-skill` when the question is about a race, an invariant, or another case tests rarely hit. When one exists and the code it covers changed after the commit it records as last in sync, mention `$maintain-formal-verification-skill` if the question touches that code.
 
-When role setup is needed and it matters, ask whether the user wants to pick a model for each role and a reasoning budget now. It matters when the user is new, the question is about setup or cost, or the answer depends on which models run. Ask at most once per chat. If the need is unclear, ask about it first. Offer two choices:
+When role setup is needed and it matters, ask whether the user wants to edit the model table now. It matters when the user is new, the question is about setup or cost, or the answer depends on which models run. Ask at most once per chat. If the need is unclear, ask about it first. Offer two choices:
 
 - Now: give them `$setup-pstack` to type, and answer their question too.
 - Later: answer their question and explain that defaults cover any roles they have not set.
 
 ## Get set up
 
-1. Install the bundled skills under `$CODEX_HOME/skills/` and `poteto-agent.toml` and `comment-sicko.toml` under `$CODEX_HOME/agents/`. If `CODEX_HOME` is unset, use `~/.codex`.
-2. Run `$setup-pstack` to customize the defaults. Choose a budget, check the nine roles and available models, then confirm the table. Setup updates only the global pstack block. New chats use those settings.
+1. Install with `/add-plugin pstack` in chat, or from Customize in the sidebar.
+2. Run `$setup-pstack` to show and edit the complete role table. Confirm the final model and effort choices. Setup updates only the global pstack block. New chats use those settings.
 3. Start a real task with `$poteto-mode`, a goal, and a check that can pass or fail.
 
-Installing changes nothing until the user invokes a skill. The [README](https://github.com/cursor/plugins/blob/main/pstack/README.md) and [guide page 1](https://github.com/cursor/plugins/blob/main/pstack/docs/guide/01-setup.md) have the details. Offer to word their first prompt with them, per [`references/prompting.md`](references/prompting.md).
+Installing changes nothing until the user invokes a skill. The [README](../../README.md) and [guide page 1](../../docs/guide/01-setup.md) have the details. Offer to word their first prompt with them, per [`references/prompting.md`](references/prompting.md).
 
 For lower costs, use `$setup-pstack` to reduce reasoning effort, choose cheaper models or shorten the runner and reviewer lists. Each entry starts one agent. The cross-judge pool supplies at most one judge from a different vendor than the parent. Only an explicit `auto` or `inherit-parent` uses the chat's model and effort. Neither can judge. Save `$poteto-mode` for work that needs rigor.
 
-pstack is built for Cursor, and it also installs in Claude Code with `/plugin marketplace add cursor/plugins`, then `/plugin install pstack@cursor-plugins`. There, each command takes a `pstack:` prefix, such as `/pstack:poteto-mode`. The [Claude Code adapter](https://github.com/cursor/plugins/blob/main/pstack/docs/harness/claude-code.md) maps the Cursor names, and a step that needs a Cursor-only feature, such as Bugbot or Automations, is skipped with a one-line note.
+pstack is built for Cursor, and it also installs in Claude Code with `/plugin marketplace add cursor/plugins`, then `/plugin install pstack@cursor-plugins`. There, each command takes a `pstack:` prefix, such as `/pstack:poteto-mode`. A step that needs a Cursor-only feature, such as Bugbot or Automations, is skipped with a one-line note.
 
 Other tools can read the skills, because they use the Agent Skills format. But most workflow skills, including `$poteto-mode`, `$how`, and `$teach`, spawn subagents, some with per-role models, so those parts may not work there.
 
 ## Start a task with `$poteto-mode`
 
-`$poteto-mode` matches the task to a playbook, copies the playbook's steps into a checklist in chat, and runs the other skills as the steps need them. A good prompt states the goal and how to tell it's done. It doesn't list skills, because a hand-written sequence tends to drop or reorder steps the playbook would keep. Read [`references/prompting.md`](references/prompting.md) before you help word one. [Guide page 2](https://github.com/cursor/plugins/blob/main/pstack/docs/guide/02-poteto-mode.md) has examples.
+`$poteto-mode` matches the task to a playbook, copies the playbook's steps into a checklist in chat, and runs the other skills as the steps need them. A good prompt states the goal and how to tell it's done. It doesn't list skills, because a hand-written sequence tends to drop or reorder steps the playbook would keep. Read [`references/prompting.md`](references/prompting.md) before you help word one. [Guide page 2](../../docs/guide/02-poteto-mode.md) has examples.
 
 Start each new task with `$poteto-mode`.
 
-Link [Codex skills docs](https://developers.openai.com/codex/skills) when this comes up. Mid-chat, "new task" makes the mode match a fresh playbook. `$poteto-mode` already uses `poteto-agent` for the subagents its playbook steps spawn. Dispatch to the `poteto-agent` subagent for the same style. Use the resolved choice for its job. For `auto` or `inherit-parent`, keep the agent type and omit both model and effort on every call, including retries.
+Link [Codex skills docs](https://developers.openai.com/codex/skills) when this comes up. Mid-chat, "new task" makes the mode match a fresh playbook. `$poteto-mode` already uses `$poteto-agent` for the subagents its playbook steps spawn. For the same style, dispatch to the `$poteto-agent` subagent with the resolved choice for its job. Inheritance keeps the agent type.
 
 ## Pick a skill
 
@@ -95,7 +96,7 @@ The default answer is `$poteto-mode`, which runs most of the others when its ste
 | Vet a performance number before reporting or acting on it | `$benchmark-checklist` |
 | Run a large or cross-cutting change, or one to review after stepping away | `$figure-it-out` |
 | Keep a decision log during a run, and review it afterward | `$show-me-your-work` |
-| Pick a model for each role and a reasoning budget | `$setup-pstack` |
+| Edit model and effort choices for each role | `$setup-pstack` |
 | Turn their own working habits into a personal mode skill | `$automate-me` |
 | Turn what a finished task taught into skill edits | `$reflect` |
 | Stop agents from repeating the same mistakes in this repo | `$correct` |
@@ -126,11 +127,11 @@ Playbooks are step lists inside `$poteto-mode`. Describe the task to select one 
 - "full autopilot on this queue" runs Autopilot-full. "autopilot, don't merge" runs Autopilot-stack.
 - "run the eval playbook" runs Eval.
 
-The Playbooks section of `$poteto-mode` lists every playbook. Use `$open-a-pr` to open a PR. [Guide page 6](https://github.com/cursor/plugins/blob/main/pstack/docs/guide/06-verify-and-ship.md) covers babysitting and landing a PR.
+The Playbooks section of `$poteto-mode` lists every playbook. Use `$open-a-pr` to open a PR. [Guide page 6](../../docs/guide/06-verify-and-ship.md) covers babysitting and landing a PR.
 
 pstack has no planning skill. Codex Plan mode works alongside it. For work that spans phases or stacked PRs, asking `$poteto-mode` for a plan runs the [Multi-phase plan playbook](../poteto-mode/playbooks/multi-phase-plan.md), which writes the plan and doesn't implement it. For a design question, the Prototype playbook or `$architect` settles it in code first.
 
-Principles are one-rule skills that `$poteto-mode` reads and cites in its replies. Users rarely call them directly. To do so, use the skill name, as in "apply $principle-prove-it-works. show me the real output." [Guide page 8](https://github.com/cursor/plugins/blob/main/pstack/docs/guide/08-principles.md) lists them.
+Principles are one-rule skills that `$poteto-mode` reads and cites in its replies. Users rarely call them directly. To do so, use the skill name, as in "apply $principle-prove-it-works. show me the real output." [Guide page 8](../../docs/guide/08-principles.md) lists them.
 
 ## Fix a run that went wrong
 
@@ -145,7 +146,7 @@ Principles are one-rule skills that `$poteto-mode` reads and cites in its replie
 | An overnight run moved but finished nothing | Give the `heartbeat` prompt a pass or fail condition. A duration alone cannot tell you when the job is done. |
 | The reply claims success from a green build | Ask for the real command, flow, stored value, or profile. Use `$principle-prove-it-works`. |
 
-For a run that drifts, [`references/prompting.md`](references/prompting.md) has one-line steers. [Guide page 10](https://github.com/cursor/plugins/blob/main/pstack/docs/guide/10-recipes-and-pitfalls.md) has more pitfalls and the recipes worth copying.
+For a run that drifts, [`references/prompting.md`](references/prompting.md) has one-line steers. [Guide page 10](../../docs/guide/10-recipes-and-pitfalls.md) has more pitfalls and the recipes worth copying.
 
 ## Make pstack my own
 
@@ -154,7 +155,7 @@ For a run that drifts, [`references/prompting.md`](references/prompting.md) has 
 - `$poteto-mode write a skill for <workflow>` runs the authoring playbook. The eval playbook tests a skill change blind.
 - Fix a misbehaving skill in its own PR, not inside the feature work where it went wrong.
 
-[Guide page 9](https://github.com/cursor/plugins/blob/main/pstack/docs/guide/09-make-it-yours.md) covers each of these.
+[Guide page 9](../../docs/guide/09-make-it-yours.md) covers each of these.
 
 ## Reply
 

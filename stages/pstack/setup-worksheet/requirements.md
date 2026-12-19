@@ -1,36 +1,13 @@
-# Adapt setup for Codex
+# Provide the pstack role table setup
 
-As part of [role-models](../role-models/requirements.md), edit `skills/setup-pstack/SKILL.md` in the working copy of the local worker stage's result. Preserve the header, adapter, invocation policy, file modes and all upstream instructions outside the changes below. Leave tool names for the naming stage.
+The extract stage selects `sources/mine/setup-pstack-models/` into `skills/setup-pstack/`. Do not copy or replace it again here, and do not run another stage on the personal source. Verify that the selected copy keeps the local skill's behavior, uses `name: setup-pstack` for existing callers and keeps the explicit-invocation policy.
 
-## Changes to upstream setup
+The local setup owns the user-level pstack model table in `$CODEX_HOME/AGENTS.md`. It must show the complete current table and available alternatives, accept the user's final edits directly, and write only after explicit confirmation. It must support changing models, changing any reasoning level by any number of levels, applying different changes to different roles, editing aliases, and preserving panel order and repeated seats.
 
-- **Model detection.** Check model IDs and efforts against the caller. For Magpie routes, read `id` and `reasoning_levels` from `/v1/models` at the URL in `magpie status --json`. Keep native and routed IDs distinct. Check local workers against `codex debug models`. For `auto` and `inherit-parent`, keep the subagent type and omit model and effort without probing inheritance.
-- **Saved choices.** Replace the Cursor rule with the global block below. Remove migrations for retired Cursor model names. Keep user overrides, aliases and list order. If the block is absent, offer to import the budget and Base values from `$CODEX_HOME/pstack-models.md` only if it has `# roles-confirmed: 1`. Import only on request and leave the file intact.
-- **Conversation.** Replace question tools with one plain question per chat turn in the user's language. Wait for the reply. Skip questions already answered. Ask for the budget first. Then show each role, its job and proposed choices in one table, followed by available IDs, vendors, efforts, worker limits and `auto`. Use full names. Explain panel sizes and judge independence as in role-models.
-- **Budget.** Keep the upstream four levels and same-family fallback. Replace Cursor's `-fast` rules and model examples with the defaults below. Only the two listed DeepSeek and GLM models use `max` for the `xhigh` step. Apply the budget to each seat's starting effort once. Keep saved efforts on a repeat run with the same budget. Show adjustments and resolve unclear choices one at a time.
-- **Save.** Show the destination and the complete, validated table. Write only after explicit confirmation. Ask again after any edits. Read back the saved block and report any mismatch. Do not add a skill search path.
+It must not ask for or save a global budget. It must not recalculate a later proposal from a budget label. The saved table contains the explicit model and effort choices. `auto` and `inherit-parent` remain valid explicit choices and are changed only when the user asks.
 
-Omit the two optional project-verification offers after confirmation (currently steps 7 and 8) because setup configures models globally, while verification skills belong to individual projects. Locate these offers by their purpose, with the current step numbers as a cross-check.
+Before writing, validate model and effort availability, panel seat counts, repeated entries, judge independence and the marked-block format. Preserve all bytes outside one well-formed `pstack-models` block, including RTK. Recheck the file immediately before writing, read the block back, and report any difference. Leave the file untouched on cancellation, invalid input, malformed markers, concurrent edits or missing confirmation.
 
-## Global block
+The setup skill does not edit other skills, dispatch workers or run a release. It does not offer to create project verification skills. Those remain separate skills.
 
-Replace the rule-writing step (currently step 5) and its frontmatter with a block in `$CODEX_HOME/AGENTS.md` (default `~/.codex/AGENTS.md`). Use `<!-- pstack-models:begin -->` and `<!-- pstack-models:end -->` around the pstack-only instructions and fenced role lines. Keep `# defaults: 3`, the budget label and the fallback for a deleted line. Locate this change by its purpose, with the current step number as a cross-check.
-
-Create the file or append the block if absent. Replace only a single well-formed block. Preserve all other content, including RTK. Stop on malformed or duplicate markers. Recheck concurrent edits before writing and confirm any changed proposal again.
-
-## Role defaults
-
-```text
-# budget: large (xhigh)
-feature, refactoring: gpt-6.3-astra-xhigh
-bug-fix: gpt-6.3-astra-xhigh
-perf-issue: gpt-6.3-astra-xhigh
-hillclimb: gpt-6.3-astra-xhigh
-judgment and prose: gpt-6.3-astra-xhigh
-arena runners: gpt-6.2-sol-high, opencode-go/deepseek-v4.1-flash-max, opencode-go/grok-4.7-high
-arena cross-judge pool: opencode-go/glm-5.3-max, gpt-6.3-astra-xhigh
-swarm workers: gpt-6.3-astra-high
-interrogate reviewers: gpt-6.3-astra-high, gpt-6.2-sol-high, opencode-go/deepseek-v4.1-flash-max
-```
-
-Have an independent verifier apply the [setup checks](verification.md) before adapting callers. Do not run setup on the user's profile during the build.
+Have an independent verifier apply [verification.md](verification.md) before adapting callers. Do not run setup against the user's profile during the build.
