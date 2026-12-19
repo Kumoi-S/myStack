@@ -10,11 +10,11 @@ As part of [role-models](../role-models/requirements.md), edit `skills/setup-pst
 - **Budget.** Keep the upstream four levels and same-family fallback. Replace Cursor's `-fast` rules and model examples with the defaults below. Only the two listed DeepSeek and GLM models use `max` for the `xhigh` step. Apply the budget to each seat's starting effort once. Keep saved efforts on a repeat run with the same budget. Show adjustments and resolve unclear choices one at a time.
 - **Save.** Show the destination and the complete, validated table. Write only after explicit confirmation. Ask again after any edits. Read back the saved block and report any mismatch. Do not add a skill search path.
 
-Omit upstream steps 7 and 8 because setup configures models globally, while verification skills belong to individual projects.
+Omit the two optional project-verification offers after confirmation (currently steps 7 and 8) because setup configures models globally, while verification skills belong to individual projects. Locate these offers by their purpose, with the current step numbers as a cross-check.
 
 ## Global block
 
-In step 5, replace the standalone rule and its frontmatter with a block in `$CODEX_HOME/AGENTS.md` (default `~/.codex/AGENTS.md`). Use `<!-- pstack-models:begin -->` and `<!-- pstack-models:end -->` around the pstack-only instructions and fenced role lines. Keep `# defaults: 3`, the budget label and the fallback for a deleted line.
+Replace the rule-writing step (currently step 5) and its frontmatter with a block in `$CODEX_HOME/AGENTS.md` (default `~/.codex/AGENTS.md`). Use `<!-- pstack-models:begin -->` and `<!-- pstack-models:end -->` around the pstack-only instructions and fenced role lines. Keep `# defaults: 3`, the budget label and the fallback for a deleted line. Locate this change by its purpose, with the current step number as a cross-check.
 
 Create the file or append the block if absent. Replace only a single well-formed block. Preserve all other content, including RTK. Stop on malformed or duplicate markers. Recheck concurrent edits before writing and confirm any changed proposal again.
 
