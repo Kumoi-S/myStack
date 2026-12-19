@@ -32,9 +32,9 @@ This table is a starting proposal. It is not a claim that every listed model is 
 
 ## Edit the table
 
-Show the complete table with each role's purpose, current model choices and available alternatives. Ask one plain question in the user's language. Offer to keep the table, raise or lower every explicit model effort by one level, or edit selected rows
+Show the complete table with each role's purpose, current model choices and available alternatives. Ask one plain question in the user's language. Let the user accept the table, change models, change any effort by any number of levels, apply different changes to different roles, or edit selected rows
 
-Apply a requested whole-table adjustment once to the displayed table. Leave `auto` and `inherit-parent` unchanged. Do not save a budget label and do not recalculate choices on a later run
+Apply the user's requested edits once to the displayed table. A whole-table adjustment and per-role adjustments may use different model choices and any number of effort levels. Treat `auto` and `inherit-parent` as editable values, but never change an alias or probe its inheritance without the user's request. Do not save a budget label and do not recalculate choices on a later run
 
 When the user edits rows, use the user's final values directly. Keep panel order and repeated entries. Each panel entry counts as one seat. A race or comparison may name a model for one arm without changing the role table
 
@@ -52,7 +52,7 @@ Use these role meanings when explaining the table
 Before writing, validate the complete proposal
 
 - Every real model and effort is available to the caller or is explicitly marked for the user to choose
-- `auto` and `inherit-parent` remain aliases and are not probed for inheritance
+- `auto` and `inherit-parent` are valid aliases and are not probed for inheritance
 - No model is silently replaced by a different vendor or family
 - Panel seat counts, repeated entries and judge independence remain valid
 - Every role has a final value, including roles the user removed from the current block
