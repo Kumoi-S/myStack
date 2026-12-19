@@ -11,7 +11,7 @@ Compare the adapted skill with the upstream input. Check that each change follow
 | Existing choices | Retain overrides from the block. A deleted line uses its default. Offer a confirmed legacy table only if the block is absent. Leave the old file intact. |
 | Save | Confirm the entire proposal. Create or replace one marked block. Repeat and compare bytes outside the block, including RTK. Never append a skill search rule. |
 | Stop | Cancellation, silence, malformed markers or a changed proposal without fresh confirmation leave all files untouched. |
-| Completion | Setup ends after step 6, even in a project with no verification skills. It neither checks for them nor offers to create them. |
+| Completion | Setup ends after the global configuration is written and read back (currently step 6), even in a project with no verification skills. It neither checks for them nor offers to create them. |
 | New session | Check the saved lines against the caller rules. |
 
 Report a preview as a preview. It does not establish live behavior or authorize a release.
