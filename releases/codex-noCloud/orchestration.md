@@ -23,6 +23,8 @@ Save the verdict in `processing/verification/<stage>/result.md`. Record the sour
 | [Check worktree activity before cleanup](../../stages/pstack/worktree-audit/requirements.md)              | `role-models/`                                                                                                     | `worktree-audit/`                       |
 | [Map the remaining Codex calls](../../stages/pstack/codex-naming-map/requirements.md)                     | `worktree-audit/` and [upstream call definitions](../../sources/cursor-plugins/pstack/docs/harness/claude-code.md) | `output/`                               |
 
+The `role-models` verifier applies the [setup checks](../../stages/pstack/setup-worksheet/verification.md) as part of that stage. `setup-worksheet` is not a separate step or verdict.
+
 Keep the [mapping](processing/codex-naming-map/cursor-codex.md) and its writing and completeness reviews in `processing/codex-naming-map/`. Once both reviews pass on the same text and input, copy the verified `worktree-audit/` tree into an empty `output/`. On a rebuild, check that the previous output still matches its recorded tree before replacing it.
 
 ```sh
@@ -39,6 +41,6 @@ The [cleanup playbook](processing/worktree-audit/skills/poteto-mode/playbooks/wo
 
 ## Final check and review
 
-Run the [read-only delivery check](../../stages/pstack/check/requirements.md) against `output/` and the stage verdicts. The naming stage result includes the local setup replacement described in `role-models`. Match the output tree ID to the naming stage's result. Record the verdict in `processing/verification/check/result.md` with the output tree ID as `Result` and the Git blob ID of the naming verdict as `Evidence`.
+Run the [read-only delivery check](../../stages/pstack/check/requirements.md) against `output/` and the stage verdicts. The final tree includes the personal setup skill selected by `extract`. Match the output tree ID to the naming stage's result. Record the verdict in `processing/verification/check/result.md` with the output tree ID as `Result` and the Git blob ID of the naming verdict as `Evidence`.
 
 Keep changes local until all checks pass for this tree. Then open or update the Draft PR with the final files, evidence and a link to the changes from `worktree-audit/`. Review the final files there. Recheck any changed result before pushing it. Installation and publication require separate instructions.

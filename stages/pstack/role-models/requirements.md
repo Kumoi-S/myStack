@@ -1,10 +1,10 @@
 # Set pstack models by role
 
-Start from the tree with local workers. Use the setup result from `setup-worksheet` as the final `skills/setup-pstack/` implementation. The setup result is the local skill from `sources/mine/setup-pstack-models/`, copied to the target name for existing callers. Do not restore the upstream global-budget workflow.
+Start from the tree with local workers. Its `skills/setup-pstack/` is already the personal setup skill that `extract` selected from `sources/mine/setup-pstack-models/`. Keep that implementation unchanged. Do not restore the upstream global-budget workflow.
 
 ## Setup
 
-Apply [setup-worksheet](../setup-worksheet/requirements.md) before adapting callers. Only setup can edit the pstack block in the user's `$CODEX_HOME/AGENTS.md`, and only after the user confirms it. The setup skill stores the user's explicit per-role model and effort values. There is no global budget to apply or recompute.
+Use [setup-worksheet](../setup-worksheet/requirements.md) as the behavior reference for the selected setup before adapting callers. The setup skill owns the pstack block in the user's `$CODEX_HOME/AGENTS.md`; only it can edit that block, and only after the user confirms it. It stores the user's explicit per-role model and effort values. There is no global budget to apply or recompute.
 
 ## Dispatch
 

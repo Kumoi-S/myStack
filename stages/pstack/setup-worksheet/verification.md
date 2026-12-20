@@ -1,6 +1,6 @@
 # Check the pstack role table setup
 
-Verify that the input and result already contain the setup selected by extract from `sources/mine/setup-pstack-models/` at `skills/setup-pstack/`, with only the target skill name and invocation policy adapted. Record the input and result tree IDs and the files checked.
+Apply these checks as part of [role-models verification](../role-models/verification.md). Verify that the role-models input and result already contain the setup selected by `extract` from `sources/mine/setup-pstack-models/` at `skills/setup-pstack/`, with only `name` and `disable-model-invocation` adapted in its frontmatter. Record the input and result tree IDs and the files checked in the role-models verdict; `setup-worksheet` has no separate verdict.
 
 | Case | Expected behavior |
 | --- | --- |
