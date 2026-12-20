@@ -1,6 +1,7 @@
 ---
 name: writing-check
 description: Review a draft for missing context, ambiguous instructions and unsupported claims. Use when a reader needs to act on a report, procedure or change proposal.
+disable-model-invocation: true
 ---
 
 # Read the draft twice
