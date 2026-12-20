@@ -1,49 +1,57 @@
 # myStack
 
-Use this repository to maintain personal `~/.agents` collections.
+使用此仓库维护个人 `~/.agents` 集合
 
-## Sources and stages
+## Sources 
+通过git submodule维护的上游skills：
+  -  `sources/anthropics-skills`
+-  sources/cursor-plugins
+-  sources/etc
+-  sources/mattpocock-skills
+-
+-
+通过git submodule维护的验证用例：
+- sources/coding-agent-benchmark: 用于最后端到端验收
 
-- When adapting a skill, follow the original author's design and change only what you need to.
-- Keep upstream repositories and original material in `sources/`. Keep the personal Skills you maintain in `sources/mine/`. Do not run stages on those Skills. After checkout, run `git submodule update --init --recursive`.
-- Use `stages/<suite>/<responsibility>/requirements.md` as the only instructions for running that stage. Specify the inputs, outputs, and steps. Name stages by responsibility, not by position in a sequence.
-- Keep only reusable instructions, reference standards, and scripts in `stages/`. Keep run settings, drafts, outputs, and acceptance records out of it.
-- Specify what to check, what passes, and what evidence to use in the stage's `verification.md`. An independent verifier checks the result.
-- Do not change stage requirements unless the user asks.
+直接维护的skills：
+- 个人 Skills 保存在 `sources/mine/`
+
+## stages
+
+Stages 是单元化、可复用的仓库专用skill，位于 `stages/<suite>/stage-<responsibility>/`
+- 将需要保留的中间输出、草稿和验收记录保存在 release 的 `processing/` 中。将最终输出放在 `output/` 中
+- 任何task-specific（如果上游更新了，该脚本失效的脚本都不得进入stage，视为中间输出
 
 ## Releases
 
-- Start each release at `releases/<name>/orchestration.md`. Specify the sources, stage requirements, inputs passed between stages, stage order, and final outputs. The release name does not limit which sources it can use.
-- Save intermediate outputs, drafts, and acceptance records that need to be kept in the release's `processing/` directory. Put final outputs in `output/`. Do not mark intermediate outputs as deliverable before they pass the final check.
-- A release can refer directly to shared setup instructions in `releases/shared/`. Do not publish `shared/` as a release or nest shared instructions.
-- Stop at a stage if a required dependency is missing, the result fails verification, or a human review is required. List required capabilities that are not yet implemented under the release's known gaps if earlier stages can still run.
-- The final check is read-only. Check the release goals, outputs, and acceptance evidence. Report gaps and stop delivery. Do not perform missing work or sign off for someone else.
+release时依据 `releases/<name>/orchestration.md` 。orchestration负责协调调度各个fresh subagents分别处理各个stage
 
-## Tools
 
-- Use `.agents/` at the target checkout root for project work files. Keep repository skills in `.agents/skills/` and local verification evidence in `.agents/verify-<app>/<run-id>/`.
-- Find tools in `tools/`. Run `uv sync --locked` from the repository root to create `.venv`. Use `uv run` to run Python scripts.
-- Use [`$magpie-models`](sources/mine/magpie-models/SKILL.md) to look up available model IDs and reasoning levels. Check the dispatch tool's support before launching a worker.
-- Use `prompting-guides/` for reference.
+## Principles
+- 适配 skill 时，遵循原作者的设计，只修改必要的内容
+- 在 `tools/` 中查找工具
+- 使用 `uv run` 运行 Python 脚本
+- stages&orchestration的增删改需要经过人工审计后才能进入main
+
 
 ## Commit & PR
 
-- Create a work branch from `main`. Merge through a PR. Do not commit directly to `main`.
-- Commit often. Keep each commit focused on one logical change.
-- You can abandon an approach and start a new branch from `main`. Keep failed attempts for later review if useful. Do not merge them just to keep the record.
-- Complete the required verification before opening a Draft PR or sending changes for human review. For a release, keep the changes local until the stage verifiers and the read-only final check pass. Apply the same rule to updates to an existing release PR.
-- Push the verified commits and open or update the Draft PR automatically. Include the final output and its acceptance records. A human decides when to mark the PR Ready for review and request formal review. Do not rebase pushed commits by default.
-- Merge only after a human explicitly agrees to merge the current version and the required CI checks pass. Use **Rebase and merge** into `main`. Then delete the work branch.
-- Use lowercase English and hyphens in branch names. Describe the goal. A type prefix is optional. Use a number to distinguish separate attempts at the same goal if needed.
+- 从 `main` 创建工作分支。通过 PR 合并。不要直接提交到 `main`
+- 经常提交。每个 commit 聚焦一个逻辑变更
+- 允许放弃当前方案并从 `main` 创建新分支。保留失败尝试供后续审查，不要为了保留记录而合并它们
+- 创建 Draft PR 或将变更交给人工审查前，完成必需的验收。对于 release，在 stage 验收和只读 final check 通过前保持变更在本地。更新已有 release PR 时也遵循这个规则
+- 推送已验收的 commits，并自动创建或更新 Draft PR。附上最终输出、验收记录和变更链接。由人工决定何时将 PR 标记为 Ready for review 并请求正式审查。默认不要 rebase 已推送的 commits
+- 只有在人工明确同意合并当前版本且必需的 CI 检查通过后才能合并。使用 **Rebase and merge** 合并到 `main`，然后删除工作分支
+- 分支名使用小写英文和连字符。描述目标即可。类型前缀可选。如果同一目标有多个尝试，使用数字区分
 
 ## Writing
 
-- Prefer [STE-100](https://asd-ste100.org/about.html) or plain English. Use short sentences, active voice, and consistent terms.
-- Do not end Chinese paragraphs or list items with `。`.
+- 优先使用 plain language。使用短句、主动语态和一致的术语
+- 中文段落或列表项省略 `。` 
 
-## AI Disclosure on GitHub
+## GitHub 上的 AI Disclosure
 
-Start every AI-written issue body, pull request description, review body, and comment you post on GitHub for this repository with this notice:
+在本仓库发布的每个 AI 编写的 issue body、pull request description、review body 和 comment 开头加入以下声明
 
 ```
 > *This was generated by AI.*
