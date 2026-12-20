@@ -26,19 +26,26 @@ disable-model-invocation: true
 6. 修改后运行对应验收。若验收无法观察或判断 requirements 已写明的行为，将问题归为校验问题并说明缺失的观察路径
 7. 重新运行 release 前，清除上一次留下的临时产物，再从干净输入开始
 
+### 问题定位
+
 ```mermaid
-flowchart TD
+flowchart LR
     P[观察到的问题] --> D{定位根因}
     D --> O[orchestration]
     D --> S[stages]
     D --> A[验收问题]
     D --> V[校验问题]
-    O -->|调度 fresh subagents| S1[stage 1]
-    O -->|调度 fresh subagents| S2[stage 2]
-    S1 --> I1[只处理 stage 1 内部]
-    S2 --> I2[只处理 stage 2 内部]
-    S1 -.禁止控制.-> S2
-    S2 -.禁止控制.-> O
+```
+
+### 控制关系
+
+```mermaid
+flowchart TD
+    O[orchestration]
+    O -->|调度 fresh subagent| S1[stage 1]
+    O -->|调度 fresh subagent| S2[stage 2]
+    S1 --> I1[stage 1 内部]
+    S2 --> I2[stage 2 内部]
 ```
 
 ## 汇报格式
@@ -46,4 +53,4 @@ flowchart TD
 - 用 Mermaid 图表示相关控制或验收路径
 - 列出每个问题的现象、证据、根因和最小修改
 - 指明对应的 requirements、orchestration 或验收文件
-- 给出验收命令和实际结果。没有运行的检查不要写成通过
+- 给出验收命令和实际结果。 没有运行的检查不要写成通过
