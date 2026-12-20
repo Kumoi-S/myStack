@@ -2,37 +2,40 @@
 
 使用此仓库维护个人 `~/.agents` 集合
 
-## Sources 
-通过git submodule维护的上游skills：
-  -  `sources/anthropics-skills`
--  sources/cursor-plugins
--  sources/etc
--  sources/mattpocock-skills
--
--
-通过git submodule维护的验证用例：
-- sources/coding-agent-benchmark: 用于最后端到端验收
+## Sources
 
-直接维护的skills：
+通过 git submodule 维护的上游 skills
+
+- `sources/anthropics-skills`
+- `sources/cursor-plugins`
+- `sources/etc`
+- `sources/mattpocock-skills`
+
+通过 git submodule 维护的验证用例
+
+- `sources/coding-agent-benchmark`，用于最后端到端验收
+
+直接维护的 skills
+
 - 个人 Skills 保存在 `sources/mine/`
 
 ## stages
 
-Stages 是单元化、可复用的仓库专用skill，位于 `stages/<suite>/stage-<responsibility>/`
+Stages 是单元化、可复用的仓库专用 skill，位于 `stages/<suite>/<responsibility>/`
+
 - 将需要保留的中间输出、草稿和验收记录保存在 release 的 `processing/` 中。将最终输出放在 `output/` 中
-- 任何task-specific（如果上游更新了，该脚本失效的脚本都不得进入stage，视为中间输出
+- 任何 task-specific（上游更新后易失效）的脚本都不得进入 stage，视为中间输出
 
 ## Releases
 
-release时依据 `releases/<name>/orchestration.md` 。orchestration负责协调调度各个fresh subagents分别处理各个stage
-
+release 时依据 `releases/<name>/orchestration.md`。orchestration 负责协调调度各个 fresh subagents，分别处理各个 stage
 
 ## Principles
-- 适配 skill 时，遵循原作者的设计，只修改必要的内容
-- 在 `tools/` 中查找工具
-- 使用 `uv run` 运行 Python 脚本
-- stages&orchestration的增删改需要经过人工审计后才能进入main
 
+- 适配 skill 时，遵循最小修改原则，除非stage明确要求，否则尽可能遵循原作者的设计
+-  `tools/` 中存放了工具
+- 使用 `uv run` 运行 Python 脚本
+- stages 和 orchestration 的增删改需要经过人工审计后才能进入 main
 
 ## Commit & PR
 
@@ -47,7 +50,7 @@ release时依据 `releases/<name>/orchestration.md` 。orchestration负责协调
 ## Writing
 
 - 优先使用 plain language。使用短句、主动语态和一致的术语
-- 中文段落或列表项省略 `。` 
+- 中文段落或列表项省略 `。`
 
 ## GitHub 上的 AI Disclosure
 
