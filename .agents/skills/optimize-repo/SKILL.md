@@ -13,8 +13,8 @@ disable-model-invocation: true
 除非明确要求，`release/processing/` 和  `release/output/` 不在优化范围内
 
 - orchestration是单向控制，即它可以控制stages，但是stages不能控制除了当前stage以外的任何其他stage或orchestration
-- orchestration只负责调度各个fresh subagents分别处理各个stage，stages只负责自己内部的东西，它可以为了自己的处理而要求输入满足要求，但是不能窃取其他stages的责任和权利
-- 只有requirements和orchestration以及这两个旁边的对应验收是事实，其他所有脚本都是临时的，每次重新跑release之前，应该先清除所有临时产物（无论是产出的skill还是脚本，或者其他东西），再开始release
+- orchestration只负责调度各个fresh subagents分别处理各个stage，stages只负责自己内部的东西，它可以为了自己的处理而要求输入满足最小要求，但是不能窃取其他stages的责任和权利
+- 只有requirements和orchestration以及对应的验收标准是事实，其他所有脚本都是临时的，不是优化对象（但为什么requirements产出了不好的脚本，使优化对象）
 
 ## 工作流程
 
@@ -43,7 +43,7 @@ flowchart TD
 
 ## 汇报格式
 
-- 用一张 Mermaid 图表示相关控制或验收路径
+- 用 Mermaid 图表示相关控制或验收路径
 - 列出每个问题的现象、证据、根因和最小修改
 - 指明对应的 requirements、orchestration 或验收文件
 - 给出验收命令和实际结果。没有运行的检查不要写成通过
