@@ -52,7 +52,7 @@ release 时依据 `releases/<name>/orchestration.md`。orchestration 负责协�
 - 优先使用 plain language。使用短句、主动语态和一致的术语
 - 中文段落或列表项省略 `。`
 
-## GitHub 上的 AI Disclosure
+## AI Disclosure
 
 在本仓库发布的每个 AI 编写的 issue body、pull request description、review body 和 comment 开头加入以下声明
 
