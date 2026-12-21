@@ -27,7 +27,7 @@ If a launched candidate produces no output, proceed with N-1 and note the dropou
 
 ## Phase C: Cross-judge
 
-After Phase B, check the `arena cross-judge pool` in order. Compare model vendors, not routing services. Use the first eligible judge from a different vendor than the parent. Never use a parent alias. If no judge qualifies, explain why and ask the user for another choice. Skip the judge when deterministic checks decide the evaluation, and record that it was skipped. When a judge is required, use the first eligible judge from another vendor than the parent.
+After Phase B, check the `arena cross-judge pool` in order. Compare model vendors, not routing services. Use the first eligible judge from a different vendor than the parent. Never use a parent alias. If no judge qualifies, explain why and ask the user for another choice. Skip the judge only if the user explicitly waives this optional second opinion.
 
 Spawn one readonly `Task` judge with that pair. While you read in Phase D, the judge scores each candidate by path label against each rubric criterion and recommends a base.
 

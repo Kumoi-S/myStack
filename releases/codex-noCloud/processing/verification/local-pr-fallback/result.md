@@ -1,8 +1,8 @@
 # Open a PR or merge locally
 
-Independent verification passed on 2026-12-19.
+Independent check passed on 2026-12-13.
 
-- Input `a9cb5015d034c6e9204602e47eab162d82d2b8fc`
-- Result `0c32af82e39478c09fd2ba92c343f10d89242dd4`
+- Input `6033b9ecb43c2230728dcae7a8745b61f61934c4`
+- Result `4ca83502793847f712737314a11382960b09bae1`
 
-The PR procedure is an explicit `open-a-pr` skill. Existing callers use it, and the no-remote fallback is retained.
+All nine playbook callers and both help files point to the new skill. The remote procedure is intact. The local merge clause applies only when no Git remote exists. Both trees contain 522 files and the same five executable paths.

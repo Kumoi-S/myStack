@@ -6,7 +6,6 @@ disable-model-invocation: true
 
 # Interrogate
 
-
 Adversaries try to break a change or a design. A finding survives only when a run proves it. Report the findings. Do not apply fixes.
 
 ## Frame
@@ -19,7 +18,7 @@ Resolve `interrogate reviewers` from the global pstack block or its default. App
 
 Require at least two reviewer entries. For a multi-model review, also require at least two distinct models after resolving `auto` and `inherit-parent` to the parent model. Both aliases count as one model, as do different efforts on the same model. If either requirement fails or you cannot verify it, stop before dispatch and point to `$setup-pstack`.
 
-Use `$arena` Phase A step 4 and Phase B with this list alone. Copy the scope's uncommitted changes into each worktree. Spawn one `generalPurpose` reviewer per entry in order, including repeats. Pass its resolved `(model, effort)` pair. For `auto` or `inherit-parent`, keep the agent type and omit both settings, including on retries. Give each reviewer the scope, the intent and this brief in place of the arena task and rationale.
+Use `$arena` Phase A step 4 and Phase B with this list alone. Copy the scope's uncommitted changes into each worktree. Dispatch to one `generalPurpose` subagent per reviewer entry in order, including repeats. Use the default subagent for `generalPurpose`. Pass each reviewer's resolved `model` and `reasoning_effort` to `spawn_agent`. For `auto` or `inherit-parent`, keep the agent type and omit both fields on every call, including retries. Give each reviewer the scope, the intent and this brief in place of the arena task and rationale.
 
 > Break this change. Prove each finding with a run against the real code, such as a failing test, a repro script, or command output that shows the wrong behavior. For a design or plan, run a prototype or probe the current tree. Keep repros in your own worktree. Report each finding with a title, the exact command, the output it printed, and the output the intent requires. Leave out anything you did not run. That covers style, naming, structure, and risks that need a future change to matter. No findings is a valid result.
 

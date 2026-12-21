@@ -1,10 +1,8 @@
 # pstack extraction
 
-Independent verification passed on 2026-12-19.
+Independent check passed on 2026-12-12.
 
-- Input `37a77f767cd0a409a746e00bff005f6a9166d218`
-- Source `sources/cursor-plugins` commit `37a77f767cd0a409a746e00bff005f6a9166d218`
-- Result `41abc112cc9eec19b8d104d8434006febfc49524`
+- Input `ca782ed8b3c2c521cead8e1720d55c3a5dbf2347`
+- Result `085025999616b2ce1b6800ae48ff1d7f6c444350`
 
-The extraction selects the local `sources/mine/setup-pstack-models/` skill into `skills/setup-pstack/` and contains 64 skill directories and two agent definitions. The source commit matches the repository gitlink. No later setup replacement is required.
-
+The two agents, 59 pstack skills and four Team Kit skills match the pinned source. All 64 exact subtree comparisons passed. The 522 files include five executables. No other Team Kit skill was copied.
