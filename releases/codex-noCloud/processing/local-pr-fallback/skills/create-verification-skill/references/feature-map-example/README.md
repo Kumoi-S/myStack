@@ -4,8 +4,9 @@ This directory is the maintained source for verifying the user-facing behavior o
 
 ## Baseline preconditions
 
-- Launch Notes at `http://127.0.0.1:4173` with a disposable data directory.
-- Set `NOTES_DATA_DIR=<os.tmpdir>/notes-verify-$RUN_ID` so concurrent runs do not share state.
+- Choose a fresh `RUN_ID`. Set `NOTES_DATA_DIR` to `<os.tmpdir>/notes-verify-$RUN_ID`, resolving `<os.tmpdir>` to the operating system's temporary directory.
+- Set `PROOF_DIR` to the absolute path of `.agents/verify-notes/$RUN_ID` under the target checkout root. Create its `create-note/` and `search/` subdirectories before capturing proof.
+- Launch Notes at `http://127.0.0.1:4173` with `NOTES_DATA_DIR` as its disposable data directory.
 - Seed notes titled `Quarterly plan` and `Grocery list`.
 - Put `control-notes` and the `notes` CLI on `PATH`.
 - Run `control-notes doctor` and require the expected URL, data directory, and build revision.

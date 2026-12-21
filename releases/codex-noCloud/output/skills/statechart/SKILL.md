@@ -10,13 +10,13 @@ The chart shows how a system moves between states, in the words of the person wh
 
 ## Run
 
-Create a fresh `<os.tmpdir>$statechart-<run-id>/` under the operating system's temporary directory. Write the TLA+ spec and config there. If the caller supplies `--out DIR`, use that directory, resolving relative paths from the caller's working directory. Otherwise omit `--out` so the script writes `SPEC-chart/` beside `SPEC.tla`.
+Create a fresh `<os.tmpdir>/statechart-<run-id>/` under the operating system's temporary directory. Write the TLA+ spec and config there. If the caller supplies `--out DIR`, use that directory, resolving relative paths from the caller's working directory. Otherwise omit `--out` so the script writes `SPEC-chart/` beside `SPEC.tla`.
 
 ```sh
-<skill dir>/scripts$statechart SPEC.tla [--config FILE] [--view FILE] [--out DIR]
+<skill dir>/scripts/statechart SPEC.tla [--config FILE] [--view FILE] [--out DIR]
 ```
 
-`scripts$statechart.ts` is TypeScript, so run it with a runtime that can execute TypeScript. `scripts$statechart` is a POSIX shell script that picks one. On native Windows, run `node --disable-warning=ExperimentalWarning <skill dir>/scripts$statechart.ts` with Node 22.18 to 22.x, or Node 23.6 or later.
+`scripts/statechart.ts` is TypeScript, so run it with a runtime that can execute TypeScript. `scripts/statechart` is a POSIX shell script that picks one. On native Windows, run `node --disable-warning=ExperimentalWarning <skill dir>/scripts/statechart.ts` with Node 22.18 to 22.x, or Node 23.6 or later.
 
 The first run installs TLC and Java with mise and needs the network.
 

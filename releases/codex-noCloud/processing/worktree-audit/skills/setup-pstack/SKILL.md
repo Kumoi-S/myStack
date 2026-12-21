@@ -1,23 +1,68 @@
 ---
 name: setup-pstack
+description: Configure which models pstack uses per role and at what reasoning budget. Detects your available models and writes an always-applied rule that overrides the skill defaults. Use for $setup-pstack, "configure pstack models", "pstack budget", or changing pstack's model choices.
 disable-model-invocation: true
-description: Configure pstack's per-role models by showing the complete role table and saving the user's final edits to the Codex user configuration
 ---
 
-# Setup pstack models
+# Setup pstack
 
-Configure the pstack role table in the user's `$CODEX_HOME/AGENTS.md`. This skill owns the user-level role table. It does not edit individual skills, dispatch workers, or run a release
+In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md) once per session before you follow this skill. It maps the Cursor names in pstack skills to Claude Code.
 
-## Load the table
+Set the pstack roles in the global instructions at `$CODEX_HOME/AGENTS.md`. If `CODEX_HOME` is unset, use `~/.codex`. Work in memory until the user confirms the whole proposal.
 
-1. Detect the model IDs and reasoning levels available to the current caller. For local CLI workers, also check `codex debug models` when available. Keep provider prefixes and exact effort names
-2. Read the marked `pstack-models` block in `$CODEX_HOME/AGENTS.md`, defaulting to `~/.codex/AGENTS.md` when `CODEX_HOME` is unset
-3. If the block is absent, start from the role table below. If the block exists, show its role lines as the starting table. Treat `auto` and `inherit-parent` as explicit choices that use the parent model
-4. Stop before writing if the markers are malformed or duplicated. Preserve all content outside one well-formed block
+## Steps
 
-The starting role table is:
+### 1. Detect available models
+
+List the model IDs and reasoning levels available to a `Task` subagent in this session. For Magpie routes, get the service URL from `magpie status --json`. Read only `id` and `reasoning_levels` from its `/v1/models` catalog. Keep native and routed IDs distinct. Check the exact ID and level against the caller. For local workers also check `codex debug models`. If detection fails, ask for the available IDs and levels after the budget question.
+
+`inherit-parent` and `auto` are always valid aliases. Keep the subagent type and omit model and effort. Do not test inheritance. A separate CLI process needs the actual model and effort before launch.
+
+### 2. Load current state
+
+Read the global file. Stop if the markers shown in step 5 are malformed or repeated. Keep everything outside the block, including RTK. Start with the step 5 defaults for an absent block or a missing role. Keep existing overrides, aliases and list order. Drop retired roles from the proposal and tell the user which ones.
+
+Only if the block is absent, check for `# roles-confirmed: 1` in `$CODEX_HOME/pstack-models.md`. If present, offer to import its budget and Base choices when asking about the budget. Import only on request. Leave that file intact.
+
+### 3. Budget, map, and confirm
+
+Ask one plain question per chat turn in the user's language. Use chat only. End the turn and wait for the reply. Skip questions already answered. On cancellation or silence, write nothing.
+
+**(a) Ask for a budget.** Name the current budget if set. Otherwise say that `large` matches the defaults. Offer these choices first.
+
+- `large — xhigh reasoning`
+- `medium — high reasoning`
+- `small — medium reasoning`
+
+**(b) Apply it.** Use the ladder `xhigh` → `high` → `medium` → `low`. Keep the starting effort for `large`, lower it one step for `medium` and two for `small`. Stop at `low`. Apply this once to each explicit choice, including each panel seat. Split at the last hyphen only. Only `opencode-go/deepseek-v4.1-flash` and `opencode-go/glm-5.3` spell the top step `max`. No role runs above `xhigh`.
+
+Use each default's own starting effort. Keep saved efforts when the budget stays the same. When it changes, recompute defaults from step 5. Keep user overrides and adjust their saved effort by the difference between budgets. Ask about any unclear starting level. Apply the selected budget once to imported Base values. If a change cannot be reversed because a level was rounded or reached the floor, ask for the intended starting level. Leave aliases alone.
+
+For a deleted role, use its default at the current budget. If the target is unavailable, use the highest supported effort at or below it in the same family as defined in `$arena` Phase A. Show every adjustment. If none qualifies, ask for a choice. Never switch vendors silently.
+
+**(c) Show the roles and confirm.** Show one table with each role, its job and the proposed choices. Use full names without shorthand. Mark unavailable entries as needing a choice. Use the four code roles for features and refactoring, bug fixes, performance issues and measured optimization. Use judgment and prose for analysis and writing, runners for competing solutions, judges for independent scoring, swarm workers for local work and verification, and reviewers for finding defects.
+
+Below the table, list available IDs, vendors, reasoning levels, local worker restrictions and the two aliases. Explain that each runner or reviewer entry starts one subagent, including repeats and aliases. Each list needs at least two seats. Multi-model reviews need two distinct models. The judge pool is ordered. Supply at least one explicit choice. Only the first eligible judge from another vendor than the parent runs. Aliases cannot judge. A race or comparison can name a model for each arm.
+
+Ask about one unresolved choice at a time. After validation, show the destination and the whole proposal. Ask whether to save it or change a role. After any edit, validate and show the full proposal again for fresh confirmation.
+
+### 4. Validate
+
+Check every explicit choice against step 1 and the effort ceiling. Reject unsupported levels such as `max` for Astra. If an entry needs repair, return to step 3. Do not write without explicit confirmation.
+
+### 5. Write the rule
+
+Recheck the file for concurrent edits before writing. If it changed, reload it and reconfirm the updated proposal. Create the file if absent. Append the block if missing or replace only the single marked block. Preserve every byte outside it. Use the confirmed budget, its label and the resulting efforts. The defaults are:
+
+````markdown
+<!-- pstack-models:begin -->
+Use these model choices for pstack roles only.
 
 ```text
+# pstack model configuration. One line per role. Delete a line to fall back to the skill default.
+# `inherit-parent` or `auto` uses the parent chat model. Each alias in a panel list counts as one seat.
+# defaults: 3
+# budget: large (xhigh)
 feature, refactoring: gpt-6.3-astra-xhigh
 bug-fix: gpt-6.3-astra-xhigh
 perf-issue: gpt-6.3-astra-xhigh
@@ -28,36 +73,9 @@ arena cross-judge pool: opencode-go/glm-5.3-max, gpt-6.3-astra-xhigh
 swarm workers: gpt-6.3-astra-high
 interrogate reviewers: gpt-6.3-astra-high, gpt-6.2-sol-high, opencode-go/deepseek-v4.1-flash-max
 ```
+<!-- pstack-models:end -->
+````
 
-This table is a starting proposal. It is not a claim that every listed model is available in the current session
+### 6. Confirm
 
-## Edit the table
-
-Show the complete table with each role's purpose, current model choices and available alternatives. Ask one plain question in the user's language. Let the user accept the table, change models, change any effort by any number of levels, apply different changes to different roles, or edit selected rows
-
-Apply the user's requested edits once to the displayed table. A whole-table adjustment and per-role adjustments may use different model choices and any number of effort levels. Treat `auto` and `inherit-parent` as editable values, but never change an alias or probe its inheritance without the user's request. Do not save a budget label and do not recalculate choices on a later run
-
-When the user edits rows, use the user's final values directly. Keep panel order and repeated entries. Each panel entry counts as one seat. A race or comparison may name a model for one arm without changing the role table
-
-Use these role meanings when explaining the table
-
-- Code roles cover features and refactoring, bug fixes, performance issues and measured optimization
-- `judgment and prose` covers analysis and writing
-- `arena runners` covers competing solutions
-- `arena cross-judge pool` covers independent scoring
-- `swarm workers` covers local work and routine helpers
-- `interrogate reviewers` covers independent defect finding
-
-## Validate and save
-
-Before writing, validate the complete proposal
-
-- Every real model and effort is available to the caller or is explicitly marked for the user to choose
-- `auto` and `inherit-parent` are valid aliases and are not probed for inheritance
-- No model is silently replaced by a different vendor or family
-- Panel seat counts, repeated entries and judge independence remain valid
-- Every role has a final value, including roles the user removed from the current block
-
-Show the full final table and ask for confirmation. Recheck `$CODEX_HOME/AGENTS.md` immediately before writing. Replace only the single marked block, preserve all bytes outside it, and remove any old `# budget` line from the block. Write the final role lines with `# defaults: 3` as the schema marker. Do not add a global skill search path
-
-Read the block back after writing and compare the role lines with the confirmed table. Report the destination and any difference. On cancellation, silence, invalid choices or a changed file without fresh confirmation, leave the file untouched
+Read back the saved block and compare it with the confirmed proposal. Report any mismatch. Tell the user the settings apply to new sessions. Re-running this skill updates them.

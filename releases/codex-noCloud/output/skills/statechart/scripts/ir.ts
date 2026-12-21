@@ -281,7 +281,7 @@ export const show = (v: Value): string => {
     case "model":
       return v.name;
     case "interval":
-      return `${v.lo}../{v.hi}`;
+      return `${v.lo}..${v.hi}`;
     case "set":
       return `{${joined(v.members, ", ")}}`;
     case "function": {
@@ -387,7 +387,7 @@ const ascending = (keys: string[]) => {
   return true;
 };
 
-const span = (lo: number, hi: number) => (hi > lo ? `${lo}../{hi}` : String(lo));
+const span = (lo: number, hi: number) => (hi > lo ? `${lo}..${hi}` : String(lo));
 
 const setKey = (members: Value[]) => {
   const ints: number[] = [];

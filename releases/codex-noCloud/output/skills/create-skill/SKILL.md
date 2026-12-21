@@ -12,7 +12,7 @@ Skills are Markdown files that teach the agent how to perform specific tasks, su
 Before creating a skill, gather essential information from the user about:
 
 1. **Purpose and scope**: What specific task or workflow should this skill help with?
-2. **Target location**: Should this be a personal skill (~/.agents/skills/) or project skill (.agents/skills/)?
+2. **Target location**: Should this be a personal skill (`~/.agents/skills/`) or project skill (`.agents/skills/`)?
 3. **Usage**: When will you call this skill?
 4. **Key domain knowledge**: What specialized information does the agent need that it wouldn't already know?
 5. **Output format preferences**: Are there specific templates, formats, or styles required?
@@ -28,7 +28,7 @@ If you have previous conversation context, infer the skill from what was discuss
 
 ### Gathering Additional Information
 
-If you need clarification, use the request_user_input_async tool when available:
+If you need clarification, use `request_user_input_async` when available.
 
 ```
 Example request_user_input_async usage:
@@ -36,7 +36,7 @@ Example request_user_input_async usage:
 - "Should this skill include executable scripts?" with options like ["Yes", "No"]
 ```
 
-If the request_user_input_async tool is not available, ask these questions conversationally.
+If `request_user_input_async` is unavailable, ask in chat.
 
 ## Skill File Structure
 
@@ -60,8 +60,8 @@ skill-name/
 
 | Type | Path | Scope |
 |------|------|-------|
-| Personal | ~/.agents/skills/skill-name/ | Available across all your projects |
-| Project | .agents/skills/skill-name/ | Shared with anyone using the repository |
+| Personal | `~/.agents/skills/skill-name/` | Available across all your projects |
+| Project | `.agents/skills/skill-name/` | Shared with anyone using the repository |
 
 ### Skill File Templates
 
@@ -386,7 +386,7 @@ Gather information about:
 4. Any specific requirements or constraints
 5. Existing examples or patterns to follow
 
-If you have access to the request_user_input_async tool, use it for efficient structured gathering. Otherwise, ask conversationally.
+Use `request_user_input_async` for structured questions. If it is unavailable, ask in chat.
 
 ### Phase 2: Design
 

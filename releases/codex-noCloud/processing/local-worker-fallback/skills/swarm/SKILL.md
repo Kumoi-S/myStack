@@ -42,7 +42,7 @@ Return one consolidated in-chat report with a result table, issue one-liners, ga
 
 ## Launch and recovery
 
-1. Select the requested race model or role model from `codex debug models`. A named race model takes priority. For a role with no line in the user configuration, use that role's default from `$setup-pstack`. Only an explicit `auto` or `inherit-parent` uses the caller's model. Report `BLOCKED` if the CLI, required model or access is unavailable.
+1. Select the requested race model or role model from `codex debug models`. A named race model takes priority. For an unset role, `auto` or `inherit-parent`, use the caller's model. Report `BLOCKED` if the CLI, required model or access is unavailable.
 2. Read-only workers can share a clean checkout at the same SHA. Give each writer, build or service its own worktree, output directory and ports. Check out the requested commit in each worktree and confirm its SHA with `git rev-parse HEAD`.
 3. Give each worker its task, starting SHA, working directory, expected result and acceptance criteria. Supply uncommitted inputs explicitly. Name the result path for a file or describe the report to return.
 4. Start a separate local Codex CLI session per worker. Pipe the brief to `codex exec -C <worktree> --sandbox <read-only|workspace-write> --model <model> --json -`. Use `read-only` for readers and `workspace-write` for workers that need to write.

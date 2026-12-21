@@ -26,11 +26,11 @@ Infer the need from the message and the conversation. A named situation, such as
 
 Check the state that changes the answer, and mention it only when it does:
 
-- Read the pstack block in the global `$CODEX_HOME/AGENTS.md`. A missing block or role uses the [default](../setup-pstack/SKILL.md#load-the-table).
+- Read the pstack block in the global `$CODEX_HOME/AGENTS.md`. A missing block or role uses the [default](../setup-pstack/SKILL.md#5-write-the-rule).
 - No `verify-*` skill or other app harness in the project means agents have no scripted way to drive the app. Mention `$create-verification-skill` when the question is about proving a change works.
 - No formal verification skill in the project means no property is checked past what tests reach. Mention `$create-formal-verification-skill` when the question is about a race, an invariant, or another case tests rarely hit. When one exists and the code it covers changed after the commit it records as last in sync, mention `$maintain-formal-verification-skill` if the question touches that code.
 
-When role setup is needed and it matters, ask whether the user wants to edit the model table now. It matters when the user is new, the question is about setup or cost, or the answer depends on which models run. Ask at most once per chat. If the need is unclear, ask about it first. Offer two choices:
+When role setup is needed and it matters, ask whether the user wants to pick a model for each role and a reasoning budget now. It matters when the user is new, the question is about setup or cost, or the answer depends on which models run. Ask at most once per chat. If the need is unclear, ask about it first. Offer two choices:
 
 - Now: give them `$setup-pstack` to type, and answer their question too.
 - Later: answer their question and explain that defaults cover any roles they have not set.
@@ -38,7 +38,7 @@ When role setup is needed and it matters, ask whether the user wants to edit the
 ## Get set up
 
 1. Install with `/add-plugin pstack` in chat, or from Customize in the sidebar.
-2. Run `$setup-pstack` to show and edit the complete role table. Confirm the final model and effort choices. Setup updates only the global pstack block. New chats use those settings.
+2. Run `$setup-pstack` to customize the defaults. Choose a budget, check the nine roles and available models, then confirm the table. Setup updates only the global pstack block. New chats use those settings.
 3. Start a real task with `$poteto-mode`, a goal, and a check that can pass or fail.
 
 Installing changes nothing until the user invokes a skill. The [README](../../README.md) and [guide page 1](../../docs/guide/01-setup.md) have the details. Offer to word their first prompt with them, per [`references/prompting.md`](references/prompting.md).
@@ -101,7 +101,7 @@ The default answer is `$poteto-mode`, which runs most of the others when its ste
 | Vet a performance number before reporting or acting on it | `$benchmark-checklist` |
 | Run a large or cross-cutting change, or one to review after stepping away | `$figure-it-out` |
 | Keep a decision log during a run, and review it afterward | `$show-me-your-work` |
-| Edit model and effort choices for each role | `$setup-pstack` |
+| Pick a model for each role and a reasoning budget | `$setup-pstack` |
 | Turn their own working habits into a personal mode skill | `$automate-me` |
 | Turn what a finished task taught into skill edits | `$reflect` |
 | Stop agents from repeating the same mistakes in this repo | `$correct` |

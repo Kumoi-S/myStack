@@ -10,12 +10,12 @@ Running breadth-first search Model-Checking with fp 0 and seed 30640162069103467
 @!@!@STARTMSG 2220:0 @!@!@
 Starting SANY...
 @!@!@ENDMSG 2220 @!@!@
-Parsing file /tmp$statechart-QFp8bs$statechart-IDUk3h/ChartRun.tla
-Parsing file /agent/repos/plugins/pstack/skills$statechart/scripts/test/corpus/CounterStop/CounterStop.tla
-Parsing file /tmp$statechart-QFp8bs$statechart-IDUk3h/tmp-ChartRun/Naturals.tla
-Parsing file /tmp$statechart-QFp8bs$statechart-IDUk3h/tmp-ChartRun/TLC.tla
-Parsing file /tmp$statechart-QFp8bs$statechart-IDUk3h/tmp-ChartRun/Sequences.tla
-Parsing file /tmp$statechart-QFp8bs$statechart-IDUk3h/tmp-ChartRun/FiniteSets.tla
+Parsing file /tmp/statechart-QFp8bs/statechart-IDUk3h/ChartRun.tla
+Parsing file /agent/repos/plugins/pstack/skills/statechart/scripts/test/corpus/CounterStop/CounterStop.tla
+Parsing file /tmp/statechart-QFp8bs/statechart-IDUk3h/tmp-ChartRun/Naturals.tla
+Parsing file /tmp/statechart-QFp8bs/statechart-IDUk3h/tmp-ChartRun/TLC.tla
+Parsing file /tmp/statechart-QFp8bs/statechart-IDUk3h/tmp-ChartRun/Sequences.tla
+Parsing file /tmp/statechart-QFp8bs/statechart-IDUk3h/tmp-ChartRun/FiniteSets.tla
 Semantic processing of module Naturals
 Semantic processing of module CounterStop
 Semantic processing of module Sequences

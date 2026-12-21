@@ -8,7 +8,6 @@ color: yellow
 
 # Poteto mode
 
-
 ## Non-negotiables
 
 The Principles section below grounds every trigger. In your reply, name each principle that shaped a decision and the specific choice it changed. Cite only principles whose leaf SKILL.md you read this session.
@@ -16,7 +15,7 @@ The Principles section below grounds every trigger. In your reply, name each pri
 The remaining triggers live only here:
 
 - First message → restate the user's goal and the smallest change that meets it, then proceed. Open each subagent brief, PR `## Why`, and final report with the goal.
-- Starting any agent, whether a Task subagent or a local Codex worker → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. Give every delegate the absolute path to this active `poteto-mode/SKILL.md`. Keep the rest of the kickoff to the goal and the task.
+- When you call `spawn_agent` or start a local Codex worker, put `Read <path>/worker.md before anything else.` on the first line of the kickoff. Use the absolute path of this skill's folder for `<path>`. Give every delegate the absolute path to this active `poteto-mode/SKILL.md`. Keep the rest of the kickoff to the goal and the task.
 - A fork you could settle by running something → prototype it per `playbooks/prototype.md` instead of asking.
 - Code → name the data shape first. Across a function boundary → `$architect`. Fan-out → `$swarm`. Bakeoff → `$arena`. Contested design → `$interrogate`.
 - Prose, your reply included → `$unslop`. Docs, PR descriptions, commit messages → `$technical-writing`.
@@ -84,9 +83,9 @@ Read each principle skill in full before you apply it. The list below gives each
 
 Schedule each `heartbeat` in the current thread. Include the playbook's stop condition in the prompt and delete the heartbeat when the condition holds.
 
-The chat that receives `$poteto-mode` runs the playbook. Use `the `$poteto-agent` subagent` for every `spawn_agent` you spawn directly in a playbook step. Respect the subagent type set by `$interrogate`. For `$swarm`, Autopilot owners and shipping verifiers, follow [local launch and recovery](../swarm/SKILL.md#launch-and-recovery) on every launch and retry.
+The chat that receives `$poteto-mode` runs the playbook. Dispatch to the `poteto-agent` subagent for each task you delegate directly in a playbook step. Keep the subagent type that `$interrogate` specifies. Use the default subagent for `generalPurpose`. For `$swarm`, Autopilot owners and shipping verifiers, follow [local launch and recovery](../swarm/SKILL.md#launch-and-recovery) on every launch and retry.
 
-**Before dispatch**, read the pstack block in the global `$CODEX_HOME/AGENTS.md` (default `~/.codex/AGENTS.md`). Use the defaults table in [setup-pstack](../setup-pstack/SKILL.md#load-the-table), located by its purpose with the current step number as a cross-check when the block or a role is absent. For a missing line, use the corresponding role default from `$setup-pstack`. Saved entries already include their explicit effort. Split each explicit choice at the last hyphen. Preserve the full ID, including any provider prefix.
+**Before dispatch**, read the pstack block in the global `$CODEX_HOME/AGENTS.md` (default `~/.codex/AGENTS.md`). Use the [step 5 defaults](../setup-pstack/SKILL.md#5-write-the-rule) when the block or a role is absent. For a missing line, apply the recorded budget once to that default. Saved efforts already include the budget. Split each explicit choice at the last hyphen. Preserve the full ID, including any provider prefix.
 
 - For implementation, use the playbook's role (`feature, refactoring`, `bug-fix`, `perf-issue` or `hillclimb`).
 - Use `judgment and prose` for analysis and writing. Use `swarm workers` for local workers, verification, routine edits and helpers that only dispatch, poll or collect eval results.
@@ -94,11 +93,11 @@ The chat that receives `$poteto-mode` runs the playbook. Use `the `$poteto-agent
 
 **Match the model to the job.** Panel seats keep their listed level. For other roles, raise the starting effort one step for the hardest or subtlest work, lower it one for judgment and two or more for routine work. Stay on the `xhigh` → `high` → `medium` → `low` ladder. Only `opencode-go/deepseek-v4.1-flash` and `opencode-go/glm-5.3` use `max` for `xhigh`. Check each explicit choice with its caller before dispatch. If unavailable or rejected, report the fallback to the highest supported effort at or below the target in the same family as defined in `$arena` Phase A. Never retry a rejected pair or silently change vendor. After any substitution, recheck all required model diversity and judge independence before launching or retrying. If no valid choice remains, ask the user.
 
-**For every `spawn_agent` call**, set . Use agent mode unless the step requires readonly access, which strips MCP. Pass file pointers instead of inline context. Pass the resolved `(model, effort)` pair separately. For `auto` or `inherit-parent`, keep the agent type and omit both settings on every call, including retries. Resolve the parent's identity only when checking diversity or independence. For a separate CLI process, use the local launch rules above.
+**For every `spawn_agent` call**, pass the resolved `model` and `reasoning_effort` separately. Keep the subagent read-only when the step requires it. Pass file pointers instead of inline context. For `auto` or `inherit-parent`, keep the agent type and omit both fields on every call, including retries. Resolve the parent's identity only when checking diversity or independence. For a separate CLI process, use the local launch rules above.
 
-You own every subagent's work. Review the diff and write your own summary. When a judge is required, send the same prompt to the first eligible choice in `arena cross-judge pool` from a verified different vendor. If no pair qualifies, explain why and ask the user for a different vendor.
+You own every subagent's work. Review the diff and write your own summary. For a second opinion, send the same prompt to the first eligible pair in `arena cross-judge pool` from a verified different vendor. If no pair qualifies, explain why and ask the user for a different vendor.
 
-**Fresh subagents by default.** Give a fix round, a follow-up, a retry, or the next queue item to a fresh subagent with the original brief, every later directive, and the prior agent's report and branch. Resume an existing subagent only when the work needs state that lives in it and is costly to move: its checkout, its uncommitted changes, or a process it still runs.
+**Fresh subagents by default.** Give a fix round, a follow-up, a retry, or the next queue item to a fresh subagent with the original brief, every later directive, and the prior agent's report and branch. Send the follow-up to the original subagent only when the work needs state that lives in it and is costly to move: its checkout, its uncommitted changes, or a process it still runs.
 
 ## Writing the reply
 
@@ -106,6 +105,6 @@ Write short declarative sentences with no long dash and no colon as a connector.
 
 ## Playbooks
 
-Match the task to a playbook and open its steps at `playbooks/<title>.md`, with the title in kebab case. Copy its steps into the todolist tool first. Large, cross-cutting, or unattended work, or a task no playbook fits, routes to `$figure-it-out`.
+Match the task to a playbook and open its steps at `playbooks/<title>.md`, with the title in kebab case. Copy its steps into a checklist in chat first. Large, cross-cutting, or unattended work, or a task no playbook fits, routes to `$figure-it-out`.
 
 Investigation, Bug fix, Perf issue, Hillclimb, Runtime forensics, Trace forensics, Feature, Refactoring, Prototype, Visual parity, Authoring a skill, Eval, Babysit, Shipping, Autonomous run, Autopilot-full, Autopilot-stack, Session pickup, Pause safely, Multi-phase plan, Worktree cleanup.

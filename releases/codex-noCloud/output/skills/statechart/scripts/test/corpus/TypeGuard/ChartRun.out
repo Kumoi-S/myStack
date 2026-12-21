@@ -10,12 +10,12 @@ Running breadth-first search Model-Checking with fp 0 and seed -3160188305363972
 @!@!@STARTMSG 2220:0 @!@!@
 Starting SANY...
 @!@!@ENDMSG 2220 @!@!@
-Parsing file /tmp$statechart-6AB97O$statechart-zW0vc1/ChartRun.tla
-Parsing file /agent/repos/plugins/pstack/skills$statechart/scripts/test/corpus/TypeGuard/TypeGuard.tla
-Parsing file /tmp$statechart-6AB97O$statechart-zW0vc1/tmp-ChartRun/Naturals.tla
-Parsing file /tmp$statechart-6AB97O$statechart-zW0vc1/tmp-ChartRun/TLC.tla
-Parsing file /tmp$statechart-6AB97O$statechart-zW0vc1/tmp-ChartRun/Sequences.tla
-Parsing file /tmp$statechart-6AB97O$statechart-zW0vc1/tmp-ChartRun/FiniteSets.tla
+Parsing file /tmp/statechart-6AB97O/statechart-zW0vc1/ChartRun.tla
+Parsing file /agent/repos/plugins/pstack/skills/statechart/scripts/test/corpus/TypeGuard/TypeGuard.tla
+Parsing file /tmp/statechart-6AB97O/statechart-zW0vc1/tmp-ChartRun/Naturals.tla
+Parsing file /tmp/statechart-6AB97O/statechart-zW0vc1/tmp-ChartRun/TLC.tla
+Parsing file /tmp/statechart-6AB97O/statechart-zW0vc1/tmp-ChartRun/Sequences.tla
+Parsing file /tmp/statechart-6AB97O/statechart-zW0vc1/tmp-ChartRun/FiniteSets.tla
 Semantic processing of module Naturals
 Semantic processing of module TypeGuard
 Semantic processing of module Sequences

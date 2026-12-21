@@ -10,6 +10,6 @@ Work from a git worktree off trunk, and keep unrelated work out of it. Rebase in
 
 Title: `type(scope): subject`, naming a real symbol when one carries the change. Body: a one-minute briefing under 40 lines with these `##` headings in order, dropping empty ones: `## Why`, `## What changed`, `## Scope`, `## Tradeoffs` (only rejected alternatives a reviewer would otherwise ask about), `## Blast Radius`, `## Verification`.
 
-Stack follow-ups by base branch. Open PRs ready, through the run's PR tool with `draft: false`. Without one, use `gh pr create` without `--draft`, or `origin pr create --status open` when Origin's CLI resolves the repository. Opening a PR does not start a babysit.
+Stack follow-ups by base branch. On GitHub, use `mcp__codex_apps__github_create_pull_request` with `draft: false`. If the tool is unavailable, use `gh pr create` without `--draft`. When Origin's CLI resolves the repository, use `origin pr create --status open` instead. Opening a PR does not start a babysit.
 
 If the repository has no configured Git remote, merge the work branch into the intended local base branch with `git merge` and report the result.
