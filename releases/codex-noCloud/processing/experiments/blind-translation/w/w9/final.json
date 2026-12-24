@@ -1,0 +1,98 @@
+{
+  "sha256": "ad66dfa355aea492a8f3587b8ae17a6b3a1c456069eb9db949194d0b7b148624",
+  "changes": {
+    "skills/poteto-help/SKILL.md": [
+      [
+        83,
+        1,
+        [
+          "| Use local Codex Desktop workers to check slices in parallel or race on the same brief | `$swarm` |\n"
+        ]
+      ],
+      [
+        150,
+        1,
+        [
+          "| Parallel agents overwrote each other | Give each agent its own worktree. Codex Desktop does not guarantee a separate machine for each worker. |\n"
+        ]
+      ]
+    ],
+    "skills/poteto-mode/SKILL.md": [
+      [
+        104,
+        0,
+        [
+          "**Local Codex Desktop workers.** For `$swarm` workers, Autopilot-full PR owners and Shipping verifiers, launch only local workers. Use `spawn_agent` in place of `Task` with the same defaults, brief, role, model and reasoning settings. Use `wait_agent` with the returned IDs for terminal results, `resume_agent` for the resumptions above and `send_input` for further instructions. The local CLI fallback is `codex exec` with the same brief and model settings. Read its final reply.\n",
+          "\n",
+          "`spawn_agent` has no execution-location or agent-mode parameter. The interface does not guarantee the named roles or models, parent-model inheritance, same-family suggestions on rejection or simultaneous starts.\n",
+          "\n"
+        ]
+      ]
+    ],
+    "skills/poteto-mode/playbooks/autopilot-full.md": [
+      [
+        8,
+        1,
+        [
+          "2. **Spawn one owner per PR, and keep its work where a replacement can find it.** Resolve the forge once for the program. GitHub CLI (`gh`) is the default. If `command -v origin` succeeds and Origin can resolve the repository, use `origin pr` for every PR operation. Otherwise stay on `gh` and record the fallback. Never require Graphite (`gt`). Use `spawn_agent` for each local owner. The owner builds, runs `$open-a-pr` to open its PR, proves the change on the real artifact, babysits to green per `playbooks/babysit.md`, and merges once steps 4 and 5 clear it. Where that playbook says to report a rebase, the owner rebases its own branch and publishes it with `git push --force-with-lease`.\n"
+        ]
+      ],
+      [
+        12,
+        1,
+        [
+          "   Assume the worker's entire execution environment is lost. Soon after starting, push and start a decision trail in the root agent's store (path in the system prompt) per `$show-me-your-work`, then push each finished unit before you start the next. Whoever spawns a subagent records its id, state, and a stuck-after runtime from past runs of its kind in that store, so the root can probe it if the parent dies. Force-push only your own branch, with `--force-with-lease` pinned to the SHA you last pushed or took over, and on any push you did not make, stop and report to the root.\n"
+        ]
+      ],
+      [
+        22,
+        2,
+        [
+          "   On the operator's go, schedule an hourly `heartbeat` to audit until no delegated work is left, because long runs drift and agents stall silently. Each tick re-reads this playbook from trunk and fixes drift, such as an unreported head or an unrecorded agent, by having its owner record it, because drift is a gap in the record, not a stall. It probes every agent, down to the leaf lanes, and judges each by its side effects, because status text and summaries can hide a stuck child. An agent is stuck when it errors, cannot start turns, or shows nothing new past its stuck-after runtime, and so is an owner that has neither pushed nor written a trail row by the first tick. One waiting on you or the operator is not stuck, so answer it with `send_input`. For a stuck agent, request a stop with `close_agent` and replace it at once, without waiting for the stop to land. A tick that changed something for the operator ends by catching them up per `$ketchup`, and one that changed nothing stays quiet.\n",
+          "7. **Stand down at once on the operator's stop.** On a hold, use `send_input` with an immediate interrupt to give every owner a zero-writes order. Each reports where it stands and keeps its brief until the operator releases it.\n",
+          "\n",
+          "The main coordinator has the agent tools. The current subagent does not, and the CLI fallback's lifecycle controls are unverified. The interfaces do not guarantee scheduled heartbeats, a root store, cross-level tracking and replacement, or immediate enforcement of a hold.\n"
+        ]
+      ]
+    ],
+    "skills/poteto-mode/playbooks/shipping.md": [
+      [
+        5,
+        1,
+        [
+          "1. **Resolve the forge, then verify each PR independently before it lands.** GitHub CLI (`gh`) is the default. If `command -v origin` succeeds and Origin can resolve the repository, use `origin pr` for every PR operation. Otherwise stay on `gh` and record the fallback. Never require Graphite (`gt`). Use `spawn_agent` to start one local verifier per PR. Each runs the change the way a user would with the matching control skill (such as `$control-ui` or `$control-cli`), parent against head, and posts `PASS`, `PASS+NOTES`, or `FAIL` on that PR. Only a verdict from an agent that did not write the code counts, because an author checks what it meant to build. Green CI and an approving bot review are not verdicts, because neither runs the change as a user would.\n"
+        ]
+      ]
+    ],
+    "skills/swarm/SKILL.md": [
+      [
+        24,
+        1,
+        [
+          "3. Pick the worker model from the `swarm workers` line in `~/.cursor/rules/pstack-models.mdc`. If the rule or that line is missing, use `claude-opus-5-5-high-fast`. For `auto` or `inherit-parent`, omit `model` to request the parent model. If `spawn_agent` rejects a slug, use the default and say so. If it rejects the default, use the closest valid slug of the same family from its error message. For a model race, name each arm's model up front. Pick each subagent's reasoning level for the job, per the Subagents section of `$poteto-mode`.\n"
+        ]
+      ],
+      [
+        29,
+        1,
+        [
+          "Use only local workers in Codex Desktop. In one message, make N parallel `spawn_agent` calls to start all workers in the background. Use the `generalPurpose` role and the model and reasoning effort from step 3. Omit `model` for `auto` or `inherit-parent`. The local CLI fallback is `codex exec` with the same brief and model settings.\n"
+        ]
+      ],
+      [
+        31,
+        1,
+        [
+          "When a worker must start from a non-default pushed branch, `spawn_agent` has no parameter to select it.\n"
+        ]
+      ],
+      [
+        39,
+        1,
+        [
+          "Use `wait_agent` with the IDs from `spawn_agent` to read terminal results as workers finish. Repeat for the remaining IDs. For `codex exec`, read the final reply. Drop a result that does not record the SHAs and method its brief names, and respawn that worker once. After a second miss, record a gap. A gap does not count as a pass. For coverage, every required slice needs a result. For a race, apply the selection rule declared up front. Use first pass, rank all, or best-of. Do not paste raw worker dumps.\n"
+        ]
+      ]
+    ]
+  }
+}

@@ -1,0 +1,155 @@
+{
+  "sha256": "deec398a2c86f4cc47c9a246029860a30032cefc1c0274ce6da4cbf91b55d90d",
+  "changes": {
+    "skills/make-bot-ui/SKILL.md": [
+      [
+        6,
+        1,
+        [
+          "  when exposing that UI on Tailscale. This Codex Desktop configuration\n",
+          "  does not support webhook wake-ups.\n"
+        ]
+      ],
+      [
+        10,
+        0,
+        [
+          "\n",
+          "> This Codex Desktop configuration excludes event-driven wake-ups. It has no equivalent for the Grok Bot webhook routine or the `[routine]` turn that carries the event payload. The instructions below describe the original Grok Bot workflow.\n"
+        ]
+      ]
+    ],
+    "skills/poteto-help/SKILL.md": [
+      [
+        50,
+        1,
+        [
+          "Other tools can read the skills, because they use the Agent Skills format. But most workflow skills, including `/poteto-mode`, `/how`, and `/teach`, spawn Cursor subagents, some with per-role models, and Custom Modes and `/loop` are Cursor features, so those parts may not work there. In Codex Desktop, a `heartbeat` resumes the current session on a schedule. This configuration excludes event-driven wake-ups.\n"
+        ]
+      ],
+      [
+        104,
+        1,
+        [
+          "| Build a page whose buttons wake a Grok Bot over a webhook | [`/make-bot-ui`](../make-bot-ui/SKILL.md) (this Codex Desktop configuration does not support webhook wake-ups) |\n"
+        ]
+      ],
+      [
+        120,
+        1,
+        [
+          "- `/loop` and `/create-skill` are Cursor built-ins. Codex Desktop uses `automation_update` to schedule a `heartbeat`.\n"
+        ]
+      ],
+      [
+        150,
+        1,
+        [
+          "| An overnight run moved but finished nothing | Give the `heartbeat` prompt a check that can pass or fail. A duration alone won't do. See [guide page 7](../../docs/guide/07-overnight.md). |\n"
+        ]
+      ]
+    ],
+    "skills/poteto-help/references/prompting.md": [
+      [
+        41,
+        1,
+        [
+          "- Write done as checks every iteration can run, and put that predicate in the `heartbeat` prompt.\n"
+        ]
+      ]
+    ],
+    "skills/poteto-help/references/recipes.md": [
+      [
+        45,
+        1,
+        [
+          "- `/poteto-mode im going to bed. <goal> in a fresh worktree off <base>. done means <checks>. keep a decision log. don't ask me before committing. use a heartbeat to resume this chat until done. if you're truly stuck after a few hours, stop and write up why.`\n"
+        ]
+      ]
+    ],
+    "skills/poteto-mode/playbooks/autonomous-run.md": [
+      [
+        6,
+        1,
+        [
+          "2. This Codex Desktop configuration excludes event-driven wake-ups. It can't reproduce the original setup where a watcher subagent wakes you on an event (CI, a merge, a ref advancing) and a long-interval heartbeat serves as a fallback.\n",
+          "\n",
+          "   When there's no event to watch, use `automation_update` to create and enable a `heartbeat` for the current session. Set a fixed interval based on when the result is worth re-checking. Put the work to resume and the exit condition in the prompt. Pause the heartbeat with `automation_update` when the run ends. Pick each subagent's reasoning level for the job, per the Subagents section.\n"
+        ]
+      ]
+    ],
+    "skills/poteto-mode/playbooks/autopilot-full.md": [
+      [
+        22,
+        2,
+        [
+          "   On the operator's go, use `automation_update` in Codex Desktop to create and enable an hourly `heartbeat` for the current session, because long runs drift and agents stall silently. Set its prompt to run this audit until no delegated work is left, then pause the heartbeat with `automation_update`. Each tick re-reads this playbook from trunk and fixes drift, such as an unreported head or an unrecorded agent, by having its owner record it, because drift is a gap in the record, not a stall. It probes every agent, down to the leaf lanes, and judges each by its side effects, because status text and summaries can hide a stuck child. An agent is stuck when it errors, cannot start turns, or shows nothing new past its stuck-after runtime, and so is an owner that has neither pushed nor written a trail row by the first tick. One waiting on you or the operator is not stuck, so answer it. Replace a stuck agent at once, without waiting for its stop to land. A tick that changed something for the operator ends by catching them up per the **ketchup** skill, and one that changed nothing stays quiet.\n",
+          "7. **Stand down at once on the operator's stop.** Pause the audit heartbeat with `automation_update`. A hold reaches every owner as a zero-writes order. Each reports where it stands and keeps its brief until the operator releases it.\n"
+        ]
+      ]
+    ],
+    "skills/poteto-mode/playbooks/autopilot-stack.md": [
+      [
+        5,
+        1,
+        [
+          "1. **In place of step 5, stop at verified.** Stop when each PR is verified and green at its current head, then hand the PRs to the operator. After the handoff, nobody pushes without the operator's go. Name this file in the hourly `heartbeat` prompt so each tick sees the no-merge rule.\n"
+        ]
+      ]
+    ],
+    "skills/poteto-mode/playbooks/bug-fix.md": [
+      [
+        8,
+        1,
+        [
+          "2. Binary-search the cause. Form the candidate hypotheses, then rule them out until one survives. Seed them with a trace of the affected subsystem and the **why** skill for regression history. Each pass, take the split that cuts the most remaining problem space, get runtime evidence, eliminate. When program state is unclear, add instrumentation or logging and read it as the code runs. Don't guess. Drive a long or stubborn hunt with a `heartbeat` in the current session. Confirm the surviving *mechanism* with runtime evidence before step 3's `architect` or an `interrogate` fan-out.\n"
+        ]
+      ]
+    ],
+    "skills/poteto-mode/playbooks/hillclimb.md": [
+      [
+        16,
+        1,
+        [
+          "   Each iteration ends in a check before the next begins (the **sequence-verifiable-units** principle skill). If the run is unattended, borrow only the `heartbeat` setup from the Autonomous run playbook (`playbooks/autonomous-run.md`), not its stop rule.\n"
+        ]
+      ]
+    ],
+    "skills/poteto-mode/playbooks/pause-safely.md": [
+      [
+        5,
+        1,
+        [
+          "1. Stop at a safe boundary. Finish the current atomic step or back out of it. Use `automation_update` to pause any active `heartbeat` for this run. Start nothing new, and cancel any nested subagents.\n"
+        ]
+      ]
+    ],
+    "skills/poteto-mode/playbooks/shipping.md": [
+      [
+        9,
+        1,
+        [
+          "5. **Leave the stack alone while it lands.** Step 4's move of the next PR is the only change to a branch or base, because a merge lands whatever its branch and base hold at that moment, verdict or not. On GitHub, use a `heartbeat` to watch the run with `scripts/watch-pr/watch-pr --queued-stack` until it reports `COMPLETE` at the ceiling. Pass the run's PR numbers, bottom-to-top, in `--stack-prs`, and pass the same list each time you restart the watcher. On Origin, re-read the current PR with `origin pr view <pr> --checks` each time `origin pr checks <pr> --watch` returns, until the ceiling reads merged. A base that moves to trunk when its parent merges is expected, not damage to repair. If a merge stalls, find out why before you change anything.\n"
+        ]
+      ]
+    ],
+    "skills/poteto-mode/playbooks/visual-parity.md": [
+      [
+        8,
+        1,
+        [
+          "4. Verify each component against its baseline via image diff on the matching surface via the control skill. A nonzero diff is a fail. Investigate the pixel delta. Use a `heartbeat` per component until its diff is zero.\n"
+        ]
+      ]
+    ],
+    "skills/show-me-your-work/SKILL.md": [
+      [
+        44,
+        1,
+        [
+          "A run is one agent conversation, including its later turns (even those triggered by a `heartbeat`) and any summary of it. A pickup, a replacement agent, or a new chat starts a new run. When a run adds to a log that already has rows, its first row has phase `start`, and so does its first row after another run's `start` row. So a run that comes back to a log in a later turn first reads the log's last rows to see whether another run wrote since. A `start` row names the `ts` range of the rows before it that this run did not write, and its evidence names this run, such as its agent id. Use phase `start` for nothing else.\n"
+        ]
+      ]
+    ]
+  }
+}
