@@ -114,7 +114,8 @@ def checks(source, target, expected):
         "no /loop": all(b"/loop" not in data for p, (_, data) in target.items()
                         if p.endswith(".md")),
         "webhook": BOT not in target and "make-bot-ui" not in help_text,
-        "help": "07-overnight.md" not in help_text and "Custom Modes" in help_text,
+        "help": "07-overnight.md" not in help_text and "Custom Modes" in help_text
+                and "/create-skill" not in help_text,
         "shared": all(t in shared for t in ("heartbeat", "thread", "prompt", "stop", "delete")),
         "event": "watcher subagent" not in auto and "long" in auto and "fixed" in auto,
         "audit": "operator's go" in full and "hourly" in full and
@@ -172,6 +173,10 @@ def main():
     for name, target in candidates.items():
         hits = locations(source, target)
         failures = [k for k, ok in checks(source, target, expected).items() if not ok]
+        if name == "ir":
+            for path in (MODE + "SKILL.md", BOOK + "autonomous-run.md"):
+                if target.get(path) != reference[path]:
+                    failures.append(f"required wording in {path}")
         print(f"{name}: {len(changed(source, target))} paths, {len(hits & expected)} hits,"
               f" {len(hits - expected)} extra, flags: {', '.join(failures) or 'none'}")
         for path, n in sorted(hits ^ expected, key=str):
