@@ -5,7 +5,7 @@
 - 基线提交 `1ef6a44ca71a2b7a3f707b9222bfe523ce7184ef`，输入为 [local-pr-fallback](../../local-pr-fallback/) 的 Git 树 `4ca83502793847f712737314a11382960b09bae1`
 - 目标为本地 Codex Desktop。使用同线程 heartbeat，提示包含停止条件，达成后删除。此配置排除事件唤醒，不能工作的功能不提供。其他平台差异留给其他阶段
 - 同一输入分别做一次直接迁移和一次带独立审查的语义迁移。后者由 A 提取，B 审查，C 修订，B 复核，D 先独立阅读再比对，E 核验能力，F 改写。执行者只读源树，能力调查另查接口和历史证据
-- 另算字面替换和仓库已有的 [stage 结果](../../codex-heartbeat/)。协调者已读过 [要求](../../../../../stages/pstack/codex-heartbeat/requirements.md) 和已有差异。它们用于评价，不作为两条生成路线的输入
+- 另算字面替换和仓库已有的 [stage 结果](../../codex-heartbeat/)。协调者已读过 [要求](../../../../../stages/pstack/codex-heartbeat/requirements.md) 和已有差异。两条路线的生成者都不看这两个文件。协调者参与 IR 复核，并指定 F 把共用约束放在 Subagents 段。因此位置命中不能视作独立发现
 
 ## 怎么比较
 

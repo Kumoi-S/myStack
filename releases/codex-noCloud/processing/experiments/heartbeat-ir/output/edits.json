@@ -1,0 +1,16 @@
+[
+  ["skills/poteto-mode/SKILL.md",86,"## Subagents","## Subagents\n\nSchedule each `heartbeat` in the current thread and verify that it was created. In its prompt, say what to check, where to resume, when to stop and which heartbeat to delete when that condition holds. A wait within a turn needs no heartbeat."],
+  ["skills/poteto-mode/playbooks/autonomous-run.md",6,"Pick the wake mechanism using Cursor's `/loop` command (a built-in, not a pstack skill). An event to watch (CI, a merge, a ref advancing) gets a watcher subagent that wakes you on the event, with a long time-based heartbeat as fallback. No event gets a fixed-interval heartbeat sized to when the result is worth re-checking.","Set a `heartbeat` per the Subagents section. If you're watching for an event (CI, a merge, a ref advancing), use a long interval. You'll see the event at the next check. Otherwise, pick a fixed interval based on when the result is worth re-checking."],
+  ["skills/poteto-mode/playbooks/autopilot-full.md",22,"On the operator's go, arm `/loop 1h` to audit until no delegated work is left","On the operator's go, set an hourly `heartbeat` to audit until no delegated work is left"],
+  ["skills/poteto-mode/playbooks/autopilot-stack.md",5,"Every loop tick prompt names this file, so each tick sees the no-merge rule.","Every `heartbeat` prompt names `playbooks/autopilot-stack.md` so each tick sees the no-merge rule. Delete the heartbeat at handoff."],
+  ["skills/poteto-mode/playbooks/shipping.md",9,"On GitHub, watch the run with `scripts/watch-pr/watch-pr --queued-stack` under `/loop` until it reports `COMPLETE` at the ceiling.","On GitHub, use a `heartbeat` to resume watching the run with `scripts/watch-pr/watch-pr --queued-stack` until it reports `COMPLETE` at the ceiling."],
+  ["skills/poteto-mode/playbooks/bug-fix.md",8,"Drive a long or stubborn hunt with Cursor's `/loop` command.","For a long or stubborn hunt, set a `heartbeat` to resume the investigation until runtime evidence confirms the one surviving mechanism."],
+  ["skills/poteto-mode/playbooks/visual-parity.md",8,"`/loop` per component until the diff is zero.","Schedule a separate `heartbeat` for each component until its image diff is zero."],
+  ["skills/make-bot-ui/SKILL.md",0,"*",""],
+  ["skills/poteto-help/SKILL.md",50,"Custom Modes and `/loop` are Cursor features, so those parts may not work there.","Custom Modes are a Cursor feature, so those parts may not work there."],
+  ["skills/poteto-help/SKILL.md",104,"*",""],
+  ["skills/poteto-help/SKILL.md",120,"*",""],
+  ["skills/poteto-help/SKILL.md",150,"`/loop` needs a check that can pass or fail, not a duration. See [guide page 7](../../docs/guide/07-overnight.md).","Give the `heartbeat` prompt a completion check that can pass or fail. A duration alone doesn't define done."],
+  ["skills/poteto-help/references/prompting.md",41,"and give `/loop` that predicate.","and put those checks in the `heartbeat` prompt."],
+  ["skills/poteto-help/references/recipes.md",45,"/loop until done.","set a heartbeat to resume this thread until done."]
+]
