@@ -1,0 +1,148 @@
+{
+  "sha256": "dc00985f4a2825bc7f4cdf265b5703cdfde8f6610738f96dfe8c4944a1af64e0",
+  "changes": {
+    "agents/poteto-agent.md": [
+      [
+        10,
+        1,
+        [
+          "Follow the full `$poteto-mode` style. The chat that receives `$poteto-mode` owns the playbook, the todo list, and every local worker launch. You are one of its delegates. Use the absolute path to `poteto-mode/SKILL.md` your parent supplied. If the path is missing or unreadable, stop and ask your parent for it. Read `$poteto-mode` in full before starting work, including its inline Principles index. When you apply a principle, read the skill named in that index.\n"
+        ]
+      ]
+    ],
+    "skills/poteto-help/SKILL.md": [
+      [
+        62,
+        1,
+        [
+          "Link [Cursor's skills docs](https://cursor.com/docs/skills) when this comes up. Mid-chat, \"new task\" makes the mode match a fresh playbook. `$poteto-mode` already uses `poteto-agent` for the subagents its playbook steps spawn. To get the same style from a subagent of your own, use `spawn_agent` with the `poteto-agent` role.\n"
+        ]
+      ],
+      [
+        83,
+        1,
+        [
+          "| Use local Codex Desktop workers to check slices in parallel or race on the same brief | `$swarm` |\n"
+        ]
+      ],
+      [
+        150,
+        1,
+        [
+          "| Parallel agents overwrote each other | Give each agent its own worktree. Codex Desktop does not guarantee a separate machine for each worker. |\n"
+        ]
+      ]
+    ],
+    "skills/poteto-mode/SKILL.md": [
+      [
+        20,
+        1,
+        [
+          "- Starting any agent, whether a local subagent or a Project worker → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. Give every delegate the absolute path to this active `poteto-mode/SKILL.md`. Keep the rest of the kickoff to the goal and the task.\n"
+        ]
+      ],
+      [
+        88,
+        1,
+        [
+          "**Use `spawn_agent` with the `poteto-agent` role for any subagent you spawn directly inside a playbook step.** The chat that receives `$poteto-mode` runs the playbook itself. Routed workflow skills (`$interrogate`, `$swarm`) set their own agent role. Respect it.\n"
+        ]
+      ],
+      [
+        90,
+        1,
+        [
+          "**Defaults for every `spawn_agent` call in Codex Desktop.** Run only local workers in the background. Use file pointers instead of inlined context and set the model and reasoning effort per role, Project workers included. `spawn_agent` has no parameter for execution location or for Cursor's agent mode (readonly strips MCP). `$setup-pstack` writes `~/.cursor/rules/pstack-models.mdc`, whose per-role lines override the defaults below and the role models in the routed skills (`$arena`, `$swarm`, `$interrogate`). A role with no line keeps its default. A line of `inherit-parent` or `auto` runs the role on the parent model, so omit `model` and spawn `generalPurpose`, because `poteto-agent` defaults to Opus 5.5. Each code playbook reads its own line (`feature, refactoring`, `bug-fix`, `perf-issue`, or `hillclimb`), prose and judgment read `judgment and prose`, and trivial mechanical edits read `swarm workers`. If the rule has no `# defaults: 3` line, an older setup wrote it. Keep honoring its lines, and tell the user once per session to rerun `$setup-pstack`.\n"
+        ]
+      ],
+      [
+        98,
+        1,
+        [
+          "**Match the model to the job.** Start from the role's line or default, keep its family, and set the level the job needs. The `$setup-pstack` budget sets each role's starting level. Panel seats keep their listed level. Raise any other role one step, up to xhigh, for the hardest or subtlest work, lower it one step for judgment, and two or more steps for routine work. No role runs above xhigh. Opus 5.5 always runs its `-fast` slug. Verification always runs on the `swarm workers` model, `claude-opus-5-5-high-fast` by default. A Gemini seat runs at `gemini-4-neon-xhigh` unless its line names another level. If `spawn_agent` rejects a slug, never pass it again. Fall back to the role's line or default, then the calling skill's fallback, then the closest valid slug of the same family, then omit `model`. Say so.\n",
+          "\n",
+          "Use `wait_agent` with the IDs from `spawn_agent` to collect terminal results. The local CLI fallback is `codex exec` with the same brief, model and reasoning effort. Read its final reply.\n"
+        ]
+      ],
+      [
+        102,
+        1,
+        [
+          "**Fresh subagents by default.** Give a fix round, a follow-up, a retry, or the next queue item to a fresh subagent with the original brief, every later directive, and the prior agent's report and branch. Use `resume_agent` by ID only when the work needs state that lives in it and is costly to move: its checkout, its uncommitted changes, or a process it still runs. Use `send_input` to give that agent further instructions.\n"
+        ]
+      ]
+    ],
+    "skills/poteto-mode/playbooks/autopilot-full.md": [
+      [
+        8,
+        1,
+        [
+          "2. **Spawn one owner per PR, and keep its work where a replacement can find it.** Resolve the forge once for the program. GitHub CLI (`gh`) is the default. If `command -v origin` succeeds and Origin can resolve the repository, use `origin pr` for every PR operation. Otherwise stay on `gh` and record the fallback. Never require Graphite (`gt`). Use `spawn_agent` for each local owner. The owner builds, runs `$open-a-pr` to open its PR, proves the change on the real artifact, babysits to green per `playbooks/babysit.md`, and merges once steps 4 and 5 clear it. Where that playbook says to report a rebase, the owner rebases its own branch and publishes it with `git push --force-with-lease`.\n"
+        ]
+      ],
+      [
+        12,
+        1,
+        [
+          "   Assume the local worker dies. Soon after starting, push and start a decision trail in the root agent's store (path in the system prompt) per `$show-me-your-work`, then push each finished unit before you start the next. Whoever spawns a subagent records its `spawn_agent` ID, state, and a stuck-after runtime from past runs of its kind in that store, so the root can probe it if the parent dies. Force-push only your own branch, with `--force-with-lease` pinned to the SHA you last pushed or took over, and on any push you did not make, stop and report to the root.\n"
+        ]
+      ],
+      [
+        22,
+        2,
+        [
+          "   On the operator's go, schedule an hourly `heartbeat` to audit until no delegated work is left, because long runs drift and agents stall silently. Each tick re-reads this playbook from trunk and fixes drift, such as an unreported head or an unrecorded agent, by having its owner record it, because drift is a gap in the record, not a stall. It probes every agent, down to the leaf lanes, and judges each by its side effects, because status text and summaries can hide a stuck child. An agent is stuck when it errors, cannot start turns, or shows nothing new past its stuck-after runtime, and so is an owner that has neither pushed nor written a trail row by the first tick. One waiting on you or the operator is not stuck, so answer it with `send_input`. For a stuck agent, request a stop with `close_agent` and replace it at once, without waiting for the stop to land. A tick that changed something for the operator ends by catching them up per `$ketchup`, and one that changed nothing stays quiet.\n",
+          "7. **Stand down at once on the operator's stop.** On a hold, use `send_input` with an immediate interrupt to give every owner a zero-writes order. Each reports where it stands and keeps its brief until the operator releases it.\n"
+        ]
+      ]
+    ],
+    "skills/poteto-mode/playbooks/shipping.md": [
+      [
+        5,
+        1,
+        [
+          "1. **Resolve the forge, then verify each PR independently before it lands.** GitHub CLI (`gh`) is the default. If `command -v origin` succeeds and Origin can resolve the repository, use `origin pr` for every PR operation. Otherwise stay on `gh` and record the fallback. Never require Graphite (`gt`). Use `spawn_agent` to start one local verifier per PR. Each runs the change the way a user would with the matching control skill (such as `$control-ui` or `$control-cli`), parent against head, and posts `PASS`, `PASS+NOTES`, or `FAIL` on that PR. Only a verdict from an agent that did not write the code counts, because an author checks what it meant to build. Green CI and an approving bot review are not verdicts, because neither runs the change as a user would.\n"
+        ]
+      ]
+    ],
+    "skills/poteto-mode/worker.md": [
+      [
+        3,
+        1,
+        [
+          "- If you start an agent, run it locally. The first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of the folder that holds this file.\n"
+        ]
+      ]
+    ],
+    "skills/swarm/SKILL.md": [
+      [
+        24,
+        1,
+        [
+          "3. Pick the worker model from the `swarm workers` line in `~/.cursor/rules/pstack-models.mdc`. If the rule or that line is missing, use `claude-opus-5-5-high-fast`. For `auto` or `inherit-parent`, omit `model` so the workers run on the parent model. If `spawn_agent` rejects a slug, use the default and say so. If it rejects the default, use the closest valid slug of the same family from its error message. For a model race, name each arm's model up front. Pick each subagent's reasoning level for the job, per the Subagents section of `$poteto-mode`.\n"
+        ]
+      ],
+      [
+        29,
+        1,
+        [
+          "Use only local workers in Codex Desktop. In one message, make N parallel `spawn_agent` calls to start all workers in the background. Use the `generalPurpose` role and the model and reasoning effort from step 3. Omit `model` for `auto` or `inherit-parent`. The local CLI fallback is `codex exec` with the same brief and model settings.\n"
+        ]
+      ],
+      [
+        31,
+        1,
+        [
+          "When a worker must start from a non-default pushed branch, `spawn_agent` has no parameter to select it.\n"
+        ]
+      ],
+      [
+        39,
+        1,
+        [
+          "Use `wait_agent` with the IDs from `spawn_agent` to read terminal results as workers finish. Repeat for the remaining IDs. For `codex exec`, read the final reply. Drop a result that does not record the SHAs and method its brief names, and respawn that worker once. After a second miss, record a gap. A gap does not count as a pass. For coverage, every required slice needs a result. For a race, apply the selection rule declared up front. Use first pass, rank all, or best-of. Do not paste raw worker dumps.\n"
+        ]
+      ]
+    ]
+  }
+}

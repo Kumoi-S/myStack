@@ -1,0 +1,116 @@
+{
+  "sha256": "fc948fa48ac652835d1508b3c9680d2536a47975de690b8bd440df95305fbdc9",
+  "changes": {
+    "skills/poteto-help/SKILL.md": [
+      [
+        50,
+        1,
+        [
+          "Other tools can read the skills, because they use the Agent Skills format. But most workflow skills, including `/poteto-mode`, `/how`, and `/teach`, spawn Cursor subagents, some with per-role models, and Custom Modes are a Cursor feature, so those parts may not work there. Scheduled turns here use Codex Desktop's local `heartbeat`.\n"
+        ]
+      ],
+      [
+        120,
+        1,
+        [
+          "- `/create-skill` is a Cursor built-in. Codex Desktop's built-in `automation_update` schedules a `heartbeat` in the current session.\n"
+        ]
+      ],
+      [
+        150,
+        1,
+        [
+          "| An overnight run moved but finished nothing | The `heartbeat` prompt needs a check that can pass or fail, not a duration. See [guide page 7](../../docs/guide/07-overnight.md). |\n"
+        ]
+      ]
+    ],
+    "skills/poteto-help/references/prompting.md": [
+      [
+        41,
+        1,
+        [
+          "- Write done as checks every iteration can run, and put that predicate in the `heartbeat` prompt.\n"
+        ]
+      ]
+    ],
+    "skills/poteto-help/references/recipes.md": [
+      [
+        45,
+        1,
+        [
+          "- `/poteto-mode im going to bed. <goal> in a fresh worktree off <base>. done means <checks>. keep a decision log. don't ask me before committing. use a heartbeat to keep this chat going until done. if you're truly stuck after a few hours, stop and write up why.`\n"
+        ]
+      ]
+    ],
+    "skills/poteto-mode/playbooks/autonomous-run.md": [
+      [
+        6,
+        1,
+        [
+          "2. Use Codex Desktop's built-in `automation_update` to schedule a `heartbeat` in the current local session. For an event to watch (CI, a merge, a ref advancing), only the long-interval fallback heartbeat is available. A watcher subagent can't wake this session on the event. With no event, set a fixed interval based on when the result is worth re-checking. Pick each subagent's reasoning level for the job, per the Subagents section.\n"
+        ]
+      ],
+      [
+        11,
+        1,
+        [
+          "6. Stop the run and its `heartbeat` when the predicate is met. A plateau is not a stop, so keep going and pivot your approach to push past it. Surface a genuine dead end rather than spinning, and never relax the predicate to declare victory.\n"
+        ]
+      ]
+    ],
+    "skills/poteto-mode/playbooks/autopilot-full.md": [
+      [
+        22,
+        1,
+        [
+          "   On the operator's go, use `automation_update` to schedule an hourly audit via `heartbeat` in this session until no delegated work is left, because long runs drift and agents stall silently. Each tick re-reads this playbook from trunk and fixes drift, such as an unreported head or an unrecorded agent, by having its owner record it, because drift is a gap in the record, not a stall. It probes every agent, down to the leaf lanes, and judges each by its side effects, because status text and summaries can hide a stuck child. An agent is stuck when it errors, cannot start turns, or shows nothing new past its stuck-after runtime, and so is an owner that has neither pushed nor written a trail row by the first tick. One waiting on you or the operator is not stuck, so answer it. Replace a stuck agent at once, without waiting for its stop to land. A tick that changed something for the operator ends by catching them up per the **ketchup** skill, and one that changed nothing stays quiet.\n"
+        ]
+      ]
+    ],
+    "skills/poteto-mode/playbooks/autopilot-stack.md": [
+      [
+        5,
+        1,
+        [
+          "1. **In place of step 5, stop at verified.** Stop when each PR is verified and green at its current head, then hand the PRs to the operator. After the handoff, nobody pushes without the operator's go. Every `heartbeat` prompt names this file, so each tick sees the no-merge rule.\n"
+        ]
+      ]
+    ],
+    "skills/poteto-mode/playbooks/bug-fix.md": [
+      [
+        8,
+        1,
+        [
+          "2. Binary-search the cause. Form the candidate hypotheses, then rule them out until one survives. Seed them with a trace of the affected subsystem and the **why** skill for regression history. Each pass, take the split that cuts the most remaining problem space, get runtime evidence, eliminate. When program state is unclear, add instrumentation or logging and read it as the code runs. Don't guess. Drive a long or stubborn hunt with a `heartbeat` scheduled in this session via `automation_update`. Confirm the surviving *mechanism* with runtime evidence before step 3's `architect` or an `interrogate` fan-out.\n"
+        ]
+      ]
+    ],
+    "skills/poteto-mode/playbooks/hillclimb.md": [
+      [
+        16,
+        1,
+        [
+          "   Each iteration ends in a check before the next begins (the **sequence-verifiable-units** principle skill). If the run is unattended, borrow only the `heartbeat` scheduling mechanism from the Autonomous run playbook (`playbooks/autonomous-run.md`), not its stop rule.\n"
+        ]
+      ]
+    ],
+    "skills/poteto-mode/playbooks/shipping.md": [
+      [
+        9,
+        1,
+        [
+          "5. **Leave the stack alone while it lands.** Step 4's move of the next PR is the only change to a branch or base, because a merge lands whatever its branch and base hold at that moment, verdict or not. On GitHub, use `automation_update` to schedule a `heartbeat` in this session to watch the run with `scripts/watch-pr/watch-pr --queued-stack` until the watcher reports `COMPLETE` at the ceiling. Pass the run's PR numbers, bottom-to-top, in `--stack-prs`, and pass the same list each time you restart the watcher. On Origin, re-read the current PR with `origin pr view <pr> --checks` each time `origin pr checks <pr> --watch` returns, until the ceiling reads merged. A base that moves to trunk when its parent merges is expected, not damage to repair. If a merge stalls, find out why before you change anything.\n"
+        ]
+      ]
+    ],
+    "skills/poteto-mode/playbooks/visual-parity.md": [
+      [
+        8,
+        1,
+        [
+          "4. Verify each component against its baseline via image diff on the matching surface via the control skill. A nonzero diff is a fail. Investigate the pixel delta. Use `automation_update` to schedule a `heartbeat` in this session for each component until its diff is zero.\n"
+        ]
+      ]
+    ]
+  }
+}
