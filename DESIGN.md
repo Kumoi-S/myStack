@@ -10,27 +10,41 @@ myStack 维护个人的 Agent 工作方法。用户在一处调整偏好或改�
 
 每个项目有一个 Project Bot。Bot 定义列出可用的 Context 来源和选择规则。**每个会话（Session）按当前事项组装自己的 Context**
 
+用户可以直接进入任意项目会话。图中各组交互可独立发生。实线表示直接交互，虚线表示接收方按需引用的内容
+
 ```mermaid
-flowchart TD
-    U["用户"] <-->|全局检视| S["Secretary Bot Session"]
-    U <-->|项目协作| P["Project Bot Session<br/>组装本次 Context"]
-    U <-->|反馈与改进| M["myStack Project Bot Session"]
-    S -->|维护| F["个人偏好及适用范围"]
-    F -->|按范围注入| P
-    M -->|维护| K["Bot 定义与共享 Skill"]
-    K -->|按需加载| P
-    L["项目约定与 Bot 记忆"] --> P
-    P <-->|接续与更新| R["事项记录"]
-    R -->|跨项目汇总| S
-    P -->|产生| T["执行轨迹"]
-    T -->|复盘| M
+sequenceDiagram
+    actor U as 用户
+    participant D as Standalone<br/>Session
+    participant S as Secretary<br/>Bot Session
+    participant M as myStack Project<br/>Bot Session
+    participant P as Project<br/>Bot Session
+    participant W as Worker<br/>Session
+    participant V as Verifier<br/>Session
+    U->>S: 设置偏好和适用范围
+    U->>P: 讨论目标与要求
+    S-->>P: 适用的个人偏好
+    M-->>P: Bot 定义与共享 Skill
+    Note over P: 结合项目约定、记忆和事项<br/>组装 Context
+    P->>W: 目标、相关偏好与 Skill
+    W->>P: 交付物与执行结果
+    P->>V: 验收标准、交付物与证据
+    V->>P: 独立结论
+    P-->>S: 事项进展与待决问题
+    S->>U: 跨项目提醒与建议
+    U->>M: 反馈与复盘请求
+    P-->>M: 相关会话与执行轨迹
+    W-->>M: 实际输入和执行结果
+    M-->>P: 修订后的定义与 Skill
+    U->>D: 独立工作
+    D-->>P: 关联到事项的成果
 ```
 
-**个人偏好**由 Secretary Bot Session 维护，用户指定适用的项目、Bot 或事项。其他会话组装 Context 时直接引用适用的偏好，原始对话和私人记忆留在 Secretary。偏好更新后，下一次组装采用新内容，已移出适用范围的会话不再加载它
+**偏好共享**　用户在 Secretary Bot Session 中指定偏好适用的项目、Bot 或事项。其他会话在下一次组装时引用范围内的最新偏好，原始对话和私人记忆留在 Secretary
 
-**工作方法**由 myStack Project Bot Session 根据反馈和执行轨迹改进。同一 Bot 的会话共用组装规则，不同 Bot 的会话可以选用同一份 Skill。修改共享 Skill 会影响所有引用它的项目，项目专用的方法只在本项目生效
+**方法复用**　myStack Project Bot Session 可以修改 Bot 定义和共享 Skill。前者影响同一 Bot 的各个会话，后者影响所有选用该方法的会话
 
-**跨项目跟踪**依靠各项目的事项记录。Secretary 汇总进展、提醒用户并建议协作。用户可以直接进入任意项目会话，决定是否协作、共享哪些材料
+**跨项目跟踪**　Secretary 查阅各项目的事项记录，汇总进展并建议协作。用户决定是否发起协作、共享哪些材料
 
 ## Context 模型
 
@@ -43,7 +57,7 @@ flowchart TD
 | 选择方法 | 项目与 Bot 提供的 Skill 索引 | 选中的 Skill 及其引用的知识、原则和工具说明 |
 | 委派任务 | 当前事项、Role、选定的工作方法 | 接收方履行职责所需的要求、材料和方法 |
 
-项目会话默认承担协调职责。每次委派独立组装 Context，可选用不同的 Harness 和模型。Worker 获得执行材料，Verifier 获得验收标准、交付物和原始证据。两者直接向发起方汇报，只接收与职责相关的偏好和约束，默认不继承整段对话或长期记忆
+Project Bot Session 默认负责协调。Worker Session 和 Verifier Session 各自组装 Context，可以选用不同的 Harness 和模型。前者需要执行方法和材料，后者依据原始证据独立验收。两者只接收与职责相关的偏好和约束，默认不继承发起方的整段对话或长期记忆
 
 ### Memory 和 Skill 的作用域与生命周期
 
@@ -79,16 +93,30 @@ flowchart TD
 **事项**是跟踪目标和进展的单位。一个事项可以由多个会话接续或并行推进，每个会话可以发起多次**执行（Run）**
 
 ```mermaid
-flowchart LR
-    I["事项记录"] -->|关联| S["相关会话"]
-    S -->|发起| R["执行"]
-    R -->|留下| T["执行轨迹"]
-    I -->|引用| E["交付物与验收证据"]
+classDiagram
+    direction LR
+    class Item["事项"]
+    class Session["会话"]
+    class Run["执行"]
+    class Trace["执行轨迹"]
+    class Artifact["交付物"]
+    class Review["验收记录"]
+    Item : 目标与进展
+    Item : 决定与待决问题
+    Session : 对话上下文
+    Run : 执行状态
+    Trace : 输入与操作
+    Trace : 执行结果
+    Artifact : 内容与版本
+    Review : 证据与结论
+    Item -- Session : 关联
+    Session --> Run : 发起
+    Run --> Trace : 产生
+    Item --> Artifact : 引用
+    Artifact -- Review : 对应
 ```
 
-事项记录保存目标、已确认的决定、当前进展和待决问题，关联参与过的会话和交付物。新会话从事项记录恢复进度，按需查阅原始讨论和执行轨迹，因而可以跨会话、跨 Harness 接续同一事项
-
-一次执行的输入、操作和结果保留在执行轨迹中。执行状态归属于单次运行，验收结论对应具体交付物，事项状态反映整体目标的进展
+更换会话或 Harness 后，新会话从事项记录恢复进度，按需查阅原始讨论和执行轨迹。执行状态属于单次运行，验收结论对应交付物的具体版本，事项状态反映整体目标的进展
 
 ## 改进与演化
 
@@ -97,17 +125,6 @@ myStack 的 Project Bot 可以兼任改进 Bot。复盘时，通过事项记录�
 运行环境尽量直接引用 myStack 中的源码。修改后重新加载，在实际工作中试用，通过 Git 查看差异或回退。更新共享组件时保留各 Bot 的记忆和各项目的事项记录
 
 ## 平台适配
-
-```mermaid
-flowchart TD
-    M["myStack"] --> B["Bot 定义与协作约定"]
-    M --> C["Context 组件与工作方法"]
-    B --> A["ADE / Orchestrator"]
-    C --> A
-    C -->|按需选用| S["Standalone"]
-    A -->|调度| H["Harness"]
-    S -->|直接使用| H
-```
 
 | 层次 | 职责 |
 | --- | --- |
