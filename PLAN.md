@@ -1,8 +1,8 @@
 # myStack 重构计划
 
-这份临时计划跟踪重构进度。设计取舍以 [DESIGN.md](DESIGN.md) 为准。完成一项就勾选并附上 PR、实验记录或验收结论。重构结束后移除本文件，长期有效的结论归入相应文档
+这份临时计划跟踪重构进度。设计取舍以 [DESIGN.md](DESIGN.md) 为准。完成一项就勾选并附上调研结论、设计决策或 PR。重构结束后移除本文件，长期有效的结论归入相应文档
 
-**当前**　Phase 1 设计稿待审阅。下一步是验证 Orca 的实际行为，并行研究上游 Bot。完成 Phase 4 后再决定是否扩大投入
+**当前**　Phase 2。先弄清 Orca 的记忆机制和跨 Bot 协作边界，并行研究上游 Bot，据此设计 Skill 分发方式、myStack Bot 和 Secretary。完成 Phase 4 后再决定是否扩大投入
 
 ## Phase 0　结束旧实验
 
@@ -11,28 +11,30 @@
 
 ## Phase 1　明确设计方向
 
-- [x] 在 [#45](https://github.com/Kumoi-S/myStack/pull/45) 起草 [DESIGN.md](DESIGN.md)，明确交互模型、Context 组装与隔离、组件设计原则和改进方向
-- [ ] 审阅并合入设计稿。后续 Agent 应能据此解释哪些职责交给平台、哪些方法值得共享，以及与上游设计冲突时如何取舍
+- [x] [DESIGN.md](DESIGN.md) 经审阅后随 [#45](https://github.com/Kumoi-S/myStack/pull/45) 合入 main，明确交互模型、Context 组装与隔离、组件设计原则和改进方向
 
-## Phase 2　验证 Orca 并研究上游
+## Phase 2　对齐事实，确定设计
 
-两项调研可并行。已有的 [Context 图和 Orca 源码引用](DESIGN.md#context-的组成与组装机制)是验证起点。记录版本、验证条件、观察结果和对 myStack 的影响，区分源码推断与实测结论
+沿用已有的 [Context 组装图和源码调研](DESIGN.md#context-的组成与组装机制)。结合文档、源码和现有会话记录说明关键机制，注明来源和版本。只有现有证据不足、答案又会改变设计取舍时，才做针对性实验
 
-### Orca 行为验证
+### 对齐事实
 
-- [ ] 对照 Bot、Dispatched Thread 和 Standalone Thread 的实际 Context，核对指令优先级、Bot Home、`SOUL.md`、Memory 以及受派 Thread 继承的权限
-- [ ] 验证 Skill 的发现、加载、更新和同名冲突处理
-- [ ] 跟踪一项工作在 Items、Chats 和 Worker Work 中的记录与可见范围，验证新会话和 Standalone Thread 能接续哪些信息
-- [ ] 试验 Bot 的创建、导入与更新，确认哪些定义会变化、已有记忆和事项能否保留
+- [ ] **Orca 的记忆系统**　从一次经验写入到下一次被使用，谁负责记录、整理、检索和更新？`MEMORY.md`、`memory/`、会话历史和 Harness 自身的记忆各起什么作用？换会话、换 Harness 或更新 Bot 定义后，哪些信息仍然可用？
+- [ ] **跨 Bot 的 Secretary 是否可行**　结合 Items、Chats、Worker Work 的可见范围和 Bot 间的通信机制，说明 Secretary 能直接查到什么、哪些信息需要 Project Bot 提供，以及能否在不汇集各 Bot 私有记忆的前提下跨项目检视和提醒
+- [ ] **Lauren Tan 的 Grok Bots**　结合原始材料和 `pstack-orca` 等移植版本，逐个分析 Dr Eggbot、Engineering Lead 和 Tinkabot。对照 [Context 组件的设计原则](DESIGN.md#context-组件的设计与构造原则)，区分原作者的设计、移植时的取舍和平台限制，说明哪些值得沿用、改写或舍弃，以及改动能带来什么收益
 
-### 上游 Bot
+记录上游材料的许可范围。许可未明确前，不将原始配方纳入发行内容
 
-- [ ] 以 `pstack-orca` 等项目为参考，比较 Dr Eggbot、Engineering Lead 和 Tinkabot 的职责、委派方式与平台依赖，写明取舍理由
-- [ ] 记录来源、版本和许可范围。许可未明确前，不将上游原始配方纳入发行内容
+### 确定设计
+
+- [ ] **Skill 分发与更新**　确定共享和项目专用 Skill 各在哪里维护，Bot、Dispatched Thread 和 Standalone Thread 如何选用、更新和停用，如何处理同名冲突。据此决定现有 release 流程保留哪些职责
+- [ ] **myStack Bot**　明确它如何维护 Bot 定义和共享组件，哪些判断交给用户，哪些工作可以委派。划分 Bot 身份、项目约定、Skill 与运行时记忆的边界，说明如何更新定义并保留各 Bot 已积累的状态
+- [ ] **Secretary**　设计跨项目检视、提醒和个人偏好维护。说明一条偏好从用户指定适用范围，到进入相关 Bot 和 Thread 的 Context，再到修改或撤销的全过程
+- [ ] **与支持 Bot 的 ADE 衔接**　以 Orca 为例，说明上述设计依赖哪些平台能力，哪些约定由 myStack 维护。换用其他 ADE 时，列明可直接复用的部分和需要重新适配的部分
 
 ### 调研后的仓库调整
 
-- [ ] 等上述调研结论明确后，再编写 `README.md`、修订 `AGENTS.md`，按需调整 CI 规则。只把已验证且稳定的约束纳入自动检查
+- [ ] 等上述调研和设计取舍明确后，再编写 `README.md`、修订 `AGENTS.md`，按需调整 CI 规则。只把稳定的约束纳入自动检查
 
 ## Phase 3　手动创建 myStack Project Bot
 
@@ -79,5 +81,6 @@
 
 ## Phase 7　创建 Secretary
 
-- [ ] 在 myStack Bot 和至少另一个 Project Bot 投入实际使用后，验证 Secretary 能在授权范围内按需查询各项目的 Items
+- [ ] 在 myStack Bot 和至少另一个 Project Bot 投入实际使用后，按 Phase 2 的设计创建 Secretary，接入各项目的事项和偏好
 - [ ] 用一次跨项目回顾验收。Secretary 应能汇总当前工作，指出等待用户决定或长期停滞的事项，帮助用户决定下一步
+- [ ] 通过 Secretary 修改一条仅适用于部分项目的偏好，观察相关 Bot 和 Thread 如何采用这条偏好，以及其他项目是否保持原有行为
